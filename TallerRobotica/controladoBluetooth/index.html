@@ -1,1 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía interactiva | Robot Arduino controlado por Bluetooth</title>
+<style>
+:root{--navy:#112a46;--blue:#1367a9;--cyan:#0d879c;--bg:#f3f7fb;--ink:#26384b;--muted:#526578;--border:#d9e5ef;--green:#087b63;--amber:#9b6109;--red:#b13b3b;--code:#142339}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font:16px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}.hero{background:linear-gradient(120deg,#10253f,#144777 72%,#157e90);color:white;padding:58px max(20px,calc((100vw - 1160px)/2)) 64px}.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:.75rem;font-weight:800;color:#a9e7f0}.hero h1{font-size:clamp(2rem,4vw,3.45rem);line-height:1.12;max-width:850px;margin:15px 0}.hero p{max-width:750px;color:#e3eff9;font-size:1.1rem}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}.chips span{border:1px solid #82b8d3;padding:5px 13px;border-radius:100px;font-size:.86rem;color:#eefbff}.wrap{max-width:1160px;margin:auto;padding:30px 20px 85px;display:grid;grid-template-columns:235px minmax(0,1fr);gap:32px}.toc{position:sticky;top:15px;align-self:start;border:1px solid var(--border);background:white;border-radius:16px;padding:18px}.toc strong{display:block;margin-bottom:10px;color:var(--navy)}.toc a{display:block;color:#425a72;text-decoration:none;font-size:.88rem;padding:5px 7px;border-radius:6px}.toc a:hover{background:#e9f5fb;color:var(--blue)}main{min-width:0}section{margin:0 0 28px;background:#fff;border:1px solid var(--border);box-shadow:0 8px 30px #22466b0a;border-radius:18px;padding:26px 30px}h2{color:var(--navy);font-size:1.45rem;line-height:1.3;margin:0 0 13px}h3{color:#174768;font-size:1.06rem;margin:24px 0 6px}p{margin:9px 0 15px}ul,ol{padding-left:23px}li{margin:5px 0}.lead{font-size:1.08rem;color:#455d74}.callout{border-left:4px solid var(--cyan);background:#eff9fa;padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}.warning{border-left-color:#d29429;background:#fff8ea}.danger{border-left-color:var(--red);background:#fff3f3}.success{border-left-color:var(--green);background:#effaf5}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.small-card{background:#f6f9fc;border:1px solid var(--border);border-radius:12px;padding:14px}.small-card strong{color:var(--navy)}table{width:100%;border-collapse:collapse;font-size:.95rem;margin:16px 0}th{text-align:left;background:#eaf1f8;color:#183958}td,th{border:1px solid var(--border);padding:10px;vertical-align:top}.scroll{overflow-x:auto}code{background:#e9f0f6;color:#194765;padding:2px 5px;border-radius:4px;font: .91em ui-monospace,SFMono-Regular,Consolas,monospace}pre{background:var(--code);color:#e6f5ff;border-radius:11px;padding:18px;overflow:auto;line-height:1.6;font-size:.87rem}pre code{background:transparent;color:inherit;padding:0}.codewrap{position:relative}.copy{position:absolute;right:10px;top:10px;background:#e8f2ff;border:0;border-radius:7px;padding:7px 11px;color:#153e65;cursor:pointer;font-weight:700}.copy:hover{background:white}.note{font-size:.88rem;color:var(--muted)}.flow{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:20px 0}.node{background:#e9f5fb;color:#163c60;border:1px solid #bcddec;border-radius:11px;padding:11px 14px;font-weight:700;text-align:center;flex:1;min-width:112px}.arr{color:#297a99;font-size:25px;font-weight:900}.sim{background:#f2f8fd;border:1px solid #cde2f3;border-radius:16px;padding:18px}.buttons{display:flex;flex-wrap:wrap;gap:8px}.buttons button,.quiz button{font:inherit;border:1px solid #bcd2e3;background:white;color:#193d5a;border-radius:9px;cursor:pointer;padding:10px 14px;font-weight:750}.buttons button:hover,.buttons button.active{background:#176a9d;color:white;border-color:#176a9d}.simulation-panel{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}.robot-zone{background:#e1eff7;border-radius:12px;min-height:185px;display:grid;place-items:center;overflow:hidden;position:relative}.robot{width:105px;height:128px;display:grid;place-items:center;position:relative;transition:transform .35s ease}.robot-body{width:78px;height:115px;background:#217a9c;border:6px solid #124562;border-radius:18px;display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 12px 20px #184a6633}.robot-body::before{content:'▲';display:block;color:#c8f5ff}.wheel{position:absolute;width:18px;height:63px;background:#1c2933;border-radius:6px;top:32px}.wl{left:0}.wr{right:0}.status{font-size:.96rem;background:#fff;border:1px solid #cce1ef;border-radius:12px;padding:14px}.status p{margin:5px 0}.mono{font-family:ui-monospace,Consolas,monospace}.quiz .question{padding:15px 0;border-bottom:1px solid var(--border)}.quiz .question:last-child{border:0}.quiz .feedback{font-weight:750;min-height:26px;margin-top:7px}.good{color:var(--green)}.bad{color:var(--red)}details{border:1px solid var(--border);border-radius:10px;padding:12px 15px;margin:12px 0;background:#fafcff}summary{cursor:pointer;font-weight:750;color:#174768}.footer{text-align:center;color:#526a80;font-size:.85rem;margin-top:24px}.pin{font-weight:800;color:#086a90}.print{margin-top:16px;border:1px solid #a7d3e4;color:#fff;background:transparent;padding:9px 15px;border-radius:8px;cursor:pointer}@media(max-width:850px){.wrap{display:block}.toc{position:static;margin-bottom:20px}.toc a{display:inline-block;margin:2px}.simulation-panel,.grid2{grid-template-columns:1fr}section{padding:21px 17px}}@media print{body{background:white}.hero{color:#112a46;background:white;padding:20px 0}.hero p,.chips span{color:#112a46}.wrap{display:block;padding:0}.toc,.buttons,.copy,.print,.quiz{display:none!important}section{box-shadow:none;break-inside:avoid;border-radius:0;padding:14px 2px}pre{white-space:pre-wrap;color:black;background:#f1f3f5}.sim{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="eyebrow">Guía de aprendizaje · nivel inicial</div><h1>Comprender un robot Arduino controlado por Bluetooth</h1><p>Del primer <code>#include</code> al movimiento de las ruedas: descubre qué significa cada instrucción, cómo circula la información y por qué el robot avanza, retrocede, gira o se detiene.</p><div class="chips"><span>Arduino UNO</span><span>Bluetooth serial</span><span>Puente H L298N</span><span>SoftwareSerial</span><span>Control de motores DC</span></div><button class="print" onclick="window.print()">Imprimir / guardar como PDF</button></header>
+<div class="wrap"><nav class="toc" aria-label="Índice"><strong>Contenido</strong><a href="#objetivo">1. Qué hace el programa</a><a href="#sistema">2. Elementos y conexiones</a><a href="#fundamentos">3. Conceptos esenciales</a><a href="#recorrido">4. Recorrido de una orden</a><a href="#codigo">5. Código original</a><a href="#lineas">6. Explicación por bloques</a><a href="#movimiento">7. Tabla de movimientos</a><a href="#simulador">8. Simulador</a><a href="#detalle">9. Particularidades del código</a><a href="#problemas">10. Diagnóstico</a><a href="#actividades">11. Comprobar comprensión</a><a href="#glosario">12. Glosario</a></nav>
+<main>
+<section id="objetivo"><h2>1. ¿Qué hace este programa?</h2><p class="lead">Permite controlar un robot de dos motores de corriente continua mediante órdenes recibidas por Bluetooth. Cada orden es una letra: <code>F</code>, <code>B</code>, <code>R</code>, <code>L</code> o <code>S</code>.</p><p>Una aplicación del teléfono envía la letra al módulo Bluetooth. Arduino la lee y ordena al controlador de motores que haga girar las ruedas en el sentido correspondiente.</p><div class="grid2"><div class="small-card"><strong>Entrada</strong><p>Una letra recibida desde el módulo Bluetooth.</p></div><div class="small-card"><strong>Salida</strong><p>Seis señales digitales/PWM dirigidas al puente H.</p></div></div><div class="callout">Esta guía explica <strong>tu código original, sin cambiarlo</strong>. Donde hay decisiones técnicas importantes o aspectos mejorables, están señalados por separado.</div></section>
+<section id="sistema"><h2>2. ¿Qué componentes intervienen?</h2><div class="grid2"><div class="small-card"><strong>Arduino UNO</strong><p>Ejecuta el programa, recibe caracteres seriales y cambia estados de sus pines.</p></div><div class="small-card"><strong>Módulo Bluetooth serial (por ejemplo HC-06)</strong><p>Convierte mensajes inalámbricos en señales UART seriales; este ejemplo usa 9600 baudios.</p></div><div class="small-card"><strong>Controlador de motores L298N</strong><p>Recibe señales de dirección y habilitación/PWM, y alimenta los motores con una fuente apropiada.</p></div><div class="small-card"><strong>Dos motores DC y alimentación</strong><p>Un motor por lado. La fuente del motor debe suministrar la corriente necesaria.</p></div></div><h3>Mapa lógico de conexiones del programa</h3><div class="scroll"><table><thead><tr><th>Arduino</th><th>Destino</th><th>Función</th></tr></thead><tbody><tr><td><span class="pin">A1</span></td><td>TX del módulo Bluetooth</td><td>RX de SoftwareSerial: Arduino recibe datos.</td></tr><tr><td><span class="pin">A0</span></td><td>RX del módulo Bluetooth, mediante adaptación de nivel si procede</td><td>TX de SoftwareSerial: Arduino envía datos.</td></tr><tr><td><span class="pin">10</span></td><td>ENA del L298N</td><td>PWM / habilitación, motor identificado como derecho en el código.</td></tr><tr><td><span class="pin">9</span>, <span class="pin">8</span></td><td>IN1, IN2</td><td>Sentido del motor del canal A.</td></tr><tr><td><span class="pin">7</span>, <span class="pin">6</span></td><td>IN3, IN4</td><td>Sentido del motor del canal B.</td></tr><tr><td><span class="pin">3</span></td><td>ENB del L298N</td><td>PWM / habilitación, motor identificado como izquierdo.</td></tr><tr><td>GND</td><td>GND del módulo y del driver</td><td>Referencia eléctrica común.</td></tr></tbody></table></div><div class="callout warning"><strong>Precaución:</strong> un HC-06 típico opera con lógica de recepción de 3,3 V; comprueba la placa concreta y usa un divisor resistivo o adaptador de nivel desde el TX de Arduino (A0) al RX del módulo cuando corresponda. No conectes motores directamente a pines Arduino. Usa alimentación adecuada para el driver y los motores, y masa común.</div><div class="callout">Los nombres «motor derecho» y «motor izquierdo» dependen de cómo estén conectados físicamente los motores al L298N. Si se invierten cables o se intercambian canales, los movimientos observados pueden cambiar.</div></section>
+<section id="fundamentos"><h2>3. Los conceptos que necesitas conocer</h2><h3>¿Qué es una variable?</h3><p>Es un espacio de memoria con nombre. Por ejemplo, <code>int velocidad_D=255;</code> crea una variable entera llamada <code>velocidad_D</code> cuyo valor inicial es 255.</p><h3>¿Qué son <code>int</code> y <code>char</code>?</h3><p><code>int</code> representa un número entero. <code>char</code> representa un carácter, por ejemplo <code>'F'</code>. Una letra entre comillas simples es distinta de un texto entre comillas dobles.</p><h3>¿Qué es una función?</h3><p>Es un conjunto de instrucciones con un nombre. Al escribir <code>avanza();</code>, Arduino ejecuta el bloque definido como <code>void avanza(){...}</code>. La palabra <code>void</code> indica que esa función no devuelve un valor.</p><h3>¿Para qué sirven <code>setup()</code> y <code>loop()</code>?</h3><p><code>setup()</code> se ejecuta una vez cada vez que Arduino inicia o se reinicia. <code>loop()</code> se repite continuamente mientras la placa está funcionando.</p><h3>¿Qué son HIGH, LOW y PWM?</h3><p><code>HIGH</code> y <code>LOW</code> establecen niveles lógicos alto y bajo. <code>digitalWrite()</code> los aplica a los pines de dirección. <code>analogWrite()</code>, en un UNO clásico, genera una señal PWM con un valor de 0 a 255 en los pines compatibles, como 3 y 10. <strong>No produce una tensión analógica continua</strong>: varía la proporción de tiempo en nivel alto.</p><div class="grid2"><div class="small-card"><strong>PWM = 0</strong><p>0 % de tiempo alto (deshabilitación por PWM, en un L298N con EN controlada).</p></div><div class="small-card"><strong>PWM = 255</strong><p>100 % de tiempo alto (máxima consigna, no garantiza la velocidad mecánica máxima).</p></div></div><h3>¿Qué significa RX y TX?</h3><p><strong>RX</strong> significa recepción y <strong>TX</strong> transmisión. Para comunicar dos dispositivos UART, normalmente se conecta TX de uno a RX del otro, además de compartir GND.</p></section>
+<section id="recorrido"><h2>4. El recorrido de una orden</h2><div class="flow"><div class="node">Teléfono<br><small>envía «F»</small></div><span class="arr">→</span><div class="node">Bluetooth<br><small>transmite UART</small></div><span class="arr">→</span><div class="node">Arduino<br><small>guarda dato='F'</small></div><span class="arr">→</span><div class="node">L298N<br><small>recibe señales</small></div><span class="arr">→</span><div class="node">Motores<br><small>avanzan</small></div></div><ol><li>La aplicación transmite la letra <code>F</code>.</li><li><code>Bluetooth.available()</code> indica que existe información por leer.</li><li><code>Bluetooth.read()</code> toma un dato del búfer y lo guarda en <code>dato</code>.</li><li><code>Movimientos()</code> compara esa letra con los distintos casos del <code>switch</code>.</li><li>El caso <code>'F'</code> llama a <code>avanza()</code>, que establece las señales para el L298N.</li></ol><div class="callout success">Idea fundamental: <strong>Arduino no recibe la palabra «avanza»</strong>; recibe un carácter y el programa decide qué función ejecutar.</div></section>
+<section id="codigo"><h2>5. Código original completo</h2><p>Se reproduce el programa entregado, sin corregir ni agregar instrucciones.</p><div class="codewrap"><button class="copy" onclick="copyOriginal(this)">Copiar código</button><pre><code id="codigo-original">#include &lt;SoftwareSerial.h&gt;
+SoftwareSerial Bluetooth(A1, A0); // RX, TX
+//Nombres a los pines
+const int ENA=10;
+const int IN1=9;
+const int IN2=8;
+const int IN3=7;
+const int IN4=6;
+const int ENB=3; 
 
+//Variables de trabajo
+int velocidad_I=255;
+int velocidad_D=255;
+int L=18;
+int W=0;
+int V=90;
+char dato='A';
+
+void setup() {
+  Configuracion();
+  }
+
+void loop() {
+  if (Bluetooth.available()){
+    dato = Bluetooth.read();
+    Serial.write(dato);
+  }
+  if (Serial.available()){
+    Bluetooth.write(Serial.read());
+  }
+  Movimientos();   
+  
+
+}
+
+
+void avanza(){
+  
+  analogWrite(ENA,velocidad_D); 
+  analogWrite(ENB,velocidad_I); 
+  digitalWrite(IN1,LOW);
+  digitalWrite(IN2,HIGH);
+  digitalWrite(IN3,LOW);
+  digitalWrite(IN4,HIGH);  
+  }
+ void retrocede(){
+  
+  analogWrite(ENA,velocidad_D); 
+  analogWrite(ENB,velocidad_I); 
+  digitalWrite(IN1,HIGH);
+  digitalWrite(IN2,LOW);
+  digitalWrite(IN3,HIGH);
+  digitalWrite(IN4,LOW);
+  
+  }
+
+ void gira_derecha(){
+  
+  analogWrite(ENA,velocidad_D); 
+  analogWrite(ENB,velocidad_I); 
+  digitalWrite(IN1,LOW);
+  digitalWrite(IN2,HIGH);
+  digitalWrite(IN3,HIGH);
+  digitalWrite(IN4,LOW);  
+  }
+
+void gira_izquierda(){
+  
+  analogWrite(ENA,velocidad_D); 
+  analogWrite(ENB,velocidad_I); 
+  digitalWrite(IN1,HIGH);
+  digitalWrite(IN2,LOW);
+  digitalWrite(IN3,LOW);
+  digitalWrite(IN4,HIGH);  
+  }
+
+ void parar(){   
+  digitalWrite(IN1,LOW);
+  digitalWrite(IN2,LOW);
+  digitalWrite(IN3,LOW);
+  digitalWrite(IN4,LOW);
+  }
+
+void Configuracion(){
+  Serial.begin(9600);
+  Bluetooth.begin(9600);
+  Serial.println("Conexion Bluetooth ok");
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  parar();
+  }  
+void  Movimientos(){
+  switch (dato){
+    // Avanza
+    case 'F':
+    avanza();
+    break;
+    //para
+    case 'S':
+    parar();
+    break;
+    //retrocede
+    case 'B':
+    retrocede();
+    break;
+    //gira a la derecha 
+    case 'R':
+    gira_derecha();    
+    break;
+    //gira a la izquierda
+    case 'L':
+    gira_izquierda();    
+    break;    
+    }
+}</code></pre></div></section>
+<section id="lineas"><h2>6. Explicación del programa, bloque por bloque</h2><h3>6.1 Importación de biblioteca y puerto Bluetooth</h3><pre><code>#include &lt;SoftwareSerial.h&gt;
+SoftwareSerial Bluetooth(A1, A0); // RX, TX</code></pre><p>La primera línea incorpora <code>SoftwareSerial</code>, una biblioteca que permite implementar comunicación serial mediante pines distintos de los pines UART principales del Arduino UNO. La segunda crea un objeto llamado <code>Bluetooth</code>: recibe por <strong>A1</strong> y transmite por <strong>A0</strong>. Los pines A0 y A1 pueden emplearse también como pines digitales.</p><h3>6.2 Nombres de pines</h3><pre><code>const int ENA=10;
+const int IN1=9;
+const int IN2=8;
+const int IN3=7;
+const int IN4=6;
+const int ENB=3;</code></pre><p><code>const</code> indica que el valor no se modificará durante la ejecución. En vez de memorizar que el pin 9 corresponde a una entrada del L298N, escribimos <code>IN1</code>: mejora la lectura y permite cambiar el cableado cambiando una sola declaración.</p><h3>6.3 Variables de trabajo</h3><pre><code>int velocidad_I=255;
+int velocidad_D=255;
+int L=18;
+int W=0;
+int V=90;
+char dato='A';</code></pre><p><code>velocidad_I</code> y <code>velocidad_D</code> determinan la consigna PWM de cada lado, ambas al valor 255. <code>dato</code> almacena el último carácter recibido; parte con <code>'A'</code>, que no coincide con ningún movimiento. <code>L</code>, <code>W</code> y <code>V</code> están declaradas, pero <strong>no se utilizan</strong> en el código mostrado.</p><h3>6.4 Inicio del programa</h3><pre><code>void setup() {
+  Configuracion();
+}</code></pre><p><code>setup()</code> llama a una función creada por el autor para reunir la inicialización del programa. En lugar de poner todos los ajustes dentro de <code>setup()</code>, están agrupados en <code>Configuracion()</code>.</p><h3>6.5 Configuración de puertos</h3><pre><code>void Configuracion(){
+  Serial.begin(9600);
+  Bluetooth.begin(9600);
+  Serial.println("Conexion Bluetooth ok");
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  parar();
+}</code></pre><p><code>Serial.begin(9600)</code> inicia el puerto serial USB del UNO a 9600 baudios. <code>Bluetooth.begin(9600)</code> inicia el puerto serial de software a esa velocidad. <code>Serial.println(...)</code> escribe un mensaje en el monitor serial del computador. <code>pinMode(..., OUTPUT)</code> define como salidas los seis pines del L298N. Finalmente, <code>parar()</code> establece un estado inicial detenido.</p><div class="callout warning">El mensaje «Conexion Bluetooth ok» <strong>no demuestra que el teléfono esté emparejado o conectado</strong>. Solo confirma que Arduino ejecutó esa línea de impresión.</div><h3>6.6 Bucle principal: escuchar y actuar</h3><pre><code>void loop() {
+  if (Bluetooth.available()){
+    dato = Bluetooth.read();
+    Serial.write(dato);
+  }
+  if (Serial.available()){
+    Bluetooth.write(Serial.read());
+  }
+  Movimientos();
+}</code></pre><ol><li><code>Bluetooth.available()</code> comprueba si hay bytes pendientes de lectura. Si devuelve un número distinto de cero, la condición es verdadera.</li><li><code>Bluetooth.read()</code> obtiene <strong>un byte</strong> y lo almacena en <code>dato</code> como carácter.</li><li><code>Serial.write(dato)</code> reenvía ese carácter al computador para observarlo en el monitor serial.</li><li><code>Serial.available()</code> comprueba si el computador envió algo por USB.</li><li><code>Bluetooth.write(Serial.read())</code> reenvía al módulo Bluetooth un byte recibido por USB: es un puente de comunicación <strong>desde PC hacia Bluetooth</strong>.</li><li><code>Movimientos()</code> se ejecuta siempre, aun cuando no llegue una letra nueva.</li></ol><div class="callout">Una consecuencia importante: si llega <code>'F'</code>, la variable <code>dato</code> conserva esa letra y el robot continúa avanzando hasta que llegue otro carácter reconocido, como <code>'S'</code>. No existe una parada automática por pérdida de comunicación.</div><h3>6.7 Función de avance</h3><pre><code>void avanza(){
+  analogWrite(ENA,velocidad_D);
+  analogWrite(ENB,velocidad_I);
+  digitalWrite(IN1,LOW);
+  digitalWrite(IN2,HIGH);
+  digitalWrite(IN3,LOW);
+  digitalWrite(IN4,HIGH);
+}</code></pre><p>Primero se fijan las consignas PWM de ambos canales. Después se establece <code>LOW/HIGH</code> para IN1/IN2 y también <code>LOW/HIGH</code> para IN3/IN4. En una conexión física coherente con el programa, esto hace avanzar las dos ruedas.</p><h3>6.8 Función de retroceso</h3><pre><code>void retrocede(){
+  analogWrite(ENA,velocidad_D);
+  analogWrite(ENB,velocidad_I);
+  digitalWrite(IN1,HIGH);
+  digitalWrite(IN2,LOW);
+  digitalWrite(IN3,HIGH);
+  digitalWrite(IN4,LOW);
+}</code></pre><p>Se invierte la polaridad aplicada a ambos motores respecto del avance. Por eso las ruedas giran en sentido contrario.</p><h3>6.9 Giro a la derecha</h3><pre><code>void gira_derecha(){
+  analogWrite(ENA,velocidad_D);
+  analogWrite(ENB,velocidad_I);
+  digitalWrite(IN1,LOW);
+  digitalWrite(IN2,HIGH);
+  digitalWrite(IN3,HIGH);
+  digitalWrite(IN4,LOW);
+}</code></pre><p>El canal A queda en el sentido de avance y el canal B en el sentido de retroceso. Con el montaje esperado, el robot gira sobre su propio eje hacia la derecha.</p><h3>6.10 Giro a la izquierda</h3><pre><code>void gira_izquierda(){
+  analogWrite(ENA,velocidad_D);
+  analogWrite(ENB,velocidad_I);
+  digitalWrite(IN1,HIGH);
+  digitalWrite(IN2,LOW);
+  digitalWrite(IN3,LOW);
+  digitalWrite(IN4,HIGH);
+}</code></pre><p>Se invierten los sentidos respecto del giro anterior: el canal A retrocede mientras el B avanza. Esto produce un giro sobre su eje en el sentido opuesto.</p><h3>6.11 Detener motores</h3><pre><code>void parar(){
+  digitalWrite(IN1,LOW);
+  digitalWrite(IN2,LOW);
+  digitalWrite(IN3,LOW);
+  digitalWrite(IN4,LOW);
+}</code></pre><p>Ambas entradas de dirección de cada canal quedan en <code>LOW</code>. Con el L298N, esto desactiva el accionamiento direccional de los motores (parada por rueda libre, no necesariamente frenado activo). Observa que <code>parar()</code> <strong>no escribe cero en ENA ni ENB</strong>, sino que cambia las entradas de dirección.</p><h3>6.12 Selección mediante <code>switch</code></h3><pre><code>void Movimientos(){
+  switch (dato){
+    case 'F': avanza();       break;
+    case 'S': parar();        break;
+    case 'B': retrocede();    break;
+    case 'R': gira_derecha(); break;
+    case 'L': gira_izquierda(); break;
+  }
+}</code></pre><p>El bloque anterior muestra la <strong>misma lógica, compactada únicamente para explicarla</strong>; el código completo original está en la sección 5. <code>switch(dato)</code> examina el carácter. Cada <code>case</code> corresponde a una alternativa. <code>break</code> impide continuar ejecutando los siguientes casos. Si la letra no coincide con ninguna, la función no cambia los pines.</p></section>
+<section id="movimiento"><h2>7. Tabla de señales para los cinco movimientos</h2><div class="scroll"><table><thead><tr><th>Letra</th><th>Función</th><th>IN1</th><th>IN2</th><th>IN3</th><th>IN4</th><th>Efecto esperado</th></tr></thead><tbody><tr><td><code>F</code></td><td>avanza()</td><td>LOW</td><td>HIGH</td><td>LOW</td><td>HIGH</td><td>Ambos lados avanzan</td></tr><tr><td><code>B</code></td><td>retrocede()</td><td>HIGH</td><td>LOW</td><td>HIGH</td><td>LOW</td><td>Ambos lados retroceden</td></tr><tr><td><code>R</code></td><td>gira_derecha()</td><td>LOW</td><td>HIGH</td><td>HIGH</td><td>LOW</td><td>Giro hacia la derecha*</td></tr><tr><td><code>L</code></td><td>gira_izquierda()</td><td>HIGH</td><td>LOW</td><td>LOW</td><td>HIGH</td><td>Giro hacia la izquierda*</td></tr><tr><td><code>S</code></td><td>parar()</td><td>LOW</td><td>LOW</td><td>LOW</td><td>LOW</td><td>Detención por rueda libre</td></tr></tbody></table></div><p class="note">* La dirección real depende del cableado de los motores y del lado físico al que se conectó cada canal. En los cuatro movimientos activos, PWM = 255 para ambos motores mientras no se cambien las variables.</p></section>
+<section id="simulador"><h2>8. Simulador didáctico: prueba las letras</h2><p>Presiona una orden y observa qué función selecciona el programa y qué niveles lógicos establece. Esta simulación es conceptual: no se conecta con una placa real.</p><div class="sim"><div class="buttons" role="group" aria-label="Órdenes de movimiento"><button onclick="setMove('F',this)">F · Avanzar</button><button onclick="setMove('B',this)">B · Retroceder</button><button onclick="setMove('R',this)">R · Derecha</button><button onclick="setMove('L',this)">L · Izquierda</button><button onclick="setMove('S',this)" class="active">S · Detener</button></div><div class="simulation-panel" style="margin-top:20px"><div class="robot-zone"><div class="robot" id="robot"><div class="wheel wl"></div><div class="robot-body">ARDUINO</div><div class="wheel wr"></div></div></div><div class="status" aria-live="polite"><p><strong>Dato recibido:</strong> <span id="cmd" class="mono">'S'</span></p><p><strong>Función ejecutada:</strong> <span id="fn" class="mono">parar()</span></p><p><strong>Canal A:</strong> <span id="motorA">Detenido</span></p><p><strong>Canal B:</strong> <span id="motorB">Detenido</span></p><p><strong>IN1 / IN2:</strong> <span id="pinsA" class="mono">LOW / LOW</span></p><p><strong>IN3 / IN4:</strong> <span id="pinsB" class="mono">LOW / LOW</span></p><p><strong>PWM:</strong> <span id="pwm">sin modificación en parar()</span></p></div></div></div><div class="callout">Para practicar la lógica, imagina que la aplicación envía primero <code>F</code> y, unos segundos después, <code>S</code>. Durante el intervalo, la variable <code>dato</code> permanece como <code>'F'</code>.</div></section>
+<section id="detalle"><h2>9. Cinco aspectos que es importante advertir</h2><ol><li><strong>Una orden se mantiene.</strong> El código no comprueba cuánto tiempo ha pasado desde el último mensaje. Si se pierde la conexión durante un avance, puede continuar indefinidamente mientras conserve alimentación.</li><li><strong>No se reciben palabras completas.</strong> Se lee un byte por iteración. Si una aplicación envía palabras como <code>FORWARD</code>, llegarán letras separadas; los caracteres que coincidan accidentalmente con los comandos podrían activar movimientos.</li><li><strong>Las minúsculas no son equivalentes.</strong> <code>'f'</code> no coincide con <code>'F'</code> y no activa <code>avanza()</code>.</li><li><strong>El monitor serial no controla directamente los motores.</strong> En esta versión, lo que llega desde el PC se reenvía a Bluetooth, pero no se asigna a <code>dato</code>. Para controlar el robot directamente desde el monitor serial se necesitaría modificar ese flujo.</li><li><strong>La consigna no es una medida de velocidad.</strong> <code>255</code> equivale a PWM al 100 %, no a 255 rpm, y el L298N introduce pérdidas de tensión. Las ruedas podrían girar a velocidades distintas aun con el mismo PWM.</li></ol><div class="callout danger"><strong>Seguridad en la prueba:</strong> comprueba primero el sentido de giro con el robot levantado y las ruedas libres. Para una versión destinada a uso real, conviene incorporar un <em>timeout</em> de comunicación que detenga ambos motores si deja de recibir órdenes válidas y periódicas.</div></section>
+<section id="problemas"><h2>10. Diagnóstico inicial de fallas</h2><div class="scroll"><table><thead><tr><th>Síntoma</th><th>Qué comprobar</th></tr></thead><tbody><tr><td>El robot no responde</td><td>Emparejamiento Bluetooth; baud rate del módulo (9600); cruce TX/RX; GND común; caracteres exactos que emite la aplicación.</td></tr><tr><td>Arduino recibe letras pero no giran motores</td><td>Fuente de motores, puentes ENA/ENB, conexión del L298N, pines de salida y corriente disponible.</td></tr><tr><td>Avanza cuando debería retroceder</td><td>Polaridad de los terminales de cada motor y correspondencia entre canal A/B y lado del robot.</td></tr><tr><td>Gira hacia el lado contrario</td><td>Asignación física de motores derecho e izquierdo.</td></tr><tr><td>Se mueve apenas termina de presionar el botón</td><td>Verifica que la aplicación envíe <code>S</code> al soltar el control; el programa mantiene la última orden.</td></tr><tr><td>Se reinicia al mover motores</td><td>Caída de tensión, consumo de arranque/bloqueo del motor, alimentación y conexiones de masa.</td></tr></tbody></table></div></section>
+<section id="actividades"><h2>11. Actividades para comprobar la comprensión</h2><div class="quiz"><div class="question"><strong>1.</strong> ¿Cuál es la función que Arduino ejecuta una sola vez al arrancar?<div class="buttons"><button onclick="answer(this,false,'La función loop() se repite continuamente.')">loop()</button><button onclick="answer(this,true,'Correcto. setup() se ejecuta una vez en cada inicio o reinicio.')">setup()</button><button onclick="answer(this,false,'avanza() solo se ejecuta cuando es llamada.')">avanza()</button></div><div class="feedback" aria-live="polite"></div></div><div class="question"><strong>2.</strong> ¿Qué letra activa la función <code>retrocede()</code>?<div class="buttons"><button onclick="answer(this,false,'F significa avance en este programa.')">F</button><button onclick="answer(this,true,'Correcto: el case B llama a retrocede().')">B</button><button onclick="answer(this,false,'S activa la parada.')">S</button></div><div class="feedback" aria-live="polite"></div></div><div class="question"><strong>3.</strong> Si el teléfono envía una sola vez <code>F</code> y luego no transmite más, ¿qué sucede?<div class="buttons"><button onclick="answer(this,false,'No existe una parada automática en el código original.')">Se detiene automáticamente</button><button onclick="answer(this,true,'Correcto. El dato F permanece y Movimientos() sigue llamando a avanza().')">Sigue avanzando</button></div><div class="feedback" aria-live="polite"></div></div><div class="question"><strong>4.</strong> ¿Qué función establece HIGH o LOW en un pin?<div class="buttons"><button onclick="answer(this,true,'Correcto: digitalWrite() cambia el estado lógico del pin de salida.')">digitalWrite()</button><button onclick="answer(this,false,'analogWrite() genera PWM en los pines compatibles.')">analogWrite()</button></div><div class="feedback" aria-live="polite"></div></div><div class="question"><strong>5.</strong> ¿Qué contiene <code>dato</code>?<div class="buttons"><button onclick="answer(this,false,'La velocidad se guarda en velocidad_I y velocidad_D.')">La velocidad medida</button><button onclick="answer(this,true,'Correcto: el último carácter leído desde Bluetooth.')">La última letra recibida</button></div><div class="feedback" aria-live="polite"></div></div></div><h3>Desafíos de razonamiento</h3><details><summary>¿Qué ocurriría si cambiáramos velocidad_I a 120?</summary><p>El PWM del motor conectado a ENB se reduciría a 120/255, aproximadamente un 47 % del tiempo en alto. La velocidad efectiva podría disminuir, y el robot podría desviarse al avanzar.</p></details><details><summary>¿Por qué las funciones de giro no apagan una rueda?</summary><p>Porque el programa implementa un <strong>giro diferencial por contrarrotación</strong>: un lado avanza y el otro retrocede. Esto permite girar aproximadamente sobre el propio eje.</p></details><details><summary>¿Qué ocurriría si enviamos la letra X?</summary><p>No existe un caso <code>'X'</code>. <code>Movimientos()</code> no llama a ninguna función, por lo que las salidas quedan con el último estado establecido. No es equivalente a enviar <code>'S'</code>.</p></details></section>
+<section id="glosario"><h2>12. Glosario mínimo</h2><div class="scroll"><table><tbody><tr><th>Biblioteca</th><td>Código reutilizable que incorpora nuevas funciones o clases.</td></tr><tr><th>Variable</th><td>Dato guardado en memoria con un nombre.</td></tr><tr><th>Constante</th><td>Valor que no se modifica durante el programa.</td></tr><tr><th>Función</th><td>Bloque de instrucciones que puede llamarse por nombre.</td></tr><tr><th>Condicional <code>if</code></th><td>Ejecuta un bloque solo si se cumple una condición.</td></tr><tr><th><code>switch</code> / <code>case</code></th><td>Selecciona entre varias acciones a partir de un valor.</td></tr><tr><th>UART</th><td>Comunicación serial asíncrona mediante líneas TX y RX.</td></tr><tr><th>PWM</th><td>Modulación por ancho de pulso: controla el porcentaje de tiempo de encendido de una señal.</td></tr><tr><th>Puente H</th><td>Circuito electrónico que permite invertir la polaridad aplicada a un motor DC.</td></tr><tr><th>Búfer</th><td>Memoria temporal donde se acumulan datos recibidos.</td></tr></tbody></table></div><p class="footer">Material de apoyo didáctico · Arduino, comunicación Bluetooth y robótica móvil · Basado en el programa proporcionado</p></section>
+</main></div>
+<script>
+function copyOriginal(btn){const txt=document.getElementById('codigo-original').textContent;navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copiado';setTimeout(()=>btn.textContent='Copiar código',1500)}).catch(()=>{btn.textContent='Selecciona y copia manualmente'})}
+const moves={F:{fn:'avanza()',a:'Avanza',b:'Avanza',pa:'LOW / HIGH',pb:'LOW / HIGH',rot:0,pwm:'ENA = 255; ENB = 255'},B:{fn:'retrocede()',a:'Retrocede',b:'Retrocede',pa:'HIGH / LOW',pb:'HIGH / LOW',rot:180,pwm:'ENA = 255; ENB = 255'},R:{fn:'gira_derecha()',a:'Avanza',b:'Retrocede',pa:'LOW / HIGH',pb:'HIGH / LOW',rot:90,pwm:'ENA = 255; ENB = 255'},L:{fn:'gira_izquierda()',a:'Retrocede',b:'Avanza',pa:'HIGH / LOW',pb:'LOW / HIGH',rot:-90,pwm:'ENA = 255; ENB = 255'},S:{fn:'parar()',a:'Detenido',b:'Detenido',pa:'LOW / LOW',pb:'LOW / LOW',rot:0,pwm:'sin modificación en parar()'}};
+function setMove(letter,button){let m=moves[letter];document.querySelectorAll('.sim .buttons button').forEach(b=>b.classList.remove('active'));button.classList.add('active');document.getElementById('cmd').textContent="'"+letter+"'";document.getElementById('fn').textContent=m.fn;document.getElementById('motorA').textContent=m.a;document.getElementById('motorB').textContent=m.b;document.getElementById('pinsA').textContent=m.pa;document.getElementById('pinsB').textContent=m.pb;document.getElementById('pwm').textContent=m.pwm;document.getElementById('robot').style.transform='rotate('+m.rot+'deg)'}
+function answer(el,correct,message){const q=el.closest('.question');q.querySelector('.feedback').textContent=message;q.querySelector('.feedback').className='feedback '+(correct?'good':'bad');q.querySelectorAll('button').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+</script>
+</body></html>
