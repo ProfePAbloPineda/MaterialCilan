@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Automatización Industrial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 900px;
+            /* Altura flexible pero con un máximo para que no sea infinita */
+            max-height: 90vh; 
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Área de contenido con scroll si es necesario */
+        .content-area {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Centrar todo el contenido horizontalmente */
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 800px; /* Ancho máximo del texto para que no se estire demasiado */
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tipografía */
+        h1 { color: #667eea; font-size: 2.2em; margin-bottom: 15px; text-align: center; }
+        h2 { color: #764ba2; font-size: 1.8em; margin-bottom: 20px; border-bottom: 3px solid #667eea; padding-bottom: 10px; text-align: center; }
+        h3 { color: #555; font-size: 1.3em; margin: 15px 0 8px 0; }
+        p, li { font-size: 1.15em; line-height: 1.6; color: #444; margin-bottom: 10px; }
+        
+        /* Cajas de información */
+        .info-box {
+            background: #f8f9ff;
+            border-left: 5px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            width: 100%;
+        }
+        .info-box.warning { border-left-color: #f093fb; background: #fff5f8; }
+        .info-box.success { border-left-color: #4facfe; background: #f0f9ff; }
+
+        /* Imágenes */
+        .image-container {
+            width: 100%;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .image-placeholder {
+            background: #f0f0f0;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            min-height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #999;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .image-placeholder img {
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+        }
+        .image-label {
+            margin-top: 8px;
+            font-weight: bold;
+            color: #667eea;
+            font-size: 0.9em;
+        }
+
+        /* Tablas y Diagramas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        th { background: #667eea; color: white; padding: 12px; text-align: left; }
+        td { padding: 10px 12px; border-bottom: 1px solid #e0e0e0; }
+        
+        .diagram-box {
+            background: #fff;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            width: 100%;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #ffeaa7 0%, #ffeaa7 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 88%;
+            padding: 0 5px;
+            font-weight: 600;
+        }
+
+        /* Botones de Navegación */
+        .nav-area {
+            background: #f9f9f9;
+            padding: 20px 40px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            font-weight: 600;
+        }
+        button:hover { background: #764ba2; transform: translateY(-2px); }
+        button:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .slide-counter {
+            color: #999;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        @media (max-width: 768px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .nav-area { padding: 15px 20px; }
+            button { padding: 10px 20px; font-size: 1em; }
+            h1 { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- Área de Contenido Central -->
+        <div class="content-area">
+            
+            <!-- Slide 1: Portada -->
+            <div class="slide active">
+                <h1>📘 Automatización Industrial</h1>
+                <h2 style="border:none; color:#555; font-size:1.4em;">Conceptos Básicos</h2>
+                
+                <div class="image-container">
+                    <div class="image-placeholder">
+                        <img src="1.png" alt="Portada" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>📷 Imagen 1.png</span>'">
+                        <div class="image-label">Sistema industrial automatizado</div>
+                    </div>
+                </div>
+
+                <div class="info-box success" style="text-align: center; max-width: 600px; margin: 20px auto;">
+                    <p><strong>🎯 Objetivo:</strong> Comprender los fundamentos de los sistemas de control automático (Lazo abierto/cerrado, ON-OFF, Proporcional).</p>
+                </div>
+            </div>
+
+            <!-- Slide 2: Lazo Abierto y Cerrado -->
+            <div class="slide">
+                <h2>1️⃣ Lazo Abierto y Lazo Cerrado</h2>
+                
+                <div class="content-grid">
+                    <div class="info-box">
+                        <h3>🔹 Lazo Abierto</h3>
+                        <p>El sistema ejecuta una acción <span class="highlight">sin verificar</span> el resultado.</p>
+                        <ul>
+                            <li>Más económico</li>
+                            <li>No corrige errores</li>
+                            <li>Ej: Ventilador doméstico</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-box success">
+                        <h3>🔹 Lazo Cerrado</h3>
+                        <p>El sistema <span class="highlight">mide y se autocorrige</span> automáticamente.</p>
+                        <ul>
+                            <li>Mayor precisión</li>
+                            <li>Se autocorrige</li>
+                            <li>Ej: Termostato</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="image-container">
+                    <div class="image-placeholder">
+                        <img src="2.png" alt="Comparación" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>📷 Imagen 2.png</span>'">
+                        <div class="image-label">Diagrama comparativo: Lazo abierto vs Lazo cerrado</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Elementos del Lazo Cerrado -->
+            <div class="slide">
+                <h2>2️⃣ Elementos de un Lazo Cerrado</h2>
+                
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Elemento</th>
+                            <th>Función</th>
+                            <th>Ejemplo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>🎯 Sensor</strong></td>
+                            <td>Mide la variable real</td>
+                            <td>Termopar, sensor de presión</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🧠 Controlador</strong></td>
+                            <td>Compara y decide</td>
+                            <td>PLC, PID</td>
+                        </tr>
+                        <tr>
+                            <td><strong>⚙️ Actuador</strong></td>
+                            <td>Ejecuta la acción</td>
+                            <td>Válvula, motor</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🏭 Planta</strong></td>
+                            <td>Proceso a controlar</td>
+                            <td>Horno, tanque</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="image-container">
+                    <div class="image-placeholder">
+                        <img src="3.png" alt="Elementos" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>📷 Imagen 3.png</span>'">
+                        <div class="image-label">Esquema detallado de los elementos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Control ON-OFF -->
+            <div class="slide">
+                <h2>3️⃣ Control ON-OFF</h2>
+                
+                <div class="info-box warning">
+                    <h3>🔘 Características</h3>
+                    <p>El actuador solo tiene <span class="highlight">dos estados</span>: ENCENDIDO (ON) o APAGADO (OFF).</p>
+                </div>
+
+                <div class="content-grid">
+                    <div>
+                        <h3>✅ Ventajas</h3>
+                        <ul>
+                            <li>Muy simple y económico</li>
+                            <li>Fácil de mantener</li>
+                            <li>Ideal para procesos no críticos</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>❌ Desventajas</h3>
+                        <ul>
+                            <li>Oscilación constante</li>
+                            <li>Desgaste mecánico</li>
+                            <li>Precisión limitada</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="image-container">
+                    <div class="image-placeholder">
+                        <img src="4.png" alt="Gráfico ON-OFF" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>📷 Imagen 4.png</span>'">
+                        <div class="image-label">Gráfico: Oscilación de temperatura</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Control Proporcional -->
+            <div class="slide">
+                <h2>4️⃣ Control Proporcional (P)</h2>
+                
+                <div class="info-box success">
+                    <h3>⚖️ Concepto Clave</h3>
+                    <p>La acción del actuador es <span class="highlight">proporcional al error</span>:</p>
+                    <div style="text-align: center; margin: 10px 0;">
+                        <span style="font-size: 1.4em; font-family: monospace; background: white; padding: 8px 15px; border-radius: 5px; border: 1px solid #ddd; display: inline-block;">
+                            Salida = Kp × Error
+                        </span>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <div class="info-box">
+                        <h3>Magnitud del Error:</h3>
+                        <ul>
+                            <li><strong>Grande</strong> → Actuador se mueve mucho</li>
+                            <li><strong>Pequeño</strong> → Actuador se mueve poco</li>
+                            <li><strong>Cero</strong> → Mantiene posición</li>
+                        </ul>
+                    </div>
+                    <div class="info-box success">
+                        <h3>✅ Ventajas</h3>
+                        <ul>
+                            <li>Respuesta más suave</li>
+                            <li>Menos desgaste</li>
+                            <li>Mayor precisión</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="image-container">
+                    <div class="image-placeholder">
+                        <img src="5.png" alt="Control Proporcional" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>📷 Imagen 5.png</span>'">
+                        <div class="image-label">Gráfico: Respuesta del control proporcional</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Ejemplos Prácticos -->
+            <div class="slide">
+                <h2>5️⃣ Ejemplos Prácticos</h2>
+                
+                <h3>🔥 Control de Temperatura en Horno</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Funcionamiento</th>
+                            <th>Resultado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>ON-OFF</strong></td>
+                            <td>Enciende/Apaga resistencia</td>
+                            <td>Oscila entre 195°C y 205°C</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Proporcional</strong></td>
+                            <td>Regula potencia (0-100%)</td>
+                            <td>Se mantiene cerca de 200°C</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>💧 Nivel de Tanque</h3>
+                <div class="image-container">
+                    <div class="image-placeholder">
+                        <img src="6.png" alt="Control de Nivel" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>📷 Imagen 6.png</span>'">
+                        <div class="image-label">Esquema: Control de nivel en tanque</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Resumen -->
+            <div class="slide">
+                <h2>📝 Resumen y Actividades</h2>
+                
+                <div class="diagram-box" style="text-align: left; font-family: inherit;">
+                    <h3>🔁 Conceptos Clave:</h3>
+                    <ul>
+                        <li><strong>Lazo Cerrado</strong> = Sensor + Controlador + Actuador + Planta</li>
+                        <li><strong>ON-OFF</strong>: Dos estados, simple pero oscila</li>
+                        <li><strong>Proporcional</strong>: Acción suave proporcional al error</li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <h3>🎯 Actividades Sugeridas:</h3>
+                    <ol>
+                        <li>Dibuja el ciclo de lazo cerrado con colores</li>
+                        <li>Clasifica 5 sistemas cotidianos (¿abierto o cerrado?)</li>
+                        <li>Simula con roles: sensor, controlador, actuador</li>
+                        <li>Grafica ON-OFF vs Proporcional</li>
+                    </ol>
+                </div>
+
+                <div class="image-container">
+                    <div class="image-placeholder">
+                        <img src="7.png" alt="Resumen" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>📷 Imagen 7.png</span>'">
+                        <div class="image-label">Diagrama resumen de conceptos</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Área de Navegación (Abajo del todo) -->
+        <div class="nav-area">
+            <button id="prevBtn" onclick="changeSlide(-1)" disabled>← Anterior</button>
+            <div class="slide-counter" id="slideNumber">1 / 7</div>
+            <button id="nextBtn" onclick="changeSlide(1)">Siguiente →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const contentArea = document.querySelector('.content-area');
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            
+            if (n >= totalSlides) currentSlide = 0;
+            else if (n < 0) currentSlide = totalSlides - 1;
+            else currentSlide = n;
+            
+            slides[currentSlide].classList.add('active');
+            
+            // Resetear scroll al cambiar de diapositiva
+            contentArea.scrollTop = 0;
+            
+            updateButtons();
+            updateSlideNumber();
+        }
+
+        function changeSlide(n) {
+            showSlide(currentSlide + n);
+        }
+
+        function updateButtons() {
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').innerHTML = 
+                currentSlide === totalSlides - 1 ? 'Reiniciar ↺' : 'Siguiente →';
+        }
+
+        function updateSlideNumber() {
+            document.getElementById('slideNumber').textContent = 
+                `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        // Navegación con teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        // Inicializar
+        updateButtons();
+    </script>
+</body>
+</html>
