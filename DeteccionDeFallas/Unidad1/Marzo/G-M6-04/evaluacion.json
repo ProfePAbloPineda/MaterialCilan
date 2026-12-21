@@ -1,0 +1,343 @@
+{
+  "estandar_version": "1.0",
+  "instrumento_id": "G-M6-04",
+  "version": "1.0",
+  "titulo": "Guía G-M6-04 · Experiencia 3: Comparador de Voltaje con Umbral Fijo y LED (LM358)",
+  "tipo": "guia_laboratorio_gii",
+  "institucion": "Colegio Industrial Las Nieves (CILAN)",
+  "area": "Especialidad de Electrónica · Módulo Nº 6: Detección de Fallas Industriales (OA 2 · AE 1 · CE 1.2, CE 1.3)",
+  "puntaje_maximo": 46,
+  "fuentes": {
+    "guia": "index.html",
+    "formulario": "index.html"
+  },
+  "dimensiones": [
+    {
+      "id": "DIM_CON",
+      "nombre": "Comprensión conceptual"
+    },
+    {
+      "id": "DIM_APL",
+      "nombre": "Aplicación y ejecución técnica"
+    },
+    {
+      "id": "DIM_ANA",
+      "nombre": "Análisis, interpretación y resolución de problemas"
+    },
+    {
+      "id": "DIM_COM",
+      "nombre": "Comunicación técnica y fundamentación"
+    },
+    {
+      "id": "DIM_PRO",
+      "nombre": "Proceso de trabajo y evidencias"
+    }
+  ],
+  "indicadores": [
+    {
+      "id": "IND_01",
+      "descripcion": "Comprende la operación en lazo abierto (V+ ≠ V−) y las condiciones de conmutación en estado ALTO y BAJO con alimentación simple (+12 V / 0 V).",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_02",
+      "descripcion": "Identifica el efecto de invertir entradas, la función limitadora de R3 en el LED indicador y el ajuste del umbral mediante R1–R2.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_03",
+      "descripcion": "Calcula el voltaje de umbral del divisor resistivo, la tensión del cursor del potenciómetro, el porcentaje de conmutación y la corriente por el LED.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_04",
+      "descripcion": "Predice y analiza la transición brusca en el umbral de conmutación y los niveles físicos de saturación del LM358 en fuente simple.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_05",
+      "descripcion": "Monta el comparador en protoboard, mide resistencias, alimentación y umbral fijo, y ejecuta el barrido con RV1 identificando el umbral real de conmutación.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_06",
+      "descripcion": "Presenta fotografías verificables del montaje en lazo abierto y de la conmutación con LED D1 encendido junto a explicación técnica coherente.",
+      "dimension_id": "DIM_PRO"
+    },
+    {
+      "id": "IND_07",
+      "descripcion": "Contrasta el umbral experimental con el teórico (Error %) y diagnostica fallas en el divisor de referencia y en la etapa indicadora LED de salida.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_08",
+      "descripcion": "Redacta conclusiones técnicas del Informe GII vinculando el comparador con una aplicación industrial concreta (entradas y actuador).",
+      "dimension_id": "DIM_COM"
+    }
+  ],
+  "items": [
+    {
+      "id": "P01",
+      "enunciado": "Operación del comparador en lazo abierto (sin RF) y ruptura de la condición lineal V+ ≈ V−.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P01-C1",
+          "descripcion": "Reconoce que al operar sin realimentación negativa, V+ y V− son independientes y la salida conmuta entre saturación ALTA y BAJA.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P01 (contenedor data-gii-question=P01)",
+          "orientacion_correccion": "2 pts: selecciona la alternativa correcta verificada en GIIEngine y validada por docente. 0 pts: alternativa incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "enunciado": "Estado de Vout (Pin 1) y del LED D1 con alimentación simple (+12 V / 0 V) cuando V+ = 5,00 V y V− = 8,25 V.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P02-C1",
+          "descripcion": "Identifica correctamente la saturación contra el riel inferior (~0,0 V, estado BAJO) y LED D1 apagado cuando V+ < V− con Pin 4 en GND.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P02 (contenedor data-gii-question=P02)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: confunde con saturación negativa (−12 V) o estado alto, o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "enunciado": "Efecto funcional de intercambiar las entradas del comparador (divisor fijo en Pin 3 + y potenciómetro RV1 en Pin 2 −).",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P03-C1",
+          "descripcion": "Identifica el paso a comparador inversor: el LED enciende bajo el umbral y se apaga al superarlo.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P03 (contenedor data-gii-question=P03)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa errónea o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "enunciado": "Selección múltiple de afirmaciones técnicas correctas sobre el comparador con LM358, divisor R1–R2 y LED D1.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P04-C1",
+          "descripcion": "Marca todas las afirmaciones válidas (función de R3, saturación alta ~+10,5 V y ajuste de umbral con R1–R2), descartando la salida de −12 V en fuente simple.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Checkboxes name=P04 (contenedor data-gii-question=P04)",
+          "orientacion_correccion": "2 pts: conjunto exacto verificado. 1 pt (ajuste docente): marca dos afirmaciones válidas sin incluir la opción físicamente imposible. 0 pts: incluye opción imposible o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "enunciado": "Cálculos teóricos del circuito (Vcc = 12 V, R1 = 10 kΩ, R2 = 22 kΩ, R3 = 1 kΩ): V_umbral, V+ al 38%, % de conmutación de RV1 e I_LED.",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P05-C1",
+          "descripcion": "Calcula correctamente el voltaje de umbral teórico en Pin 2 mediante el divisor resistivo R1–R2.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05a name=P05a (contenedor data-gii-question=P05a)",
+          "orientacion_correccion": "2 pts: resultado numérico correcto en volts dentro de tolerancia. 0 pts: invierte R1/R2, error aritmético o sin respuesta."
+        },
+        {
+          "id": "P05-C2",
+          "descripcion": "Calcula correctamente la tensión V+ en Pin 3 cuando el potenciómetro RV1 está al 38% de 12 V.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05b name=P05b (contenedor data-gii-question=P05b)",
+          "orientacion_correccion": "2 pts: resultado correcto en volts dentro de tolerancia y coherente con P05a. 0 pts: error de cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C3",
+          "descripcion": "Determina correctamente el porcentaje de recorrido de RV1 necesario para alcanzar V_umbral sobre 12 V.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05c name=P05c (contenedor data-gii-question=P05c)",
+          "orientacion_correccion": "2 pts: porcentaje correcto dentro de tolerancia. 0 pts: error de cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C4",
+          "descripcion": "Calcula correctamente la corriente aproximada por el LED en estado ALTO en miliamperes (mA).",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05d name=P05d (contenedor data-gii-question=P05d)",
+          "orientacion_correccion": "2 pts: corriente correcta en mA dentro de tolerancia. 0 pts: omite VF del LED, error de unidad o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "enunciado": "Predicción del estado inicial en Figura 1 (RV1 = 38%) y carácter brusco de la conmutación al cruzar el umbral entre 8,00 V y 8,50 V.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P06-C1",
+          "descripcion": "Predice correctamente el estado apagado (Vout ≈ 0 V) al 38% y justifica la conmutación brusca por la elevada ganancia en lazo abierto del LM358.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 2,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P06 name=P06 (contenedor data-gii-question=P06)",
+          "orientacion_correccion": "2 pts: responde correctamente ambas partes justificando el salto abrupto desde ~0 V a ~+10,5 V por la ganancia en lazo abierto. 1 pt: responde solo una parte o sin fundamento técnico. 0 pts: predice variación gradual lineal o no responde."
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "enunciado": "Registro experimental completo (Tabla 1: R1, R2, R3, RL, +Vcc y V−; Tabla 2: barrido de RV1 en 6 puntos + umbral real de conmutación).",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P07-C1",
+          "descripcion": "Registra mediciones reales sin energía de R1, R2, R3 y RL, alimentación +Vcc en Pin 8 y umbral fijo medido en Pin 2 con su Error %.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla id=tabla_componentes (campos t1_r1_*, t1_r2_*, t1_r3_*, t1_rl_*, t1_vcc_*, t1_vref_*)",
+          "orientacion_correccion": "3 pts: seis filas completas, resistencias coherentes con ±5% y V− consistente con el divisor real. 2 pts: 1 fila incompleta o error menor de Error %. 1 pt: registro parcial. 0 pts: vacío o sin medir."
+        },
+        {
+          "id": "P07-C2",
+          "descripcion": "Registra los seis puntos del barrido de RV1 más la fila del umbral exacto OFF→ON, con V+, V−, diferencia (V+ − V−), Vout y estado del LED coherentes.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 5,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla id=tabla_barrido (campos t2_02_*, t2_05_*, t2_75_*, t2_80_*, t2_umb_*, t2_85_*, t2_10_*)",
+          "orientacion_correccion": "5 pts: siete filas completas y físicamente consistentes (BAJO/OFF bajo umbral, ALTO/ON sobre umbral y punto exacto OFF→ON cercano a V−). 3 pts: 1 fila incompleta o signos de diferencia erróneos. 1–2 pts: falta identificar umbral real o varios puntos. 0 pts: sin mediciones."
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "enunciado": "Evidencias fotográficas del montaje en lazo abierto y de la conmutación con LED D1 encendido junto a multímetro, con explicación técnica.",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P08-C1",
+          "descripcion": "Adjunta Fotografía 1 clara del montaje del comparador en protoboard con explicación técnica de R1–R2, RV1, polaridad del LED y R3.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": [
+            "Imagen en contenedor id=foto1_box (input id=foto1_input)",
+            "Textarea id=P08_exp1 name=P08_exp1"
+          ],
+          "orientacion_correccion": "3 pts: montaje nítido, componentes reconocibles y explicación técnica coherente. 2 pts: foto válida con explicación breve. 1 pt: solo foto sin explicación. 0 pts: sin evidencia."
+        },
+        {
+          "id": "P08-C2",
+          "descripcion": "Adjunta Fotografía 2 legible mostrando LED D1 encendido y pantalla del multímetro en estado ALTO/sobre umbral con explicación técnica.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": [
+            "Imagen en contenedor id=foto2_box (input id=foto2_input)",
+            "Textarea id=P08_exp2 name=P08_exp2"
+          ],
+          "orientacion_correccion": "3 pts: LED encendido visible, lectura legible y coherente con Tabla 2, y explicación clara. 2 pts: foto legible con explicación superficial. 1 pt: solo imagen sin contexto. 0 pts: sin evidencia."
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "enunciado": "Comparación del umbral experimental vs teórico (8,25 V y ajustado) con Error %, y justificación del comportamiento como interruptor binario.",
+      "puntaje_maximo": 3,
+      "criterios": [
+        {
+          "id": "P09-C1",
+          "descripcion": "Contrasta el umbral experimental con el valor nominal y ajustado citando su Error %, y demuestra con sus datos que el circuito operó como interruptor binario.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P09 name=P09 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: cita umbral medido y Error %, explica pequeñas desviaciones por tolerancia de R1/R2 y offset, y demuestra la conmutación binaria con sus datos de Vout. 2 pts: falta Error % o análisis parcial. 1 pt: respuesta afirmativa sin respaldo numérico. 0 pts: vacía o errónea."
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "enunciado": "Análisis de V+ ≠ V− en lazo abierto y fundamentación de los niveles de saturación (~0 V y ~+10,5 V) con fuente simple +12 V / 0 V.",
+      "puntaje_maximo": 3,
+      "criterios": [
+        {
+          "id": "P10-C1",
+          "descripcion": "Explica la ruptura de V+ ≈ V− por ausencia de realimentación negativa y fundamenta ambos niveles extremos de Vout en el LM358 con alimentación simple.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "3 pts: usa la columna (V+ − V−) de Tabla 2, explica que sin RF nada iguala las entradas, y justifica ~0 V (Pin 4 en GND) y ~+10,5 V (caída interna ~1,5 V del LM358). 2 pts: explicación incompleta de un extremo o sin datos. 1 pt: respuesta muy breve. 0 pts: sin respuesta o errónea."
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "enunciado": "Diagnóstico y corrección de falla real o del caso doble propuesto (Pin 2 = 3,75 V con R1/R2 invertidas y LED apagado pese a Vout = +10,5 V).",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P11-C1",
+          "descripcion": "Identifica con precisión las dos fallas independientes (o una falla real bien documentada), propone pruebas de verificación y describe la corrección completa.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P11 name=P11 (contenedor data-gii-question=P11)",
+          "orientacion_correccion": "4 pts: diagnostica ambas causas raíz (1: R1 y R2 intercambiadas en el divisor producen 12×10/32 = 3,75 V; 2: LED D1 invertido/abierto o R3 desconectada a GND pese a Vout = +10,5 V), detalla pruebas con multímetro y corrección verificada. 2–3 pts: identifica solo una falla o falta verificación. 1 pt: diagnóstico vago. 0 pts: sin diagnóstico técnico."
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "enunciado": "Conclusión técnica del Informe GII y descripción de una aplicación industrial real especificando Pin 3 (+), Pin 2 (−) y salida Pin 1.",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P12-C1",
+          "descripcion": "Sintetiza los hallazgos experimentales del comparador y formula una aplicación industrial coherente detallando señal de sensor, referencia de umbral y etapa de salida.",
+          "indicador_id": "IND_08",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P12 name=P12 (contenedor data-gii-question=P12)",
+          "orientacion_correccion": "4 pts: integra resultados propios de laboratorio + ejemplo industrial concreto (temperatura, nivel, luz, batería) detallando claramente Pin 3 (sensor/variable), Pin 2 (umbral/setpoint) y Pin 1 (alarma/relé/PLC). 2–3 pts: conclusión o ejemplo incompleto. 1 pt: demasiado genérico. 0 pts: sin respuesta."
+        }
+      ]
+    }
+  ],
+  "politica_correccion": {
+    "validacion_docente_obligatoria": true,
+    "resultado_ia_es_propuesta": true,
+    "estados_no_puntuados": [
+      "no_entregado",
+      "no_observado",
+      "no_aplicable"
+    ],
+    "autoevaluacion_no_puntuada": {
+      "campos": [
+        "auto_1",
+        "auto_2",
+        "auto_3",
+        "auto_4",
+        "auto_comentario"
+      ],
+      "nota": "Registro exclusivamente formativo; no asigna ni descuenta puntaje."
+    },
+    "nota": "Instrumento GII mixto (16 puntos autocorregibles formativos en P01–P05 + 30 puntos de revisión docente en P06–P12 = 46 puntos máximos). El porcentaje de logro es 100 × puntos obtenidos / puntos máximos aplicables. No convertir automáticamente a nota escolar sin la escala definida por el docente. Verificado contra el contrato estructural de evaluacion.json del proyecto; no ensayado aún en ejecutable del Corrector GII."
+  }
+}

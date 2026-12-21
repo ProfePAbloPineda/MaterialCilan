@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía G-M6-04 · Experiencia 3: Comparador de Voltaje · CILAN 2027</title>
+  <link rel="stylesheet" href="gii-engine.css">
+  <style>
+    :root {
+      --cilan-navy: #0F2D52;
+      --cilan-blue: #1B4F8A;
+      --cilan-sky: #E8F2FC;
+      --cilan-gold: #E6A817;
+      --cilan-gold-soft: #FFF8E1;
+      --texto: #1F2937;
+      --muted: #4B5563;
+      --respuesta: #1D4ED8;
+      --papel: #FFFFFF;
+      --fondo: #F1F5F9;
+      --borde: #CBD5E1;
+      --ok: #0F766E;
+      --ok-bg: #ECFDF5;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--texto);
+      background: var(--fondo);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* Barra fija de control GII */
+    .gii-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0B2240;
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--cilan-gold);
+      box-shadow: 0 4px 14px rgba(15, 45, 82, 0.22);
+      padding: 10px 16px;
+    }
+    .gii-toolbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .gii-meters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .meter-group { min-width: 170px; }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #DBEAFE;
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-track span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    #meterBar { background: #38BDF8; }
+    #masteryBar { background: #22C55E; }
+    .save-pill {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #F8FAFC;
+    }
+    .gii-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--cilan-gold); color: #111827; }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-light { background: #E2E8F0; color: #0F172A; }
+    .btn-danger { background: #DC2626; color: #FFFFFF; }
+    .btn-section {
+      background: var(--cilan-blue);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    /* Hoja principal */
+    .page-wrap {
+      max-width: 1020px;
+      margin: 20px auto 40px auto;
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .page-body { padding: 26px 32px 36px 32px; }
+
+    /* Encabezado institucional CILAN */
+    .inst-header {
+      background: linear-gradient(135deg, var(--cilan-navy) 0%, var(--cilan-blue) 100%);
+      color: #FFFFFF;
+      padding: 20px 28px;
+      border-bottom: 4px solid var(--cilan-gold);
+      display: grid;
+      grid-template-columns: 82px 1fr 94px;
+      align-items: center;
+      gap: 16px;
+    }
+    .inst-logo {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .inst-logo img {
+      max-height: 66px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .inst-title-block { text-align: center; }
+    .inst-school {
+      font-size: 12.5px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+    .inst-module {
+      font-size: 14px;
+      color: #E0F2FE;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .inst-main-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 6px 0 4px 0;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .inst-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: #F8FAFC;
+    }
+
+    /* Secciones y títulos */
+    .sec-card {
+      margin-top: 24px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 20px 22px;
+      background: #FFFFFF;
+    }
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--cilan-sky);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 17.5px;
+      color: var(--cilan-navy);
+      font-weight: 800;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-auto { background: #DCFCE7; color: #166534; }
+    .badge-docente { background: #DBEAFE; color: #1E40AF; }
+    .badge-info { background: var(--cilan-gold-soft); color: #92400E; }
+    .badge-formativa { background: #F3E8FF; color: #6B21A8; }
+
+    h3 {
+      color: var(--cilan-blue);
+      font-size: 15.5px;
+      margin: 18px 0 8px 0;
+    }
+    p { margin: 8px 0; }
+    ul, ol { margin: 6px 0 10px 22px; padding: 0; }
+    li { margin: 4px 0; }
+    code {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Cajas destacadas */
+    .callout {
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin: 12px 0;
+      border-left: 4px solid var(--cilan-blue);
+      background: var(--cilan-sky);
+    }
+    .callout-warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    .callout-danger { border-left-color: var(--danger); background: var(--danger-bg); }
+    .callout-ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--cilan-navy);
+    }
+    .callout-danger .callout-title { color: #991B1B; }
+    .callout-warn .callout-title { color: #92400E; }
+
+    /* Fórmulas */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .formula-box {
+      background: #F8FAFC;
+      border: 1.5px solid #93C5FD;
+      border-radius: 8px;
+      padding: 11px 14px;
+      text-align: center;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+    }
+    .formula-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Identificación */
+    .id-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px 16px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+      margin-bottom: 4px;
+    }
+
+    /* Respuestas del estudiante SIEMPRE en azul oscuro #1D4ED8 */
+    .respuesta-estudiante,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--respuesta);
+      font-weight: 600;
+      background: #F8FAFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--respuesta);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      background: #FFFFFF;
+    }
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.48;
+    }
+    .gii-print-value,
+    .respuesta-impresa {
+      color: #1D4ED8 !important;
+      font-weight: 600;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Preguntas GII */
+    .q-item {
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      background: #FCFDFE;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .q-code {
+      display: inline-block;
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .q-pts {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .q-prompt {
+      font-weight: 600;
+      color: var(--texto);
+      margin: 0;
+    }
+    .opt-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .opt-label:hover { background: #F1F5F9; }
+    .opt-label input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--respuesta);
+      flex-shrink: 0;
+    }
+    .opt-label:has(input:checked) {
+      border-color: var(--respuesta);
+      background: #EFF6FF;
+      color: var(--respuesta);
+      font-weight: 600;
+    }
+    .pred-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Diagramas e imágenes técnicas */
+    .two-diagrams {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .two-diagrams { grid-template-columns: 1fr; }
+    }
+    .diagram-box {
+      background: #FFFFFF;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .diagram-box img {
+      max-width: 100%;
+      max-height: 250px;
+      object-fit: contain;
+      margin: 0 auto;
+      border-radius: 6px;
+      cursor: zoom-in;
+      border: 1px solid #E2E8F0;
+    }
+    .diagram-caption {
+      font-size: 12.2px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+    svg { max-width: 100%; height: auto; }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.2px;
+    }
+    th, td {
+      border: 1px solid #94A3B8;
+      padding: 7px 7px;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    .tbl-input {
+      padding: 5px 5px !important;
+      font-size: 13px !important;
+      text-align: center;
+    }
+    .row-highlight td {
+      background: #EFF6FF !important;
+      font-weight: 700;
+    }
+
+    /* Evidencias fotográficas */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 10px;
+      padding: 14px;
+      background: #F8FAFC;
+    }
+    .photo-card h4 {
+      margin: 0 0 6px 0;
+      color: var(--cilan-navy);
+      font-size: 14.5px;
+    }
+    .photo-req {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .photo-preview-box {
+      margin: 10px 0;
+      min-height: 150px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .photo-preview-box img {
+      max-height: 240px;
+      max-width: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+      border-radius: 4px;
+    }
+    .photo-placeholder {
+      color: #64748B;
+      font-size: 13px;
+      text-align: center;
+      padding: 16px;
+    }
+    .photo-status {
+      font-size: 12px;
+      color: var(--ok);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .photo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .photo-controls input[type="file"] {
+      width: auto;
+      max-width: 100%;
+      font-size: 12.5px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--texto);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      background: #FFFFFF;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: none;
+      border-radius: 999px;
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Autoevaluación */
+    .auto-table td.radio-cell { text-align: center; width: 96px; }
+    .auto-table input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--respuesta);
+      cursor: pointer;
+    }
+
+    .summary-bar {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .doc-footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 2px solid var(--cilan-sky);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Impresión / PDF */
+    @page { size: letter; margin: 12mm; }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        font-size: 10.8pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print,
+      .gii-toolbar,
+      .photo-controls,
+      .btn-section,
+      .summary-bar,
+      .lightbox { display: none !important; }
+      .page-wrap {
+        max-width: 100%;
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .page-body { padding: 10px 4px 12px 4px; }
+      .inst-header { padding: 14px 18px; border-radius: 6px; }
+      .sec-card {
+        border: 1px solid #94A3B8;
+        padding: 10px 13px;
+        margin-top: 11px;
+      }
+      .q-item {
+        padding: 10px 12px;
+        margin: 10px 0;
+      }
+      .sec-header {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      h3,
+      .q-head,
+      .tbl-caption {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .diagram-box,
+      .two-diagrams,
+      .callout,
+      .q-item,
+      .photo-card,
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .q-item.allow-break {
+        break-inside: auto;
+        page-break-inside: auto;
+      }
+      table { font-size: 9.2pt; }
+      th, td { padding: 5px 4px; }
+      .photo-preview-box img { max-height: 270px; }
+      .table-wrap { overflow: visible !important; }
+      .gii-print-value {
+        display: block !important;
+        color: #1D4ED8 !important;
+        font-weight: 600;
+        border-bottom: 1px solid #94A3B8;
+        padding: 4px 2px;
+        min-height: 22px;
+      }
+      .opt-label:has(input:checked) {
+        border: 1.5px solid #1D4ED8 !important;
+        background: #EFF6FF !important;
+        color: #1D4ED8 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE HERRAMIENTAS GII -->
+  <div class="gii-toolbar no-print" role="region" aria-label="Herramientas de la Guía Interactiva Imprimible">
+    <div class="gii-toolbar-inner">
+      <div class="gii-meters">
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Avance respondido</span>
+            <strong><span id="progressText">0%</span> (<span id="answeredText">0 de 0</span>)</strong>
+          </div>
+          <div class="meter-track"><span id="meterBar"></span></div>
+        </div>
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Dominio verificado</span>
+            <strong><span id="masteryText">0%</span> (<span id="verifiedText">0 de 0</span>)</strong>
+          </div>
+          <div class="meter-track"><span id="masteryBar"></span></div>
+        </div>
+        <span class="save-pill" id="saveState">Listo (guardado local activo)</span>
+      </div>
+      <div class="gii-actions">
+        <button type="button" class="btn btn-primary" data-gii-verify-all>Verificar respuestas</button>
+        <button type="button" class="btn btn-blue" id="manualSaveBtn">Guardar</button>
+        <button type="button" class="btn btn-light" id="backupBtn">Respaldo .json</button>
+        <button type="button" class="btn btn-light" id="restoreBtn">Restaurar</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+        <button type="button" class="btn btn-light" id="printBtn">Imprimir / PDF</button>
+        <button type="button" class="btn btn-danger" id="resetBtn">Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- ENCABEZADO INSTITUCIONAL COLEGIO INDUSTRIAL LAS NIEVES (CILAN) -->
+    <header class="inst-header">
+      <div class="inst-logo">
+        <img src="escudo_cilan.png" alt="Escudo Colegio Industrial Las Nieves">
+      </div>
+      <div class="inst-title-block">
+        <div class="inst-school">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+        <div class="inst-module">Módulo Nº 6: Detección de Fallas Industriales (OA 2) · Unidad 1</div>
+        <h1 class="inst-main-title">Guía G-M6-04 · Experiencia 3: Comparador de Voltaje con Umbral Fijo y LED (LM358)</h1>
+        <div class="inst-meta">
+          <span class="meta-tag">Curso: 4° Año Electrónica</span>
+          <span class="meta-tag">Clase 4 · 160 min (4 hrs ped.)</span>
+          <span class="meta-tag">AE 1 · CE 1.2 y CE 1.3</span>
+          <span class="meta-tag">Versión 1.0 · Año 2027</span>
+        </div>
+      </div>
+      <div class="inst-logo">
+        <img src="logo_electronica.png" alt="Logo Especialidad de Electrónica">
+      </div>
+    </header>
+
+    <main class="page-body">
+      <form id="giiForm" novalidate>
+
+        <!-- IDENTIFICACIÓN -->
+        <section class="sec-card" aria-labelledby="sec-id">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-id">1. Identificación del Estudiante / Dupla</h2>
+            <span class="badge badge-info">Completar antes de iniciar</span>
+          </div>
+          <div class="id-grid">
+            <div class="field-group">
+              <label for="est_nombre1">Integrante 1 (Nombre y Apellido)</label>
+              <input type="text" id="est_nombre1" name="est_nombre1" placeholder="Ej.: Camila Rojas Soto">
+            </div>
+            <div class="field-group">
+              <label for="est_nombre2">Integrante 2 (Nombre y Apellido, si trabaja en dupla)</label>
+              <input type="text" id="est_nombre2" name="est_nombre2" placeholder="Ej.: Matías Vera Díaz">
+            </div>
+            <div class="field-group">
+              <label for="est_curso">Curso</label>
+              <input type="text" id="est_curso" name="est_curso" value="4° D" placeholder="4° D">
+            </div>
+            <div class="field-group">
+              <label for="est_lab">Laboratorio</label>
+              <select id="est_lab" name="est_lab">
+                <option value="">Seleccionar...</option>
+                <option value="Laboratorio 1">Laboratorio 1</option>
+                <option value="Laboratorio 2">Laboratorio 2</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="est_puesto">N° de Puesto / Banco</label>
+              <input type="text" id="est_puesto" name="est_puesto" placeholder="Ej.: Banco 3">
+            </div>
+            <div class="field-group">
+              <label for="est_docente">Docente</label>
+              <input type="text" id="est_docente" name="est_docente" placeholder="Nombre del docente">
+            </div>
+            <div class="field-group">
+              <label for="est_fecha">Fecha</label>
+              <input type="date" id="est_fecha" name="est_fecha">
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTEXTO Y OBJETIVOS -->
+        <section class="sec-card" aria-labelledby="sec-contexto">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-contexto">2. Propósito Técnico y Referente Curricular</h2>
+            <span class="badge badge-info">Unidad 1 · Experiencia 3 · 160 min</span>
+          </div>
+          <p>
+            En las Experiencias 1 y 2 utilizaste realimentación negativa (R<sub>F</sub>) para que el LM358 amplificara de forma proporcional y lineal. Hoy eliminarás la realimentación para trabajar en <strong>lazo abierto</strong> como <strong>comparador de voltaje</strong>: un bloque clave en electrónica industrial para detectar niveles de temperatura, presión, nivel de estanque o voltaje de batería, activando alarmas, relés o entradas digitales al cruzar un <strong>umbral de conmutación</strong>.
+          </p>
+          <div class="callout">
+            <div class="callout-title">Aprendizaje Esperado y Criterios Evaluados</div>
+            <ul>
+              <li><strong>OA 2:</strong> Inspeccionar y diagnosticar fallas de funcionamiento en circuitos electrónicos, equipos y sistemas electrónicos industriales, con referencia a las especificaciones técnicas del fabricante.</li>
+              <li><strong>AE 1:</strong> Inspecciona equipos y circuitos electrónicos industriales respetando protocolos y normas de seguridad.</li>
+              <li><strong>CE 1.2 / CE 1.3:</strong> Revisa equipos y circuitos con herramientas específicas y verifica su funcionamiento según manuales técnicos y normativa de seguridad.</li>
+            </ul>
+          </div>
+          <p style="font-size:13.5px; color:var(--muted);">
+            <strong>Eje metodológico aplicado hoy:</strong> 1. Comprender lazo abierto y comparación de niveles → 2. Predecir umbral teórico y corriente de LED → 3. Implementar con divisor resistivo, potenciómetro y LED → 4. Comprobar umbral real de conmutación → 5. Comparar (Error %) → 6. Diagnosticar divisor invertido o etapa de salida → 7. Corregir → 8. Documentar en Informe GII.
+          </p>
+        </section>
+
+        <!-- MARCO TEÓRICO Y ESQUEMÁTICO -->
+        <section class="sec-card" aria-labelledby="sec-teoria">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-teoria">3. Marco Teórico, Umbral de Conmutación y Esquemático Real (LM358)</h2>
+            <span class="badge badge-info">Lectura técnica previa</span>
+          </div>
+
+          <h3>3.1 Materiales y equipos requeridos</h3>
+          <ul>
+            <li>1 circuito integrado <strong>LM358</strong> (U1:A, encapsulado DIP-8), 1 protoboard, cables puente y 1 multímetro digital.</li>
+            <li>Fuente DC <strong>simple</strong> ajustada a <strong>+12 V y 0 V (GND)</strong> (<strong>B1 = 12 V</strong>; hoy <strong>NO</strong> se usa −12 V en Pin 4).</li>
+            <li>Divisor de umbral fijo en Pin 2 (−): <strong>R1 = 10 kΩ</strong> (hacia +12 V) y <strong>R2 = 22 kΩ</strong> (hacia 0 V / GND).</li>
+            <li>Entrada variable en Pin 3 (+): 1 potenciómetro lineal <strong>RV1</strong> (en el esquemático Proteus aparece de <strong>250 kΩ</strong>; en protoboard puede usarse cualquier potenciómetro lineal entre <strong>10 kΩ y 250 kΩ</strong> porque la entrada del LM358 casi no consume corriente).</li>
+            <li>Etapa indicadora en Pin 1 (V<sub>out</sub>): 1 diodo <strong>LED D1</strong> (azul o estándar), resistencia limitadora <strong>R3 = 1 kΩ</strong> en serie con D1, y resistencia de carga <strong>R<sub>L</sub> = 10 kΩ</strong> a GND.</li>
+          </ul>
+
+          <h3>3.2 Operación en lazo abierto y criterio de conmutación</h3>
+          <p>
+            Al retirar la resistencia de realimentación entre Pin 1 y Pin 2, el LM358 opera con su altísima ganancia interna en lazo abierto (≈ 100 000 V/V). Por esta razón <strong>NO se cumple V<sub>+</sub> ≈ V<sub>−</sub></strong>: basta una diferencia de pocos milivolts entre Pin 3 y Pin 2 para llevar la salida inmediatamente a uno de sus dos topes de saturación:
+          </p>
+          <ul>
+            <li><strong>Si V<sub>+</sub> (Pin 3) &gt; V<sub>−</sub> (Pin 2):</strong> la salida satura en estado <strong>ALTO</strong> (en LM358 con +12 V llega a <code>V<sub>out</sub> ≈ +10,5 V</code>) y el <strong>LED D1 se ENCIENDE</strong>.</li>
+            <li><strong>Si V<sub>+</sub> (Pin 3) &lt; V<sub>−</sub> (Pin 2):</strong> la salida satura contra el riel inferior (como Pin 4 está en 0 V, entrega <code>V<sub>out</sub> ≈ 0,0 V</code>, estado <strong>BAJO</strong>) y el <strong>LED D1 se APAGA</strong>.</li>
+            <li><strong>Aclaración de lectura del esquemático (Figura 1):</strong> en el diagrama de Proteus, la etiqueta roja <code>Vref</code> quedó rotulada sobre el cursor variable del potenciómetro <code>RV1</code> (Pin 3, +), mientras que el <strong>umbral fijo</strong> queda fijado en <strong>Pin 2 (−)</strong> por el divisor resistivo <code>R1 = 10 kΩ</code> y <code>R2 = 22 kΩ</code>. En esta guía llamaremos <strong>V<sub>+</sub></strong> al voltaje variable de <code>RV1</code> (Pin 3) y <strong>V<sub>−</sub> (V<sub>umbral</sub>)</strong> al voltaje fijo del divisor en Pin 2.</li>
+          </ul>
+
+          <div class="formula-grid">
+            <div class="formula-box">
+              V<sub>umbral</sub> = V<sub>−</sub> = V<sub>cc</sub> · R2 / (R1 + R2)
+              <span class="formula-sub">Tensión fija en Pin 2 (−) con R1 a +12 V y R2 a GND</span>
+            </div>
+            <div class="formula-box">
+              V<sub>+</sub> &gt; V<sub>−</sub> ⇒ ALTO (~+10,5 V) · LED ON
+              <span class="formula-sub">V<sub>+</sub> &lt; V<sub>−</sub> ⇒ BAJO (~0,0 V) · LED OFF</span>
+            </div>
+            <div class="formula-box">
+              I<sub>LED</sub> = (V<sub>out</sub> − V<sub>F</sub>) / R3
+              <span class="formula-sub">Corriente de protección por D1 con R3 = 1 kΩ</span>
+            </div>
+          </div>
+
+          <h3>3.3 Esquemático real del laboratorio (Proteus) y pines del LM358 en lazo abierto</h3>
+          <div class="two-diagrams">
+            <div class="diagram-box">
+              <img src="esquematico_exp3.png" alt="Esquemático real Experiencia 3 Comparador de Voltaje con LM358, divisor R1 10k y R2 22k, potenciómetro RV1 y LED D1" id="imgEsquematico">
+              <div class="diagram-caption">Figura 1. Esquemático real del laboratorio (LM358 U1:A sin realimentación, B1 = +12 V, R1 = 10 kΩ, R2 = 22 kΩ, RV1, D1 + R3 = 1 kΩ y RL = 10 kΩ). Haz clic o toca para ampliar.</div>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="-22 0 404 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pinout LM358 en configuración comparador con fuente simple +12V y 0V">
+                <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+                  <text x="180" y="20" text-anchor="middle" fill="#0F2D52" font-weight="800" font-size="14">LM358 · Comparador (+12 V / 0 V)</text>
+                  <rect x="115" y="45" width="130" height="165" rx="8" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+                  <path d="M 164 45 A 16 16 0 0 0 196 45" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+                  <circle cx="132" cy="63" r="4.5" fill="#FDE68A"/>
+                  <text x="180" y="128" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="15">LM358</text>
+                  <text x="180" y="146" text-anchor="middle" fill="#93C5FD" font-size="11">Lazo abierto U1:A</text>
+                  <text x="180" y="162" text-anchor="middle" fill="#FDE68A" font-size="10.5">Sin RF entre Pin 1 y 2</text>
+
+                  <!-- Pines 1-4 -->
+                  <rect x="97" y="62" width="18" height="14" rx="2" fill="#CBD5E1" stroke="#475569"/>
+                  <text x="106" y="73" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">1</text>
+                  <text x="90" y="73" text-anchor="end" font-size="11" font-weight="700" fill="#1D4ED8">Vout → D1+R3 y RL</text>
+
+                  <rect x="97" y="100" width="18" height="14" rx="2" fill="#CBD5E1" stroke="#475569"/>
+                  <text x="106" y="111" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">2</text>
+                  <text x="90" y="111" text-anchor="end" font-size="11" font-weight="700" fill="#0F766E">IN− (Div. R1–R2)</text>
+
+                  <rect x="97" y="138" width="18" height="14" rx="2" fill="#CBD5E1" stroke="#475569"/>
+                  <text x="106" y="149" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">3</text>
+                  <text x="90" y="149" text-anchor="end" font-size="11" font-weight="700" fill="#B45309">IN+ (Cursor RV1)</text>
+
+                  <rect x="97" y="176" width="18" height="14" rx="2" fill="#111827" stroke="#000000"/>
+                  <text x="106" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">4</text>
+                  <text x="90" y="187" text-anchor="end" font-size="11" font-weight="800" fill="#111827">GND (0 V, simple)</text>
+
+                  <!-- Pines 8-5 -->
+                  <rect x="245" y="62" width="18" height="14" rx="2" fill="#DC2626" stroke="#991B1B"/>
+                  <text x="254" y="73" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">8</text>
+                  <text x="270" y="73" text-anchor="start" font-size="11" font-weight="800" fill="#DC2626">+Vcc (+12 V)</text>
+
+                  <rect x="245" y="100" width="18" height="14" rx="2" fill="#E2E8F0" stroke="#94A3B8"/>
+                  <text x="254" y="111" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">7</text>
+                  <text x="270" y="111" text-anchor="start" font-size="10.5" fill="#64748B">Vout B (libre)</text>
+
+                  <rect x="245" y="138" width="18" height="14" rx="2" fill="#E2E8F0" stroke="#94A3B8"/>
+                  <text x="254" y="149" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">6</text>
+                  <text x="270" y="149" text-anchor="start" font-size="10.5" fill="#64748B">IN− B (libre)</text>
+
+                  <rect x="245" y="176" width="18" height="14" rx="2" fill="#E2E8F0" stroke="#94A3B8"/>
+                  <text x="254" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">5</text>
+                  <text x="270" y="187" text-anchor="start" font-size="10.5" fill="#64748B">IN+ B (libre)</text>
+
+                  <text x="180" y="234" text-anchor="middle" fill="#B91C1C" font-weight="700" font-size="11">LED D1: ánodo (pata larga) a Pin 1 · cátodo (borde plano) a R3 = 1 kΩ</text>
+                </g>
+              </svg>
+              <div class="diagram-caption">Figura 2. Pines del LM358 en modo comparador con fuente simple: Pin 8 = +12 V, Pin 4 = 0 V (GND), sin resistencia de realimentación.</div>
+            </div>
+          </div>
+
+          <div class="callout callout-danger">
+            <div class="callout-title">Control crítico de seguridad antes de energizar</div>
+            <p>
+              1) A diferencia de la Experiencia 2, hoy trabajas con <strong>fuente simple (+12 V y 0 V)</strong>: comprueba que el <strong>Pin 4</strong> esté en <strong>0 V (GND)</strong> y no en −12 V. 2) Conecta siempre la resistencia <strong>R3 = 1 kΩ</strong> en serie con el LED D1; conectar un LED directo entre Pin 1 (+10,5 V) y GND quema el LED y sobrecarga el LM358. 3) Verifica los extremos fijos y el terminal central (cursor) del potenciómetro RV1 antes de dar energía.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 1: COMPRENDER (AUTOCORREGIBLE) -->
+        <section class="sec-card" data-gii-section="s01" aria-labelledby="sec-s1">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s1">4. Etapa 1 (Comprender): Lazo Abierto, Comparación de Niveles y Umbral</h2>
+            <span class="badge badge-auto">Autocorregible · 8 pts</span>
+          </div>
+          <p>Responde las cuatro preguntas y presiona <strong>Verificar Sección 1</strong> antes de pasar a los cálculos de umbral.</p>
+
+          <!-- P01 -->
+          <div class="q-item" data-gii-question="P01">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P01</span>¿Por qué en el circuito comparador (Figura 1) no existe resistencia de realimentación entre Pin 1 y Pin 2, y qué implica esto para la relación entre V<sub>+</sub> y V<sub>−</sub>?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P01" value="A"><span>Porque se omite para ahorrar componentes, pero sigue cumpliéndose V<sub>+</sub> ≈ V<sub>−</sub> en todo el recorrido de RV1.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="B"><span>Porque trabaja en lazo abierto con ganancia muy alta: V<sub>+</sub> y V<sub>−</sub> se mantienen independientes (NO se cumple V<sub>+</sub> ≈ V<sub>−</sub>) y la salida conmuta bruscamente entre saturación ALTA y BAJA.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="C"><span>Porque sin realimentación el LM358 tiene ganancia igual a 1 (seguidor de tensión).</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="D"><span>Porque la resistencia R<sub>L</sub> de 10 kΩ cumple la función de realimentación negativa.</span></label>
+            </div>
+          </div>
+
+          <!-- P02 -->
+          <div class="q-item" data-gii-question="P02">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P02</span>Con alimentación simple (Pin 8 = +12 V, Pin 4 = 0 V) y umbral fijo V<sub>−</sub> = 8,25 V en Pin 2, ¿qué ocurre en Pin 1 (V<sub>out</sub>) y en el LED D1 cuando ajustas RV1 a V<sub>+</sub> = 5,00 V?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P02" value="A"><span>Como V<sub>+</sub> &lt; V<sub>−</sub>, la salida satura contra el riel inferior (V<sub>out</sub> ≈ 0,0 V, estado BAJO) y el LED D1 permanece APAGADO.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="B"><span>Como V<sub>+</sub> &lt; V<sub>−</sub>, la salida baja a −12 V negativos y enciende D1 en sentido inverso.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="C"><span>La salida entrega V<sub>out</sub> = +5,00 V y el LED brilla a media intensidad.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="D"><span>La salida sube a +10,5 V y el LED D1 se enciende al máximo.</span></label>
+            </div>
+          </div>
+
+          <!-- P03 -->
+          <div class="q-item" data-gii-question="P03">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P03</span>¿Qué cambiaría en el funcionamiento si intercambiaras las dos entradas (conectaras el divisor fijo de 8,25 V al Pin 3 (+) y el cursor variable de RV1 al Pin 2 (−))?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P03" value="A"><span>El circuito se quemaría inmediatamente por invertir las entradas.</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="B"><span>No cambiaría absolutamente nada en el encendido del LED.</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="C"><span>Se comportaría como comparador inversor: el LED D1 se encendería cuando el voltaje de RV1 sea MENOR que 8,25 V y se apagaría al superarlo.</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="D"><span>El voltaje del divisor bajaría automáticamente de 8,25 V a 0 V.</span></label>
+            </div>
+          </div>
+
+          <!-- P04 -->
+          <div class="q-item" data-gii-question="P04">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P04</span>Marca <strong>todas</strong> las afirmaciones técnicas correctas sobre el comparador de la Figura 1:</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="checkbox" name="P04" value="a"><span>R3 = 1 kΩ limita la corriente por el LED D1 para proteger tanto el diodo como la etapa de salida del LM358.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="b"><span>Cuando V<sub>+</sub> supera a V<sub>−</sub> (8,25 V), la salida del LM358 satura cerca de +10,5 V (bajo +12 V) y enciende D1.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="c"><span>Cambiar los valores de R1 o R2 permite diseñar un nuevo umbral de conmutación según la necesidad industrial.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="d"><span>Aunque Pin 4 esté en 0 V (GND), cuando V<sub>+</sub> &lt; V<sub>−</sub> el LM358 entrega −12 V en Pin 1.</span></label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="s01">Verificar Sección 1</button>
+        </section>
+
+        <!-- SECCIÓN 2: PREDECIR -->
+        <section class="sec-card" data-gii-section="s02" aria-labelledby="sec-s2">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s2">5. Etapa 2 (Predecir): Cálculos de Umbral, Potenciómetro y Corriente de LED</h2>
+            <span class="badge badge-auto">Cálculos autocorregibles (8 pts) + Predicción de conmutación (2 pts)</span>
+          </div>
+          <p>
+            Calcula los parámetros teóricos del circuito de la Figura 1 (<strong>V<sub>cc</sub> = 12 V</strong>, <strong>R1 = 10 kΩ</strong>, <strong>R2 = 22 kΩ</strong>, <strong>R3 = 1 kΩ</strong>, LED azul <strong>V<sub>F</sub> ≈ 3,0 V</strong>, <strong>V<sub>out ALTO</sub> ≈ 10,5 V</strong>):
+          </p>
+
+          <div class="pred-grid">
+            <div class="q-item" data-gii-question="P05a">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P05a</span>Umbral teórico V<sub>−</sub> (Pin 2) en volts</p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P05a" name="P05a" placeholder="Ej.: 8,25 V">
+            </div>
+
+            <div class="q-item" data-gii-question="P05b">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P05b</span>V<sub>+</sub> en Pin 3 cuando RV1 está al 38% (Fig. 1)</p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P05b" name="P05b" placeholder="Ej.: 4,56 V">
+            </div>
+
+            <div class="q-item" data-gii-question="P05c">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P05c</span>% de recorrido de RV1 para igualar V<sub>umbral</sub></p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P05c" name="P05c" placeholder="Ej.: 68,75 %">
+            </div>
+
+            <div class="q-item" data-gii-question="P05d">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P05d</span>Corriente I<sub>LED</sub> en estado ALTO (en mA)</p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P05d" name="P05d" placeholder="Ej.: 7,5 mA">
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P06">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P06</span><strong>Predicción del estado inicial y de la transición (revisión docente):</strong> Responde ambas partes: a) Con RV1 al 38% (Figura 1), ¿estará encendido o apagado el LED D1 y qué voltaje aproximado medirás en Pin 1? b) Al girar RV1 lentamente desde 8,00 V hasta 8,50 V, ¿el brillo del LED y el voltaje en Pin 1 cambian de forma gradual o con un salto brusco? Fundamenta por qué.</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <textarea id="P06" name="P06" placeholder="a) En RV1 = 38%: ...  b) Al cruzar de 8,00 V a 8,50 V: ..."></textarea>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="s02">Verificar Sección 2</button>
+        </section>
+
+        <!-- SECCIÓN 3: IMPLEMENTAR, COMPROBAR Y COMPARAR -->
+        <section class="sec-card" data-gii-section="s03" aria-labelledby="sec-s3">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s3">6. Etapas 3, 4 y 5 (Implementar, Comprobar y Comparar en Laboratorio)</h2>
+            <span class="badge badge-docente">Revisión docente · 14 pts</span>
+          </div>
+
+          <h3>Procedimiento paso a paso</h3>
+          <ol>
+            <li><strong>Paso A — Medición previa de resistencias sin energía:</strong> Mide los valores reales de R1 (10 kΩ), R2 (22 kΩ), R3 (1 kΩ) y R<sub>L</sub> (10 kΩ), regístralos en la <strong>Tabla 1</strong> y calcula el umbral ajustado <code>V<sub>umbral ajustado</sub> = V<sub>cc</sub> · R2<sub>real</sub> / (R1<sub>real</sub> + R2<sub>real</sub>)</code>.</li>
+            <li><strong>Paso B — Ajuste de fuente simple (+12 V y 0 V):</strong> Regula B1 en <strong>+12,0 V DC</strong> en vacío (corriente limitada a ~150 mA) y confirma que la rama negativa no esté conectada a la protoboard.</li>
+            <li><strong>Paso C — Montaje del comparador sin energía:</strong> Inserta el LM358 (Pin 8 a +12 V, Pin 4 a 0 V / GND, <strong>sin cable ni resistencia entre Pin 1 y Pin 2</strong>). Conecta el divisor R1 (+12 V → Pin 2) y R2 (Pin 2 → GND), el potenciómetro RV1 entre +12 V y GND con su cursor central al Pin 3 (+), y en Pin 1 el LED D1 (ánodo a Pin 1) en serie con R3 = 1 kΩ a GND más R<sub>L</sub> = 10 kΩ a GND. Toma la <strong>Fotografía 1</strong>.</li>
+            <li><strong>Paso D — Comprobación del umbral y barrido de RV1:</strong> Energiza, mide +V<sub>cc</sub> (Pin 8) y V<sub>−</sub> fijo (Pin 2) en la <strong>Tabla 1</strong>. Luego completa la <strong>Tabla 2</strong> ajustando RV1 a los seis niveles indicados y finalmente gira RV1 con mucha precisión hasta detectar el <strong>umbral exacto de conmutación</strong> (cuando D1 cambia de OFF a ON). Toma la <strong>Fotografía 2</strong> en estado ALTO (LED encendido).</li>
+          </ol>
+
+          <!-- P07 TABLAS -->
+          <div class="q-item allow-break" id="item-P07">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P07</span>Registro experimental de componentes, umbral fijo V<sub>−</sub> y barrido de conmutación con LED D1</p>
+              <span class="q-pts">8 pts (docente)</span>
+            </div>
+
+            <p class="tbl-caption"><strong>Tabla 1. Resistencias medidas sin energía, alimentación +12 V y umbral V<sub>−</sub> en Pin 2 (3 pts)</strong></p>
+            <div class="table-wrap">
+              <table id="tabla_componentes">
+                <thead>
+                  <tr>
+                    <th>Componente / Magnitud</th>
+                    <th>Valor nominal / teórico</th>
+                    <th>Valor medido real</th>
+                    <th>Error (%)</th>
+                    <th>Observación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>R1</strong> (divisor superior: +12 V → Pin 2)</td>
+                    <td style="text-align:center">10,0 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t1_r1_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t1_r1_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_r1_obs" placeholder="En tolerancia"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>R2</strong> (divisor inferior: Pin 2 → GND)</td>
+                    <td style="text-align:center">22,0 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t1_r2_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t1_r2_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_r2_obs" placeholder="En tolerancia"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>R3</strong> (limitadora serie con LED D1)</td>
+                    <td style="text-align:center">1,0 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t1_r3_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t1_r3_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_r3_obs" placeholder="Protege LED"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>R<sub>L</sub></strong> (carga Pin 1 → GND)</td>
+                    <td style="text-align:center">10,0 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t1_rl_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t1_rl_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_rl_obs" placeholder="Verificada"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>+V<sub>cc</sub></strong> (Pin 8 respecto a Pin 4 = 0 V)</td>
+                    <td style="text-align:center">+12,00 V</td>
+                    <td><input type="text" class="tbl-input" name="t1_vcc_med" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t1_vcc_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_vcc_obs" placeholder="Fuente simple"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>V<sub>−</sub> (Pin 2)</strong> — Umbral fijo del divisor</td>
+                    <td style="text-align:center">8,25 V (nominal)</td>
+                    <td><input type="text" class="tbl-input" name="t1_vref_med" placeholder="V medido"></td>
+                    <td><input type="text" class="tbl-input" name="t1_vref_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_vref_obs" placeholder="Ajustado: ... V"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="tbl-caption" style="margin-top:16px;"><strong>Tabla 2. Barrido de entrada V<sub>+</sub> (RV1) e identificación del umbral real de conmutación (5 pts)</strong></p>
+            <div class="table-wrap">
+              <table id="tabla_barrido">
+                <thead>
+                  <tr>
+                    <th>V<sub>+</sub> objetivo (RV1)</th>
+                    <th>V<sub>+</sub> medido Pin 3 (V)</th>
+                    <th>V<sub>−</sub> medido Pin 2 (V)</th>
+                    <th>Diferencia (V<sub>+</sub> − V<sub>−</sub>)</th>
+                    <th>V<sub>out</sub> medido Pin 1 (V)</th>
+                    <th>LED D1 (ON / OFF)</th>
+                    <th>Estado salida (ALTO / BAJO)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="text-align:center"><strong>2,00 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_02_vp" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_02_vn" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_02_dif" placeholder="±V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_02_vout" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_02_led" placeholder="OFF"></td>
+                    <td><input type="text" class="tbl-input" name="t2_02_est" placeholder="BAJO"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center"><strong>5,00 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_vp" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_vn" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_dif" placeholder="±V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_vout" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_led" placeholder="OFF"></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_est" placeholder="BAJO"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center"><strong>7,50 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_75_vp" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_75_vn" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_75_dif" placeholder="±V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_75_vout" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_75_led" placeholder="OFF"></td>
+                    <td><input type="text" class="tbl-input" name="t2_75_est" placeholder="BAJO"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center"><strong>8,00 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_80_vp" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_80_vn" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_80_dif" placeholder="±V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_80_vout" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_80_led" placeholder="OFF"></td>
+                    <td><input type="text" class="tbl-input" name="t2_80_est" placeholder="BAJO"></td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td style="text-align:center"><strong>Umbral real<br>(OFF → ON)</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_umb_vp" placeholder="V exacto"></td>
+                    <td><input type="text" class="tbl-input" name="t2_umb_vn" placeholder="V Pin 2"></td>
+                    <td><input type="text" class="tbl-input" name="t2_umb_dif" placeholder="≈0 V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_umb_vout" placeholder="Salto V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_umb_led" placeholder="Conmuta"></td>
+                    <td><input type="text" class="tbl-input" name="t2_umb_est" placeholder="Error %"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center"><strong>8,50 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_85_vp" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_85_vn" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_85_dif" placeholder="±V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_85_vout" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_85_led" placeholder="ON"></td>
+                    <td><input type="text" class="tbl-input" name="t2_85_est" placeholder="ALTO"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center"><strong>10,00 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_vp" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_vn" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_dif" placeholder="±V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_vout" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_led" placeholder="ON"></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_est" placeholder="ALTO"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- P08 EVIDENCIAS FOTOGRÁFICAS -->
+          <div class="q-item" id="item-P08">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P08</span>Evidencias fotográficas verificables y explicación técnica (clic o toque para ampliar)</p>
+              <span class="q-pts">6 pts (docente)</span>
+            </div>
+            <div class="photo-grid">
+              <div class="photo-card">
+                <h4>Fotografía 1 · Montaje completo del comparador en protoboard</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> LM358 en lazo abierto (sin R<sub>F</sub>), divisor R1–R2 en Pin 2, potenciómetro RV1 en Pin 3, LED D1 + R3 en Pin 1 y alimentación simple +12 V / 0 V.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto1_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto1')">Quitar foto</button>
+                </div>
+                <div class="photo-preview-box" id="foto1_box">
+                  <div class="photo-placeholder">Sin fotografía cargada todavía.</div>
+                </div>
+                <div class="photo-status" id="foto1_status">Estado: sin archivo seleccionado</div>
+                <div class="field-group" style="margin-top:10px;" data-gii-question="P08_exp1">
+                  <label for="P08_exp1">Explicación técnica de Fotografía 1 (divisor R1–R2, cursor RV1, polaridad del LED y R3):</label>
+                  <textarea id="P08_exp1" name="P08_exp1" placeholder="Describe cómo identificaste R1 (10 kΩ) hacia +12 V, R2 (22 kΩ) hacia GND, la conexión del cursor de RV1 y la polaridad del LED D1..."></textarea>
+                </div>
+              </div>
+
+              <div class="photo-card">
+                <h4>Fotografía 2 · Conmutación verificada (LED D1 encendido + multímetro)</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> LED D1 encendido sobre el umbral (V<sub>+</sub> &gt; V<sub>−</sub>) junto a la lectura legible del multímetro en Pin 1 (V<sub>out</sub> ≈ +10,5 V) o en Pin 3 sobre el umbral.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto2_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto2')">Quitar foto</button>
+                </div>
+                <div class="photo-preview-box" id="foto2_box">
+                  <div class="photo-placeholder">Sin fotografía cargada todavía.</div>
+                </div>
+                <div class="photo-status" id="foto2_status">Estado: sin archivo seleccionado</div>
+                <div class="field-group" style="margin-top:10px;" data-gii-question="P08_exp2">
+                  <label for="P08_exp2">Explicación técnica de Fotografía 2 (valor medido, punto de conmutación y estado del LED):</label>
+                  <textarea id="P08_exp2" name="P08_exp2" placeholder="Indica qué punto estabas midiendo en la foto, qué lectura mostró el multímetro y cómo confirma la conmutación del comparador..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 4: DIAGNOSTICAR, CORREGIR Y DOCUMENTAR (INFORME GII) -->
+        <section class="sec-card" data-gii-section="s04" aria-labelledby="sec-s4">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s4">7. Etapas 6, 7 y 8 (Análisis, Diagnóstico de Fallas y Conclusión · Informe GII)</h2>
+            <span class="badge badge-docente">Revisión docente · 14 pts</span>
+          </div>
+
+          <div class="q-item" data-gii-question="P09">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P09</span><strong>Umbral experimental y comportamiento binario (Paso 5):</strong> Compara el umbral experimental medido en Tabla 2 con el umbral teórico nominal (8,25 V) y el ajustado de Tabla 1, indicando el Error %. Explica además si el circuito funcionó como amplificador lineal o como interruptor electrónico y qué evidencia de tus mediciones lo demuestra.</p>
+              <span class="q-pts">3 pts</span>
+            </div>
+            <textarea id="P09" name="P09" placeholder="Cita tu umbral medido, compáralo con 8,25 V y con tu cálculo ajustado, y justifica por qué trabaja como interruptor binario..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P10">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P10</span><strong>Lazo abierto (V<sub>+</sub> ≠ V<sub>−</sub>) y niveles reales de saturación:</strong> A partir de tu columna <em>Diferencia (V<sub>+</sub> − V<sub>−</sub>)</em> en Tabla 2, explica por qué hoy no se cumplió la igualdad V<sub>+</sub> ≈ V<sub>−</sub> de las Experiencias 1 y 2. Explica también por qué en estado BAJO obtuviste ~0 V (y no −12 V) y por qué en estado ALTO V<sub>out</sub> quedó por debajo de +12 V.</p>
+              <span class="q-pts">3 pts</span>
+            </div>
+            <textarea id="P10" name="P10" placeholder="Relaciona la falta de RF con V+ ≠ V− y explica los dos topes físicos de salida del LM358 alimentado con +12 V y 0 V..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P11">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P11</span><strong>Diagnóstico y corrección de fallas (Pasos 6 y 7):</strong> Documenta una falla real surgida en tu montaje, <strong>O bien</strong> resuelve este caso diagnóstico: <em>Con alimentación simple (+12 V y 0 V), un equipo mide Pin 8 = +12,0 V, Pin 4 = 0,00 V, Pin 2 (V<sub>−</sub>) = 3,75 V y Pin 3 (V<sub>+</sub>) = 6,00 V. El LED D1 está apagado aunque Pin 1 (V<sub>out</sub>) marca +10,5 V.</em> Identifica las <strong>dos fallas independientes</strong> presentes: 1) por qué Pin 2 mide 3,75 V en vez de 8,25 V, 2) por qué D1 no enciende si Pin 1 tiene +10,5 V, y 3) qué mediciones harías para confirmar y cómo corregirías ambas fallas.</p>
+              <span class="q-pts">4 pts</span>
+            </div>
+            <textarea id="P11" name="P11" placeholder="1) Causa de Pin 2 = 3,75 V: ...  2) Causa de LED apagado con Vout = +10,5 V: ...  3) Pruebas y corrección de ambas fallas: ..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P12">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P12</span><strong>Conclusión técnica del Informe GII y aplicación industrial (Paso 8):</strong> Sintetiza el funcionamiento del comparador de voltaje con umbral fijo y describe una aplicación industrial real (por ejemplo: alarma de sobretemperatura, control de nivel de líquido o aviso de batería baja), indicando qué señal conectaría al Pin 3 (+), qué definiría el Pin 2 (−) y qué actuador o indicador comandaría el Pin 1.</p>
+              <span class="q-pts">4 pts</span>
+            </div>
+            <textarea id="P12" name="P12" placeholder="Sintetiza tus resultados de laboratorio y describe una aplicación industrial especificando Pin 3, Pin 2 y Pin 1..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 5: AUTOEVALUACIÓN FORMATIVA -->
+        <section class="sec-card" aria-labelledby="sec-auto">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-auto">8. Autoevaluación Formativa y Metacognición</h2>
+            <span class="badge badge-formativa">Registro formativo · No lleva puntaje ni descuenta nota</span>
+          </div>
+          <p style="font-size:13.5px; color:var(--muted);">
+            Marca con honestidad tu nivel de dominio actual. Reconocer que necesitaste ayuda <strong>no descuenta puntaje</strong> y sirve para reforzar antes de la Experiencia 4 (Amplificador Restador).
+          </p>
+          <div class="table-wrap">
+            <table class="auto-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left">Afirmación observable</th>
+                  <th>Sí</th>
+                  <th>Con ayuda</th>
+                  <th>Todavía no</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Comprendo la diferencia entre un amplificador lineal (lazo cerrado) y un comparador (lazo abierto).</td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Todavia no"></td>
+                </tr>
+                <tr>
+                  <td>Puedo calcular y verificar experimentalmente el voltaje de umbral de un divisor resistivo R1–R2.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Todavia no"></td>
+                </tr>
+                <tr>
+                  <td>Puedo conectar correctamente un potenciómetro y un LED con resistencia limitadora y medir el punto de conmutación.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Todavia no"></td>
+                </tr>
+                <tr>
+                  <td>Puedo diagnosticar si una falla en un comparador proviene del divisor de umbral, de las entradas o de la etapa LED de salida.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Todavia no"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="field-group" style="margin-top:10px;">
+            <label for="auto_comentario">¿Qué te resultó más fácil o más difícil al ubicar el punto exacto de conmutación y qué quieres reforzar para la Experiencia 4?</label>
+            <textarea id="auto_comentario" name="auto_comentario" style="min-height:64px;" placeholder="Comentario breve de autoevaluación..."></textarea>
+          </div>
+        </section>
+
+        <!-- RESUMEN EVALUATIVO Y ENTREGA -->
+        <section class="sec-card" aria-labelledby="sec-eval">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-eval">9. Estructura de Evaluación e Instrucciones de Respaldo y Entrega</h2>
+            <span class="badge badge-info">Total: 46 puntos · Validación docente obligatoria</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ítems</th>
+                  <th>Sección / Evidencia</th>
+                  <th>Modalidad de revisión</th>
+                  <th>Puntaje máx.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center"><strong>P01 – P04</strong></td>
+                  <td>Lazo abierto, conmutación con fuente simple, inversión de entradas y LED</td>
+                  <td style="text-align:center">Autocorregible (formativa) + validación docente</td>
+                  <td style="text-align:center"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P05a – P05d</strong></td>
+                  <td>Cálculo de umbral V<sub>−</sub>, V<sub>+</sub> al 38%, % de conmutación y corriente I<sub>LED</sub></td>
+                  <td style="text-align:center">Autocorregible (formativa) + validación docente</td>
+                  <td style="text-align:center"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P06</strong></td>
+                  <td>Predicción del estado inicial (38%) y transición brusca entre 8,0 y 8,5 V</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>2 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P07</strong></td>
+                  <td>Tabla 1 (resistencias, +12 V, V<sub>−</sub>) y Tabla 2 (barrido RV1 y umbral real)</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P08</strong></td>
+                  <td>2 fotografías verificables (montaje + conmutación con LED encendido)</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>6 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P09 – P12</strong></td>
+                  <td>Análisis de umbral, V<sub>+</sub> ≠ V<sub>−</sub>, diagnóstico doble falla y conclusión industrial</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>14 pts</strong></td>
+                </tr>
+                <tr>
+                  <td colspan="3" style="text-align:right"><strong>PUNTAJE MÁXIMO TOTAL (Pauta separada en <code>evaluacion.json</code>)</strong></td>
+                  <td style="text-align:center"><strong>46 pts</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-warn">
+            <div class="callout-title">Respaldo y entrega de tu Guía GII</div>
+            <ul>
+              <li><strong>Guardado automático local:</strong> conserva tu trabajo en este navegador, pero <strong>cerrar la pestaña NO envía tu entrega al profesor</strong>.</li>
+              <li><strong>Respaldo <code>.json</code>:</strong> descarga el respaldo completo (respuestas, tablas y fotografías) antes de cerrar el computador del taller.</li>
+              <li><strong>Entrega PDF:</strong> presiona <em>Imprimir / PDF</em>, elige <em>Guardar como PDF</em> con <em>Gráficos en segundo plano</em> activos y comprueba que se vean todas tus respuestas en azul y ambas fotografías.</li>
+            </ul>
+          </div>
+
+          <div class="summary-bar no-print" data-gii-summary>Resumen de verificación: aún no verificado.</div>
+        </section>
+
+        <footer class="doc-footer">
+          <span><strong>Colegio Industrial Las Nieves (CILAN)</strong> · Especialidad de Electrónica · Módulo Nº 6</span>
+          <span>Instrumento: <code>G-M6-04</code> · Versión 1.0 · Año 2027 · Pauta asociada: <code>evaluacion.json</code></span>
+        </footer>
+
+      </form>
+    </main>
+  </div>
+
+  <!-- LIGHTBOX PARA AMPLIAR ESQUEMÁTICO Y FOTOGRAFÍAS -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar vista ampliada">×</button>
+    <img id="lightboxImg" src="" alt="Imagen ampliada">
+  </div>
+
+  <script src="gii-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GUIDE_ID = 'G-M6-04';
+      const GUIDE_VERSION = 1;
+      const EXTRA_KEY = 'GII_EXTRA_' + GUIDE_ID + '_v' + GUIDE_VERSION;
+      const IDB_NAME = 'GII_PHOTOS_' + GUIDE_ID + '_v' + GUIDE_VERSION;
+      const IDB_STORE = 'photos';
+      const photoMemory = { foto1: null, foto2: null };
+
+      // 1. Motor GII v1.0.0
+      const motor = GIIEngine.init({
+        guideId: GUIDE_ID,
+        guideVersion: GUIDE_VERSION,
+        form: '#giiForm',
+        autoInjectFeedback: true,
+        answerRevealDefault: false,
+        ui: {
+          backupButton: null,
+          restoreButton: null,
+          restoreInput: null,
+          resetButton: null,
+          printButton: null
+        },
+        questions: {
+          P01: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Recuerda que la condición V+ ≈ V− solo existe cuando hay realimentación negativa cerrando el lazo desde Pin 1 hacia Pin 2.',
+              'Sin RF entre Pin 1 y Pin 2 el operacional está en lazo abierto y conmuta entre sus dos topes de saturación.'
+            ]
+          },
+          P02: {
+            type: 'choice',
+            answer: 'A',
+            hints: [
+              'Compara V+ = 5,00 V con V− = 8,25 V y revisa cuál es el riel inferior de alimentación en Pin 4.',
+              'Al ser V+ < V− y estar Pin 4 conectado a 0 V (GND), la salida cae a ~0,0 V y el LED D1 queda apagado.'
+            ]
+          },
+          P03: {
+            type: 'choice',
+            answer: 'C',
+            hints: [
+              'La salida se pone en ALTO siempre que el voltaje del terminal (+) supere al del terminal (−).',
+              'Si el umbral fijo (8,25 V) queda en (+) y el potenciómetro queda en (−), la salida estará en ALTO cuando el potenciómetro sea menor que 8,25 V.'
+            ]
+          },
+          P04: {
+            type: 'multiselect',
+            answer: ['a', 'b', 'c'],
+            unordered: true,
+            hints: [
+              'Hay tres afirmaciones verdaderas y una físicamente imposible con alimentación simple (+12 V y 0 V).',
+              'Sin una fuente negativa en Pin 4, la salida jamás puede entregar −12 V.'
+            ]
+          },
+          P05a: {
+            type: 'number',
+            answer: 8.25,
+            tolerance: 0.08,
+            units: ['V', 'v', 'volt', 'volts'],
+            hints: [
+              'Aplica la fórmula del divisor de tensión: V− = Vcc × R2 / (R1 + R2) con R1 = 10 kΩ y R2 = 22 kΩ.',
+              'Calcula 12 × 22 / (10 + 22) = 12 × 22 / 32.'
+            ]
+          },
+          P05b: {
+            type: 'number',
+            answer: 4.56,
+            tolerance: 0.08,
+            units: ['V', 'v', 'volt', 'volts'],
+            hints: [
+              'El potenciómetro divide los 12 V de forma proporcional a su porcentaje de giro.',
+              'Calcula 0,38 × 12 V.'
+            ]
+          },
+          P05c: {
+            type: 'number',
+            answer: 68.75,
+            tolerance: 0.5,
+            units: ['%', 'porciento'],
+            hints: [
+              'Divide el voltaje de umbral (8,25 V) entre el voltaje total de la fuente (12 V) y multiplica por 100.',
+              'Calcula (8,25 / 12) × 100.'
+            ]
+          },
+          P05d: {
+            type: 'number',
+            answer: 7.5,
+            tolerance: 0.3,
+            units: ['mA', 'ma'],
+            hints: [
+              'Resta la caída directa del LED (3,0 V) a la salida en estado ALTO (10,5 V) y divide por R3 = 1 kΩ.',
+              'Como R3 está en kΩ, (10,5 V − 3,0 V) / 1 kΩ entrega el resultado directamente en mA.'
+            ]
+          },
+          P06: { type: 'manual' },
+          P08_exp1: { type: 'manual' },
+          P08_exp2: { type: 'manual' },
+          P09: { type: 'manual' },
+          P10: { type: 'manual' },
+          P11: { type: 'manual' },
+          P12: { type: 'manual' }
+        },
+        rules: [
+          {
+            id: 'coherencia_umbral',
+            dependsOn: ['P05a', 'P05b'],
+            check({ answers }) {
+              const vUmb = GIIEngine.parseNumber(answers.P05a, { units: ['V', 'v', 'volt', 'volts'] });
+              const v38 = GIIEngine.parseNumber(answers.P05b, { units: ['V', 'v', 'volt', 'volts'] });
+              if ([vUmb, v38].some(Number.isNaN)) return { ok: true, message: '' };
+              const ok = vUmb > 0 && vUmb < 12 && v38 > 0 && v38 < vUmb;
+              return {
+                ok,
+                message: ok ? '' : 'Revisa la coherencia física: tanto V_umbral como V+ al 38% deben quedar entre 0 y 12 V, y al 38% el cursor está por debajo del umbral fijo (por eso el LED aparece apagado en la Figura 1).'
+              };
+            }
+          }
+        ]
+      });
+
+      // 2. Persistencia extra (Identificación, Tablas y Autoevaluación)
+      const form = document.getElementById('giiForm');
+      const saveStateEl = document.getElementById('saveState');
+
+      function getExtraControls() {
+        const qControls = new Set();
+        form.querySelectorAll('[data-gii-question] input[name], [data-gii-question] select[name], [data-gii-question] textarea[name]').forEach(el => qControls.add(el));
+        return [...form.querySelectorAll('input[name], select[name], textarea[name]')].filter(el => !qControls.has(el) && el.type !== 'file');
+      }
+
+      function serializeExtra() {
+        const data = {};
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio') {
+            if (el.checked) data[el.name] = el.value;
+            else if (!(el.name in data)) data[el.name] = '';
+          } else if (el.type === 'checkbox') {
+            data[el.name] = el.checked;
+          } else {
+            data[el.name] = el.value;
+          }
+        });
+        return data;
+      }
+
+      function hydrateExtra(data = {}) {
+        getExtraControls().forEach(el => {
+          if (!(el.name in data)) return;
+          if (el.type === 'radio') el.checked = (el.value === data[el.name]);
+          else if (el.type === 'checkbox') el.checked = Boolean(data[el.name]);
+          else el.value = data[el.name] ?? '';
+        });
+      }
+
+      function saveExtraLocal() {
+        try {
+          localStorage.setItem(EXTRA_KEY, JSON.stringify(serializeExtra()));
+          if (saveStateEl) saveStateEl.textContent = 'Guardado localmente (' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) + ')';
+        } catch (_) {
+          if (saveStateEl) saveStateEl.textContent = 'Aviso: almacenamiento local lleno';
+        }
+      }
+
+      function restoreExtraLocal() {
+        try {
+          const raw = localStorage.getItem(EXTRA_KEY);
+          if (raw) hydrateExtra(JSON.parse(raw));
+        } catch (_) {}
+      }
+
+      form.addEventListener('input', saveExtraLocal);
+      form.addEventListener('change', saveExtraLocal);
+      restoreExtraLocal();
+
+      // 3. IndexedDB para fotografías + Lightbox
+      function openPhotoDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function savePhotoDB(key, payload) {
+        try {
+          const db = await openPhotoDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            if (payload) tx.objectStore(IDB_STORE).put(payload, key);
+            else tx.objectStore(IDB_STORE).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadPhotoDB(key) {
+        try {
+          const db = await openPhotoDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Imagen no válida'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round(h * (maxWidth / w));
+                w = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve({ name: file.name, dataUrl: canvas.toDataURL('image/jpeg', quality), savedAt: new Date().toISOString() });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderPhoto(key, payload, persisted) {
+        const box = document.getElementById(key + '_box');
+        const status = document.getElementById(key + '_status');
+        if (!box || !status) return;
+        box.innerHTML = '';
+        if (payload && payload.dataUrl) {
+          const img = document.createElement('img');
+          img.src = payload.dataUrl;
+          img.alt = 'Evidencia ' + key + ' (' + (payload.name || 'imagen') + ')';
+          img.title = 'Clic o toque para ampliar';
+          img.addEventListener('click', () => openLightbox(payload.dataUrl));
+          box.appendChild(img);
+          status.style.color = persisted ? '#0F766E' : '#B45309';
+          status.textContent = persisted
+            ? 'Almacenada localmente e incluida en respaldo .json (' + (payload.name || 'imagen') + ')'
+            : 'Cargada solo en esta sesión (descarga respaldo .json para conservarla)';
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'photo-placeholder';
+          ph.textContent = 'Sin fotografía cargada todavía.';
+          box.appendChild(ph);
+          status.style.color = '#64748B';
+          status.textContent = 'Estado: sin archivo seleccionado';
+        }
+      }
+
+      ['foto1', 'foto2'].forEach(key => {
+        const input = document.getElementById(key + '_input');
+        if (!input) return;
+        input.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const payload = await compressImageFile(file);
+            photoMemory[key] = payload;
+            const ok = await savePhotoDB(key, payload);
+            renderPhoto(key, payload, ok);
+            saveExtraLocal();
+          } catch (err) {
+            alert('No fue posible procesar la fotografía: ' + err.message);
+          }
+        });
+      });
+
+      window.removePhoto = async function (key) {
+        if (!photoMemory[key]) return;
+        if (!confirm('¿Seguro que deseas quitar esta fotografía?')) return;
+        photoMemory[key] = null;
+        await savePhotoDB(key, null);
+        const inp = document.getElementById(key + '_input');
+        if (inp) inp.value = '';
+        renderPhoto(key, null, false);
+      };
+
+      (async () => {
+        for (const key of ['foto1', 'foto2']) {
+          const saved = await loadPhotoDB(key);
+          if (saved) {
+            photoMemory[key] = saved;
+            renderPhoto(key, saved, true);
+          }
+        }
+      })();
+
+      // Lightbox
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        lightbox.classList.add('open');
+      }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+      const esqImg = document.getElementById('imgEsquematico');
+      if (esqImg) esqImg.addEventListener('click', () => openLightbox(esqImg.src));
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+      // 4. Botones de barra superior
+      document.getElementById('manualSaveBtn').addEventListener('click', () => {
+        motor.saveLocal();
+        saveExtraLocal();
+      });
+
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        const bundle = {
+          format: 'GII-FULL-BACKUP-v1',
+          instrumento_id: GUIDE_ID,
+          version: GUIDE_VERSION,
+          exportedAt: new Date().toISOString(),
+          giiState: motor.exportState(),
+          extraFields: serializeExtra(),
+          photos: { foto1: photoMemory.foto1, foto2: photoMemory.foto2 }
+        };
+        const nombreEst = (document.getElementById('est_nombre1').value || 'Estudiante').trim().replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ_-]+/g, '_');
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Respaldo_' + GUIDE_ID + '_' + nombreEst + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        if (saveStateEl) saveStateEl.textContent = 'Respaldo .json descargado';
+      });
+
+      const restoreFile = document.getElementById('restoreFile');
+      document.getElementById('restoreBtn').addEventListener('click', () => restoreFile.click());
+      restoreFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!confirm('Restaurar un respaldo reemplazará tus respuestas y fotografías actuales. ¿Deseas continuar?')) {
+          restoreFile.value = '';
+          return;
+        }
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (parsed.format === 'GII-FULL-BACKUP-v1') {
+            if (parsed.instrumento_id !== GUIDE_ID || parsed.version !== GUIDE_VERSION) {
+              throw new Error('Este respaldo pertenece a otra guía o versión (' + parsed.instrumento_id + ').');
+            }
+            if (parsed.giiState) {
+              motor.state = parsed.giiState;
+              motor.hydrateAnswers(parsed.giiState.answers || {});
+              motor.refresh();
+              motor.saveLocal();
+            }
+            if (parsed.extraFields) {
+              hydrateExtra(parsed.extraFields);
+              saveExtraLocal();
+            }
+            if (parsed.photos) {
+              for (const key of ['foto1', 'foto2']) {
+                photoMemory[key] = parsed.photos[key] || null;
+                const ok = await savePhotoDB(key, photoMemory[key]);
+                renderPhoto(key, photoMemory[key], ok);
+              }
+            }
+            if (saveStateEl) saveStateEl.textContent = 'Respaldo completo restaurado';
+          } else {
+            await motor.restoreBackupFile(file);
+          }
+        } catch (err) {
+          alert('No fue posible restaurar el respaldo: ' + err.message);
+        } finally {
+          restoreFile.value = '';
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', async () => {
+        if (!confirm('Se borrarán todas tus respuestas, tablas y fotografías guardadas en esta guía. ¿Confirmas que deseas limpiar todo?')) return;
+        motor.reset();
+        try { localStorage.removeItem(EXTRA_KEY); } catch (_) {}
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+          else if (el.id === 'est_curso') el.value = '4° D';
+          else el.value = '';
+        });
+        for (const key of ['foto1', 'foto2']) {
+          photoMemory[key] = null;
+          await savePhotoDB(key, null);
+          const inp = document.getElementById(key + '_input');
+          if (inp) inp.value = '';
+          renderPhoto(key, null, false);
+        }
+        if (saveStateEl) saveStateEl.textContent = 'Formulario limpiado';
+      });
+
+      window.addEventListener('beforeprint', () => motor.preparePrintValues());
+      window.addEventListener('afterprint', () => motor.removePrintValues());
+      document.getElementById('printBtn').addEventListener('click', () => {
+        motor.preparePrintValues();
+        window.print();
+        setTimeout(() => motor.removePrintValues(), 500);
+      });
+    })();
+  </script>
+</body>
+</html>

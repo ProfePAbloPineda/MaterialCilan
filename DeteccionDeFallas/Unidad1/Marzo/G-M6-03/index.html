@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía G-M6-03 · Experiencia 2: Amplificador Inversor DC · CILAN 2027</title>
+  <link rel="stylesheet" href="gii-engine.css">
+  <style>
+    :root {
+      --cilan-navy: #0F2D52;
+      --cilan-blue: #1B4F8A;
+      --cilan-sky: #E8F2FC;
+      --cilan-gold: #E6A817;
+      --cilan-gold-soft: #FFF8E1;
+      --texto: #1F2937;
+      --muted: #4B5563;
+      --respuesta: #1D4ED8;
+      --papel: #FFFFFF;
+      --fondo: #F1F5F9;
+      --borde: #CBD5E1;
+      --ok: #0F766E;
+      --ok-bg: #ECFDF5;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--texto);
+      background: var(--fondo);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* Barra fija de control GII */
+    .gii-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0B2240;
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--cilan-gold);
+      box-shadow: 0 4px 14px rgba(15, 45, 82, 0.22);
+      padding: 10px 16px;
+    }
+    .gii-toolbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .gii-meters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .meter-group { min-width: 170px; }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #DBEAFE;
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-track span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    #meterBar { background: #38BDF8; }
+    #masteryBar { background: #22C55E; }
+    .save-pill {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #F8FAFC;
+    }
+    .gii-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--cilan-gold); color: #111827; }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-light { background: #E2E8F0; color: #0F172A; }
+    .btn-danger { background: #DC2626; color: #FFFFFF; }
+    .btn-section {
+      background: var(--cilan-blue);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    /* Hoja principal */
+    .page-wrap {
+      max-width: 1020px;
+      margin: 20px auto 40px auto;
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .page-body { padding: 26px 32px 36px 32px; }
+
+    /* Encabezado institucional CILAN */
+    .inst-header {
+      background: linear-gradient(135deg, var(--cilan-navy) 0%, var(--cilan-blue) 100%);
+      color: #FFFFFF;
+      padding: 20px 28px;
+      border-bottom: 4px solid var(--cilan-gold);
+      display: grid;
+      grid-template-columns: 82px 1fr 94px;
+      align-items: center;
+      gap: 16px;
+    }
+    .inst-logo {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .inst-logo img {
+      max-height: 66px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .inst-title-block { text-align: center; }
+    .inst-school {
+      font-size: 12.5px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+    .inst-module {
+      font-size: 14px;
+      color: #E0F2FE;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .inst-main-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 6px 0 4px 0;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .inst-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: #F8FAFC;
+    }
+
+    /* Secciones y títulos */
+    .sec-card {
+      margin-top: 24px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 20px 22px;
+      background: #FFFFFF;
+    }
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--cilan-sky);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 17.5px;
+      color: var(--cilan-navy);
+      font-weight: 800;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-auto { background: #DCFCE7; color: #166534; }
+    .badge-docente { background: #DBEAFE; color: #1E40AF; }
+    .badge-info { background: var(--cilan-gold-soft); color: #92400E; }
+    .badge-formativa { background: #F3E8FF; color: #6B21A8; }
+
+    h3 {
+      color: var(--cilan-blue);
+      font-size: 15.5px;
+      margin: 18px 0 8px 0;
+    }
+    p { margin: 8px 0; }
+    ul, ol { margin: 6px 0 10px 22px; padding: 0; }
+    li { margin: 4px 0; }
+    code {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Cajas destacadas */
+    .callout {
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin: 12px 0;
+      border-left: 4px solid var(--cilan-blue);
+      background: var(--cilan-sky);
+    }
+    .callout-warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    .callout-danger { border-left-color: var(--danger); background: var(--danger-bg); }
+    .callout-ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--cilan-navy);
+    }
+    .callout-danger .callout-title { color: #991B1B; }
+    .callout-warn .callout-title { color: #92400E; }
+
+    /* Fórmulas */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .formula-box {
+      background: #F8FAFC;
+      border: 1.5px solid #93C5FD;
+      border-radius: 8px;
+      padding: 11px 14px;
+      text-align: center;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+    }
+    .formula-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Identificación */
+    .id-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px 16px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+      margin-bottom: 4px;
+    }
+
+    /* Respuestas del estudiante SIEMPRE en azul oscuro #1D4ED8 */
+    .respuesta-estudiante,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--respuesta);
+      font-weight: 600;
+      background: #F8FAFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--respuesta);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      background: #FFFFFF;
+    }
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.48;
+    }
+    .gii-print-value,
+    .respuesta-impresa {
+      color: #1D4ED8 !important;
+      font-weight: 600;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Preguntas GII */
+    .q-item {
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      background: #FCFDFE;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .q-code {
+      display: inline-block;
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .q-pts {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .q-prompt {
+      font-weight: 600;
+      color: var(--texto);
+      margin: 0;
+    }
+    .opt-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .opt-label:hover { background: #F1F5F9; }
+    .opt-label input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--respuesta);
+      flex-shrink: 0;
+    }
+    .opt-label:has(input:checked) {
+      border-color: var(--respuesta);
+      background: #EFF6FF;
+      color: var(--respuesta);
+      font-weight: 600;
+    }
+    .pred-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Diagramas e imágenes técnicas */
+    .two-diagrams {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .two-diagrams { grid-template-columns: 1fr; }
+    }
+    .diagram-box {
+      background: #FFFFFF;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .diagram-box img {
+      max-width: 100%;
+      max-height: 250px;
+      object-fit: contain;
+      margin: 0 auto;
+      border-radius: 6px;
+      cursor: zoom-in;
+      border: 1px solid #E2E8F0;
+    }
+    .diagram-caption {
+      font-size: 12.2px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+    svg { max-width: 100%; height: auto; }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.2px;
+    }
+    th, td {
+      border: 1px solid #94A3B8;
+      padding: 7px 7px;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    .tbl-input {
+      padding: 5px 5px !important;
+      font-size: 13px !important;
+      text-align: center;
+    }
+
+    /* Evidencias fotográficas */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 10px;
+      padding: 14px;
+      background: #F8FAFC;
+    }
+    .photo-card h4 {
+      margin: 0 0 6px 0;
+      color: var(--cilan-navy);
+      font-size: 14.5px;
+    }
+    .photo-req {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .photo-preview-box {
+      margin: 10px 0;
+      min-height: 150px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .photo-preview-box img {
+      max-height: 240px;
+      max-width: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+      border-radius: 4px;
+    }
+    .photo-placeholder {
+      color: #64748B;
+      font-size: 13px;
+      text-align: center;
+      padding: 16px;
+    }
+    .photo-status {
+      font-size: 12px;
+      color: var(--ok);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .photo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .photo-controls input[type="file"] {
+      width: auto;
+      max-width: 100%;
+      font-size: 12.5px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--texto);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      background: #FFFFFF;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: none;
+      border-radius: 999px;
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Autoevaluación */
+    .auto-table td.radio-cell { text-align: center; width: 96px; }
+    .auto-table input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--respuesta);
+      cursor: pointer;
+    }
+
+    .summary-bar {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .doc-footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 2px solid var(--cilan-sky);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Impresión / PDF */
+    @page { size: letter; margin: 12mm; }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        font-size: 10.8pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print,
+      .gii-toolbar,
+      .photo-controls,
+      .btn-section,
+      .summary-bar,
+      .lightbox { display: none !important; }
+      .page-wrap {
+        max-width: 100%;
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .page-body { padding: 10px 4px 12px 4px; }
+      .inst-header { padding: 14px 18px; border-radius: 6px; }
+      .sec-card {
+        border: 1px solid #94A3B8;
+        padding: 12px 14px;
+        margin-top: 14px;
+      }
+      .sec-header,
+      h3,
+      .q-head,
+      .tbl-caption {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .diagram-box,
+      .two-diagrams,
+      .callout,
+      .q-item,
+      .photo-card,
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .q-item.allow-break {
+        break-inside: auto;
+        page-break-inside: auto;
+      }
+      table { font-size: 9.5pt; }
+      th, td { padding: 5px 5px; }
+      .photo-preview-box img { max-height: 270px; }
+      .table-wrap { overflow: visible !important; }
+      .gii-print-value {
+        display: block !important;
+        color: #1D4ED8 !important;
+        font-weight: 600;
+        border-bottom: 1px solid #94A3B8;
+        padding: 4px 2px;
+        min-height: 22px;
+      }
+      .opt-label:has(input:checked) {
+        border: 1.5px solid #1D4ED8 !important;
+        background: #EFF6FF !important;
+        color: #1D4ED8 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE HERRAMIENTAS GII -->
+  <div class="gii-toolbar no-print" role="region" aria-label="Herramientas de la Guía Interactiva Imprimible">
+    <div class="gii-toolbar-inner">
+      <div class="gii-meters">
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Avance respondido</span>
+            <strong><span id="progressText">0%</span> (<span id="answeredText">0 de 0</span>)</strong>
+          </div>
+          <div class="meter-track"><span id="meterBar"></span></div>
+        </div>
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Dominio verificado</span>
+            <strong><span id="masteryText">0%</span> (<span id="verifiedText">0 de 0</span>)</strong>
+          </div>
+          <div class="meter-track"><span id="masteryBar"></span></div>
+        </div>
+        <span class="save-pill" id="saveState">Listo (guardado local activo)</span>
+      </div>
+      <div class="gii-actions">
+        <button type="button" class="btn btn-primary" data-gii-verify-all>Verificar respuestas</button>
+        <button type="button" class="btn btn-blue" id="manualSaveBtn">Guardar</button>
+        <button type="button" class="btn btn-light" id="backupBtn">Respaldo .json</button>
+        <button type="button" class="btn btn-light" id="restoreBtn">Restaurar</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+        <button type="button" class="btn btn-light" id="printBtn">Imprimir / PDF</button>
+        <button type="button" class="btn btn-danger" id="resetBtn">Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- ENCABEZADO INSTITUCIONAL COLEGIO INDUSTRIAL LAS NIEVES (CILAN) -->
+    <header class="inst-header">
+      <div class="inst-logo">
+        <img src="escudo_cilan.png" alt="Escudo Colegio Industrial Las Nieves">
+      </div>
+      <div class="inst-title-block">
+        <div class="inst-school">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+        <div class="inst-module">Módulo Nº 6: Detección de Fallas Industriales (OA 2) · Unidad 1</div>
+        <h1 class="inst-main-title">Guía G-M6-03 · Experiencia 2: Amplificador Inversor DC (LM358 · ±12 V)</h1>
+        <div class="inst-meta">
+          <span class="meta-tag">Curso: 4° Año Electrónica</span>
+          <span class="meta-tag">Clase 3 · 160 min (4 hrs ped.)</span>
+          <span class="meta-tag">AE 1 · CE 1.1, CE 1.2 y CE 1.3</span>
+          <span class="meta-tag">Versión 1.0 · Año 2027</span>
+        </div>
+      </div>
+      <div class="inst-logo">
+        <img src="logo_electronica.png" alt="Logo Especialidad de Electrónica">
+      </div>
+    </header>
+
+    <main class="page-body">
+      <form id="giiForm" novalidate>
+
+        <!-- IDENTIFICACIÓN -->
+        <section class="sec-card" aria-labelledby="sec-id">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-id">1. Identificación del Estudiante / Dupla</h2>
+            <span class="badge badge-info">Completar antes de iniciar</span>
+          </div>
+          <div class="id-grid">
+            <div class="field-group">
+              <label for="est_nombre1">Integrante 1 (Nombre y Apellido)</label>
+              <input type="text" id="est_nombre1" name="est_nombre1" placeholder="Ej.: Camila Rojas Soto">
+            </div>
+            <div class="field-group">
+              <label for="est_nombre2">Integrante 2 (Nombre y Apellido, si trabaja en dupla)</label>
+              <input type="text" id="est_nombre2" name="est_nombre2" placeholder="Ej.: Matías Vera Díaz">
+            </div>
+            <div class="field-group">
+              <label for="est_curso">Curso</label>
+              <input type="text" id="est_curso" name="est_curso" value="4° D" placeholder="4° D">
+            </div>
+            <div class="field-group">
+              <label for="est_lab">Laboratorio</label>
+              <select id="est_lab" name="est_lab">
+                <option value="">Seleccionar...</option>
+                <option value="Laboratorio 1">Laboratorio 1</option>
+                <option value="Laboratorio 2">Laboratorio 2</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="est_puesto">N° de Puesto / Banco</label>
+              <input type="text" id="est_puesto" name="est_puesto" placeholder="Ej.: Banco 3">
+            </div>
+            <div class="field-group">
+              <label for="est_docente">Docente</label>
+              <input type="text" id="est_docente" name="est_docente" placeholder="Nombre del docente">
+            </div>
+            <div class="field-group">
+              <label for="est_fecha">Fecha</label>
+              <input type="date" id="est_fecha" name="est_fecha">
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTEXTO Y OBJETIVOS -->
+        <section class="sec-card" aria-labelledby="sec-contexto">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-contexto">2. Propósito Técnico y Referente Curricular</h2>
+            <span class="badge badge-info">Unidad 1 · Experiencia 2 · 160 min</span>
+          </div>
+          <p>
+            En la Experiencia 1 comprobaste el amplificador no inversor alimentado con fuente simple (+12 V y 0 V). Hoy trabajarás con el <strong>amplificador inversor DC</strong>, una configuración esencial en electrónica industrial para invertir polaridad, escalar señales (incluso atenuar cuando R<sub>F</sub> &lt; R1) y servir de base para los circuitos sumadores y filtros que verás más adelante. Para producir tensiones negativas reales a la salida, aplicarás directamente la <strong>fuente simétrica ±12 V</strong> practicada en la Guía G-M6-01.
+          </p>
+          <div class="callout">
+            <div class="callout-title">Aprendizaje Esperado y Criterios Evaluados</div>
+            <ul>
+              <li><strong>OA 2:</strong> Inspeccionar y diagnosticar fallas de funcionamiento en circuitos electrónicos, equipos y sistemas electrónicos industriales, con referencia a las especificaciones técnicas del fabricante.</li>
+              <li><strong>AE 1:</strong> Inspecciona equipos y circuitos electrónicos industriales respetando protocolos y normas de seguridad.</li>
+              <li><strong>CE 1.1 / CE 1.2 / CE 1.3:</strong> Examina, revisa y verifica el funcionamiento de equipos y circuitos según instrucciones de manuales técnicos y normativa de seguridad.</li>
+            </ul>
+          </div>
+          <p style="font-size:13.5px; color:var(--muted);">
+            <strong>Eje metodológico aplicado hoy:</strong> 1. Comprender inversión de polaridad y tierra virtual → 2. Predecir ganancia negativa y V<sub>out</sub> → 3. Implementar con ±12 V → 4. Comprobar con multímetro → 5. Comparar (Error %) → 6. Diagnosticar falla de fuente/tierra virtual → 7. Corregir → 8. Documentar en Informe GII.
+          </p>
+        </section>
+
+        <!-- MARCO TEÓRICO Y ESQUEMÁTICO -->
+        <section class="sec-card" aria-labelledby="sec-teoria">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-teoria">3. Marco Teórico, Fuente Simétrica y Esquemático Real (LM358)</h2>
+            <span class="badge badge-info">Lectura técnica previa</span>
+          </div>
+
+          <h3>3.1 Materiales y equipos requeridos</h3>
+          <ul>
+            <li>1 circuito integrado <strong>LM358</strong> (U1:A en encapsulado DIP-8; compatible pin a pin con TL082).</li>
+            <li>Resistencias (¼ W, ±5%): <strong>R1 = 10 kΩ</strong> (entrada en Pin 2, también llamada R<sub>in</sub>), <strong>R<sub>F</sub> = 47 kΩ</strong> (realimentación Pin 1 → Pin 2) y <strong>R<sub>L</sub> = 10 kΩ</strong> (carga entre Pin 1 y 0 V).</li>
+            <li><strong>Fuente simétrica ±12 V DC</strong> (B1 = +12 V en Pin 8 y B3 = −12 V en Pin 4, con nodo central común <code>0 V / GND</code>) y fuente DC variable <strong>B2 = V<sub>in</sub></strong> ajustable entre <strong>0,50 V y 3,00 V DC</strong> (referenciada al mismo <code>0 V / GND</code>).</li>
+            <li>1 protoboard, cables puente y 1 multímetro digital.</li>
+          </ul>
+
+          <h3>3.2 Tierra virtual, inversión de polaridad y necesidad de −Vcc</h3>
+          <p>
+            En el amplificador inversor, la entrada no inversora (<strong>Pin 3, +</strong>) se conecta directamente a <strong>0 V (GND)</strong>, mientras la señal de entrada V<sub>in</sub> entra a través de <strong>R1</strong> hacia la entrada inversora (<strong>Pin 2, −</strong>).
+          </p>
+          <ul>
+            <li><strong>Tierra virtual (V<sub>−</sub> ≈ 0 V):</strong> como la realimentación negativa fuerza V<sub>−</sub> ≈ V<sub>+</sub> en región lineal y Pin 3 está en 0 V, el Pin 2 permanece prácticamente en <strong>0,00 V</strong> aunque no tenga un cable hacia tierra. <em>Nunca conectes un puente físico de Pin 2 a GND</em>, porque cortocircuitarías la entrada inversora.</li>
+            <li><strong>Por qué la salida es negativa:</strong> al aplicar V<sub>in</sub> positivo, circula una corriente <code>I = V<sub>in</sub> / R1</code> desde la entrada hacia el nodo Pin 2. Como el operacional no absorbe corriente por Pin 2, toda esa corriente continúa a través de R<sub>F</sub> hacia la salida (Pin 1), lo que obliga a V<sub>out</sub> a tomar un valor <strong>negativo</strong> para absorber dicha corriente: <code>V<sub>out</sub> = −I · R<sub>F</sub></code>.</li>
+            <li><strong>Por qué se exige fuente simétrica (±12 V):</strong> si Pin 4 estuviera en 0 V en lugar de −12 V, la salida del LM358 no podría descender por debajo de 0 V y el inversor quedaría bloqueado cerca de 0 V sin amplificar.</li>
+          </ul>
+
+          <div class="formula-grid">
+            <div class="formula-box">
+              A<sub>v</sub> = − ( R<sub>F</sub> / R1 )
+              <span class="formula-sub">Ganancia negativa (sin el término +1 del no inversor)</span>
+            </div>
+            <div class="formula-box">
+              V<sub>out</sub> = − ( R<sub>F</sub> / R1 ) · V<sub>in</sub>
+              <span class="formula-sub">Región lineal con Pin 8 = +12 V y Pin 4 = −12 V</span>
+            </div>
+            <div class="formula-box">
+              V<sub>−</sub> (Pin 2) ≈ 0,00 V
+              <span class="formula-sub">Criterio clave de diagnóstico (tierra virtual sana)</span>
+            </div>
+          </div>
+
+          <h3>3.3 Esquemático real del laboratorio (Proteus) y pines del LM358 en modo simétrico</h3>
+          <div class="two-diagrams">
+            <div class="diagram-box">
+              <img src="esquematico_exp2.png" alt="Esquemático real Experiencia 2 Amplificador Inversor DC con LM358 y fuente simétrica ±12V" id="imgEsquematico">
+              <div class="diagram-caption">Figura 1. Esquemático real del laboratorio (LM358 U1:A, B1 = +12 V, B3 = −12 V, B2 = Vin, R1 = 10 kΩ, RF = 47 kΩ, RL = 10 kΩ). Haz clic o toca para ampliar.</div>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="-18 0 396 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pinout LM358 en configuración inversora con alimentación simétrica ±12V">
+                <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+                  <text x="180" y="20" text-anchor="middle" fill="#0F2D52" font-weight="800" font-size="14">LM358 · Modo Simétrico (±12 V)</text>
+                  <rect x="115" y="45" width="130" height="165" rx="8" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+                  <path d="M 164 45 A 16 16 0 0 0 196 45" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+                  <circle cx="132" cy="63" r="4.5" fill="#FDE68A"/>
+                  <text x="180" y="130" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="15">LM358</text>
+                  <text x="180" y="148" text-anchor="middle" fill="#93C5FD" font-size="11">Inversor U1:A</text>
+                  <text x="180" y="164" text-anchor="middle" fill="#FDE68A" font-size="10.5">Pin 4 = −12 V (no GND)</text>
+
+                  <!-- Pines 1-4 -->
+                  <rect x="97" y="62" width="18" height="14" rx="2" fill="#CBD5E1" stroke="#475569"/>
+                  <text x="106" y="73" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">1</text>
+                  <text x="90" y="73" text-anchor="end" font-size="11.5" font-weight="700" fill="#1D4ED8">Vout (negativa)</text>
+
+                  <rect x="97" y="100" width="18" height="14" rx="2" fill="#CBD5E1" stroke="#475569"/>
+                  <text x="106" y="111" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">2</text>
+                  <text x="90" y="111" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F766E">IN− (R1 y RF)</text>
+
+                  <rect x="97" y="138" width="18" height="14" rx="2" fill="#111827" stroke="#000000"/>
+                  <text x="106" y="149" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">3</text>
+                  <text x="90" y="149" text-anchor="end" font-size="11.5" font-weight="800" fill="#111827">IN+ → 0 V (GND)</text>
+
+                  <rect x="97" y="176" width="18" height="14" rx="2" fill="#047857" stroke="#065F46"/>
+                  <text x="106" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">4</text>
+                  <text x="90" y="187" text-anchor="end" font-size="11.5" font-weight="800" fill="#047857">−Vcc (−12 V)</text>
+
+                  <!-- Pines 8-5 -->
+                  <rect x="245" y="62" width="18" height="14" rx="2" fill="#DC2626" stroke="#991B1B"/>
+                  <text x="254" y="73" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">8</text>
+                  <text x="270" y="73" text-anchor="start" font-size="11.5" font-weight="800" fill="#DC2626">+Vcc (+12 V)</text>
+
+                  <rect x="245" y="100" width="18" height="14" rx="2" fill="#E2E8F0" stroke="#94A3B8"/>
+                  <text x="254" y="111" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">7</text>
+                  <text x="270" y="111" text-anchor="start" font-size="10.5" fill="#64748B">Vout B (libre)</text>
+
+                  <rect x="245" y="138" width="18" height="14" rx="2" fill="#E2E8F0" stroke="#94A3B8"/>
+                  <text x="254" y="149" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">6</text>
+                  <text x="270" y="149" text-anchor="start" font-size="10.5" fill="#64748B">IN− B (libre)</text>
+
+                  <rect x="245" y="176" width="18" height="14" rx="2" fill="#E2E8F0" stroke="#94A3B8"/>
+                  <text x="254" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">5</text>
+                  <text x="270" y="187" text-anchor="start" font-size="10.5" fill="#64748B">IN+ B (libre)</text>
+
+                  <text x="180" y="234" text-anchor="middle" fill="#B91C1C" font-weight="700" font-size="11">Medir siempre con punta negra del multímetro en 0 V (GND)</text>
+                </g>
+              </svg>
+              <div class="diagram-caption">Figura 2. Conexión del LM358 en modo simétrico: Pin 8 recibe +12 V, Pin 4 recibe −12 V y Pin 3 va al nodo común 0 V (GND).</div>
+            </div>
+          </div>
+
+          <div class="callout callout-danger">
+            <div class="callout-title">Control crítico de seguridad con alimentación simétrica (±12 V)</div>
+            <p>
+              Antes de conectar el LM358, verifica en vacío con el multímetro (punta negra en 0 V) que el cable rojo marque <strong>+12 V</strong> y el cable verde/amarillo marque <strong>−12 V</strong>. Revisa que <strong>Pin 8</strong> reciba +12 V, <strong>Pin 4</strong> reciba −12 V y <strong>Pin 3</strong> vaya a 0 V (GND). Conectar −12 V al Pin 8 destruye el integrado de inmediato.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 1: COMPRENDER (AUTOCORREGIBLE) -->
+        <section class="sec-card" data-gii-section="s01" aria-labelledby="sec-s1">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s1">4. Etapa 1 (Comprender): Fuente Simétrica, Tierra Virtual e Inversión</h2>
+            <span class="badge badge-auto">Autocorregible · 8 pts</span>
+          </div>
+          <p>Responde las cuatro preguntas y presiona <strong>Verificar Sección 1</strong> antes de pasar a los cálculos teóricos.</p>
+
+          <!-- P01 -->
+          <div class="q-item" data-gii-question="P01">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P01</span>¿Por qué en esta experiencia el <strong>Pin 4 del LM358</strong> debe conectarse a <strong>−12 V (B3)</strong> en lugar de dejarlo en 0 V (GND)?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P01" value="A"><span>Para duplicar la ganancia de −4,7 a −9,4.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="B"><span>Para que la salida V<sub>out</sub> pueda entregar tensiones negativas reales respecto a 0 V; si Pin 4 queda en 0 V, la salida no puede bajar de ~0 V.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="C"><span>Porque sin −12 V el Pin 3 no puede conectarse a tierra.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="D"><span>Solo para proteger la resistencia de carga R<sub>L</sub> contra sobrecorriente.</span></label>
+            </div>
+          </div>
+
+          <!-- P02 -->
+          <div class="q-item" data-gii-question="P02">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P02</span>En el amplificador inversor de la Figura 1 trabajando en región lineal, ¿cómo está conectado el <strong>Pin 3 (+)</strong> y qué voltaje aproximado medirás en el <strong>Pin 2 (−)</strong> respecto a 0 V?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P02" value="A"><span>Pin 3 recibe V<sub>in</sub> y Pin 2 mide V<sub>out</sub>.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="B"><span>Pin 3 está conectado a +12 V y Pin 2 mide −12 V.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="C"><span>Pin 3 está conectado físicamente a 0 V (GND) y Pin 2 mide aproximadamente 0,00 V por efecto de la tierra virtual.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="D"><span>Tanto Pin 3 como Pin 2 se unen con un cable directo a 0 V.</span></label>
+            </div>
+          </div>
+
+          <!-- P03 -->
+          <div class="q-item" data-gii-question="P03">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P03</span>Con las mismas resistencias (R1 = 10 kΩ y R<sub>F</sub> = 47 kΩ), ¿qué diferencia existe entre la ganancia del no inversor (Exp. 1) y la del inversor (Exp. 2)?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P03" value="A"><span>El no inversor tiene A<sub>v</sub> = +5,7 (1 + R<sub>F</sub>/R1) y el inversor tiene A<sub>v</sub> = −4,7 (−R<sub>F</sub>/R1, sin el término +1 y con signo negativo).</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="B"><span>Ambos tienen exactamente la misma magnitud (5,7), pero distinto signo.</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="C"><span>El inversor tiene ganancia mayor (+5,7) que el no inversor (−4,7).</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="D"><span>La ganancia del inversor depende únicamente de la carga R<sub>L</sub>.</span></label>
+            </div>
+          </div>
+
+          <!-- P04 -->
+          <div class="q-item" data-gii-question="P04">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P04</span>Marca <strong>todas</strong> las afirmaciones técnicas correctas sobre el amplificador inversor DC:</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="checkbox" name="P04" value="a"><span>Si V<sub>in</sub> es positivo (+), la salida V<sub>out</sub> resulta negativa (−) respecto a 0 V.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="b"><span>Como prácticamente no entra corriente al Pin 2, la corriente I = V<sub>in</sub> / R1 fluye por R<sub>F</sub> generando V<sub>out</sub> = −I · R<sub>F</sub>.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="c"><span>Si R<sub>F</sub> es menor que R1, el inversor puede atenuar la señal (|A<sub>v</sub>| &lt; 1).</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="d"><span>Conviene poner un cable desde Pin 2 hasta 0 V (GND) para asegurar que la tierra virtual valga exactamente 0 V.</span></label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="s01">Verificar Sección 1</button>
+        </section>
+
+        <!-- SECCIÓN 2: PREDECIR -->
+        <section class="sec-card" data-gii-section="s02" aria-labelledby="sec-s2">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s2">5. Etapa 2 (Predecir): Cálculos Teóricos con Signo Negativo</h2>
+            <span class="badge badge-auto">Cálculos autocorregibles (8 pts) + Predicción de falla/saturación (2 pts)</span>
+          </div>
+          <p>
+            Calcula los valores teóricos para el circuito de la Figura 1 (<strong>R1 = 10 kΩ</strong>, <strong>R<sub>F</sub> = 47 kΩ</strong>, <strong>±12 V</strong>). <strong>Incluye siempre el signo negativo (−)</strong> en tus respuestas:
+          </p>
+
+          <div class="pred-grid">
+            <div class="q-item" data-gii-question="P05a">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P05a</span>Ganancia teórica A<sub>v</sub> = −(R<sub>F</sub> / R1)</p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P05a" name="P05a" placeholder="Ej.: -4,7">
+            </div>
+
+            <div class="q-item" data-gii-question="P05b">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P05b</span>V<sub>out</sub> teórico para V<sub>in</sub> = +0,50 V</p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P05b" name="P05b" placeholder="Ej.: -2,35 V">
+            </div>
+
+            <div class="q-item" data-gii-question="P05c">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P05c</span>V<sub>out</sub> teórico para V<sub>in</sub> = +1,00 V</p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P05c" name="P05c" placeholder="Ej.: -4,70 V">
+            </div>
+
+            <div class="q-item" data-gii-question="P05d">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P05d</span>V<sub>out</sub> teórico para V<sub>in</sub> = +1,50 V</p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P05d" name="P05d" placeholder="Ej.: -7,05 V">
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P06">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P06</span><strong>Predicción de falla y saturación negativa (revisión docente):</strong> Responde ambas partes: a) Con V<sub>in</sub> = +1,00 V, ¿qué medirías en V<sub>out</sub> si por error dejaras el Pin 4 en 0 V en vez de −12 V? b) Con ±12 V bien conectados, si subes V<sub>in</sub> a +3,00 V (fórmula ideal = −14,10 V), ¿por qué V<sub>out</sub> no puede alcanzar −14,10 V y alrededor de qué valor negativo se detendrá?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <textarea id="P06" name="P06" placeholder="a) Con Pin 4 en 0 V: ...  b) Con ±12 V y Vin = +3,00 V: ..."></textarea>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="s02">Verificar Sección 2</button>
+        </section>
+
+        <!-- SECCIÓN 3: IMPLEMENTAR, COMPROBAR Y COMPARAR -->
+        <section class="sec-card" data-gii-section="s03" aria-labelledby="sec-s3">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s3">6. Etapas 3, 4 y 5 (Implementar, Comprobar y Comparar en Laboratorio)</h2>
+            <span class="badge badge-docente">Revisión docente · 14 pts</span>
+          </div>
+
+          <h3>Procedimiento paso a paso</h3>
+          <ol>
+            <li><strong>Paso A — Medición previa de resistencias sin energía:</strong> Mide los valores reales de R1 (10 kΩ), R<sub>F</sub> (47 kΩ) y R<sub>L</sub> (10 kΩ), regístralos en la <strong>Tabla 1</strong> y calcula la ganancia teórica ajustada <code>A<sub>v ajustada</sub> = −(R<sub>F real</sub> / R1<sub>real</sub>)</code>.</li>
+            <li><strong>Paso B — Calibración de fuente simétrica ±12 V en vacío:</strong> Forma la fuente simétrica (B1 = +12 V y B3 = −12 V con nodo central <code>0 V / GND</code>) y verifica ambas ramas en vacío con el multímetro (corriente limitada a ~150 mA). Prepara también B2 = V<sub>in</sub> inicialmente en <strong>+0,50 V</strong> compartiendo el mismo <code>0 V / GND</code>.</li>
+            <li><strong>Paso C — Montaje del LM358 sin energía:</strong> Inserta el LM358 y conecta Pin 8 a +12 V, Pin 4 a −12 V, Pin 3 directamente a 0 V (GND), R1 entre B2 y Pin 2, R<sub>F</sub> entre Pin 1 y Pin 2, y R<sub>L</sub> entre Pin 1 y 0 V. Verifica pines antes de energizar y toma la <strong>Fotografía 1</strong>.</li>
+            <li><strong>Paso D — Barrido de entrada DC, tierra virtual y saturación negativa:</strong> Energiza, mide +V<sub>cc</sub> (Pin 8) y −V<sub>cc</sub> (Pin 4) en la <strong>Tabla 1</strong>. Luego completa la <strong>Tabla 2</strong> variando V<sub>in</sub> en <strong>+0,50 V, +1,00 V, +1,50 V, +2,00 V y +3,00 V</strong>, registrando siempre el <strong>signo</strong> de V<sub>out</sub> y el valor de la tierra virtual en Pin 2 (V<sub>−</sub>). Toma la <strong>Fotografía 2</strong>.</li>
+          </ol>
+
+          <!-- P07 TABLAS -->
+          <div class="q-item allow-break" id="item-P07">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P07</span>Registro experimental de componentes, fuente simétrica ±12 V, tierra virtual y salida invertida</p>
+              <span class="q-pts">8 pts (docente)</span>
+            </div>
+
+            <p class="tbl-caption"><strong>Tabla 1. Resistencias medidas sin energía, alimentación simétrica ±12 V y A<sub>v</sub> ajustada (3 pts)</strong></p>
+            <div class="table-wrap">
+              <table id="tabla_componentes">
+                <thead>
+                  <tr>
+                    <th>Componente / Magnitud</th>
+                    <th>Valor nominal / teórico</th>
+                    <th>Valor medido real</th>
+                    <th>Error (%)</th>
+                    <th>Observación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>R1</strong> (resistencia de entrada a Pin 2)</td>
+                    <td style="text-align:center">10,0 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t1_r1_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t1_r1_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_r1_obs" placeholder="En tolerancia"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>R<sub>F</sub></strong> (realimentación Pin 1 → Pin 2)</td>
+                    <td style="text-align:center">47,0 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t1_rf_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t1_rf_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_rf_obs" placeholder="En tolerancia"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>R<sub>L</sub></strong> (resistencia de carga Pin 1 → GND)</td>
+                    <td style="text-align:center">10,0 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t1_rl_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t1_rl_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_rl_obs" placeholder="Verificada"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>+V<sub>cc</sub></strong> (Pin 8 respecto a 0 V)</td>
+                    <td style="text-align:center">+12,00 V</td>
+                    <td><input type="text" class="tbl-input" name="t1_vpos_med" placeholder="+V"></td>
+                    <td><input type="text" class="tbl-input" name="t1_vpos_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_vpos_obs" placeholder="Positiva OK"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>−V<sub>cc</sub></strong> (Pin 4 respecto a 0 V)</td>
+                    <td style="text-align:center">−12,00 V</td>
+                    <td><input type="text" class="tbl-input" name="t1_vneg_med" placeholder="-V"></td>
+                    <td><input type="text" class="tbl-input" name="t1_vneg_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_vneg_obs" placeholder="Negativa OK"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>A<sub>v</sub> ajustada</strong> = −(R<sub>F real</sub> / R1<sub>real</sub>)</td>
+                    <td style="text-align:center">−4,70 (nominal)</td>
+                    <td><input type="text" class="tbl-input" name="t1_av_real" placeholder="Ej.: -4,68"></td>
+                    <td><input type="text" class="tbl-input" name="t1_av_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_av_obs" placeholder="Con signo (−)"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="tbl-caption" style="margin-top:16px;"><strong>Tabla 2. Barrido de entrada DC, verificación de tierra virtual (V<sub>−</sub>) y saturación negativa (5 pts)</strong></p>
+            <div class="table-wrap">
+              <table id="tabla_barrido">
+                <thead>
+                  <tr>
+                    <th>V<sub>in</sub> objetivo</th>
+                    <th>V<sub>in</sub> medido (V)</th>
+                    <th>V<sub>−</sub> Pin 2 (V)</th>
+                    <th>V<sub>out</sub> teórico (V)</th>
+                    <th>V<sub>out</sub> medido (V)</th>
+                    <th>Error (%)</th>
+                    <th>Estado (Lineal / Saturado)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="text-align:center"><strong>+0,50 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_vin" placeholder="+V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_vn" placeholder="≈0 V"></td>
+                    <td style="text-align:center">−2,35 V</td>
+                    <td><input type="text" class="tbl-input" name="t2_05_vout" placeholder="-V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_05_est" placeholder="Lineal"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center"><strong>+1,00 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_vin" placeholder="+V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_vn" placeholder="≈0 V"></td>
+                    <td style="text-align:center">−4,70 V</td>
+                    <td><input type="text" class="tbl-input" name="t2_10_vout" placeholder="-V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_10_est" placeholder="Lineal"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center"><strong>+1,50 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_15_vin" placeholder="+V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_15_vn" placeholder="≈0 V"></td>
+                    <td style="text-align:center">−7,05 V</td>
+                    <td><input type="text" class="tbl-input" name="t2_15_vout" placeholder="-V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_15_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_15_est" placeholder="Lineal"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center"><strong>+2,00 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_20_vin" placeholder="+V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_20_vn" placeholder="≈0 V"></td>
+                    <td style="text-align:center">−9,40 V</td>
+                    <td><input type="text" class="tbl-input" name="t2_20_vout" placeholder="-V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_20_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_20_est" placeholder="Lineal"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center"><strong>+3,00 V</strong></td>
+                    <td><input type="text" class="tbl-input" name="t2_30_vin" placeholder="+V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_30_vn" placeholder="≠0 V"></td>
+                    <td style="text-align:center">−14,10 V (ideal)</td>
+                    <td><input type="text" class="tbl-input" name="t2_30_vout" placeholder="-V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_30_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_30_est" placeholder="Saturado (−)"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- P08 EVIDENCIAS FOTOGRÁFICAS -->
+          <div class="q-item" id="item-P08">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P08</span>Evidencias fotográficas verificables y explicación técnica (clic o toque para ampliar)</p>
+              <span class="q-pts">6 pts (docente)</span>
+            </div>
+            <div class="photo-grid">
+              <div class="photo-card">
+                <h4>Fotografía 1 · Montaje del inversor con fuente simétrica ±12 V</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> LM358 montado en protoboard distinguiendo Pin 8 (+12 V), Pin 4 (−12 V), Pin 3 a 0 V (GND), R1, R<sub>F</sub> y R<sub>L</sub>.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto1_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto1')">Quitar foto</button>
+                </div>
+                <div class="photo-preview-box" id="foto1_box">
+                  <div class="photo-placeholder">Sin fotografía cargada todavía.</div>
+                </div>
+                <div class="photo-status" id="foto1_status">Estado: sin archivo seleccionado</div>
+                <div class="field-group" style="margin-top:10px;" data-gii-question="P08_exp1">
+                  <label for="P08_exp1">Explicación técnica de Fotografía 1 (distribución de ±12 V, 0 V en Pin 3 y resistencias):</label>
+                  <textarea id="P08_exp1" name="P08_exp1" placeholder="Explica cómo conectaste +12 V, −12 V y 0 V en la protoboard y cómo distinguiste R1 y RF..."></textarea>
+                </div>
+              </div>
+
+              <div class="photo-card">
+                <h4>Fotografía 2 · Lectura negativa de V<sub>out</sub> en pantalla del multímetro</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> pantalla del multímetro mostrando claramente el signo negativo (−) en Pin 1 (por ejemplo ≈ −4,70 V con V<sub>in</sub> = +1,00 V) con punta negra en 0 V.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto2_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto2')">Quitar foto</button>
+                </div>
+                <div class="photo-preview-box" id="foto2_box">
+                  <div class="photo-placeholder">Sin fotografía cargada todavía.</div>
+                </div>
+                <div class="photo-status" id="foto2_status">Estado: sin archivo seleccionado</div>
+                <div class="field-group" style="margin-top:10px;" data-gii-question="P08_exp2">
+                  <label for="P08_exp2">Explicación técnica de Fotografía 2 (V<sub>in</sub> aplicado, lectura negativa obtenida y error %):</label>
+                  <textarea id="P08_exp2" name="P08_exp2" placeholder="Indica el valor positivo de Vin aplicado, el valor negativo leído en Pin 1 y su contraste con el cálculo teórico..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 4: DIAGNOSTICAR, CORREGIR Y DOCUMENTAR (INFORME GII) -->
+        <section class="sec-card" data-gii-section="s04" aria-labelledby="sec-s4">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s4">7. Etapas 6, 7 y 8 (Análisis, Diagnóstico de Fallas y Conclusión · Informe GII)</h2>
+            <span class="badge badge-docente">Revisión docente · 14 pts</span>
+          </div>
+
+          <div class="q-item" data-gii-question="P09">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P09</span><strong>Inversión de signo y comprobación de ganancia (Paso 5):</strong> Explica físicamente por qué la salida resulta negativa frente a una entrada positiva y compara tu ganancia experimental entre +0,50 V y +2,00 V con el valor teórico (−4,7), comentando los errores porcentuales obtenidos.</p>
+              <span class="q-pts">3 pts</span>
+            </div>
+            <textarea id="P09" name="P09" placeholder="Explica el signo negativo, cita tus mediciones y errores % de la Tabla 2, y menciona las causas de variación..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P10">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P10</span><strong>Tierra virtual y comparación con Experiencia 1:</strong> Según la Tabla 2, ¿se mantuvo la tierra virtual (V<sub>−</sub> ≈ 0 V) entre +0,50 V y +2,00 V? ¿Qué cambió en Pin 2 al subir V<sub>in</sub> a +3,00 V? Menciona además dos diferencias concretas entre el inversor (Exp. 2) y el no inversor (Exp. 1).</p>
+              <span class="q-pts">3 pts</span>
+            </div>
+            <textarea id="P10" name="P10" placeholder="Analiza V− en región lineal vs saturación (+3,00 V) y contrasta ambos amplificadores (polaridad, fórmula de ganancia y alimentación)..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P11">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P11</span><strong>Diagnóstico y corrección de fallas (Pasos 6 y 7):</strong> Documenta una falla real surgida en tu montaje, <strong>O bien</strong> resuelve este caso diagnóstico: <em>Con V<sub>in</sub> = +1,00 V, un equipo mide Pin 8 = +12,0 V, Pin 4 = 0,00 V, Pin 3 = 0,00 V, Pin 2 = +0,82 V y Pin 1 (V<sub>out</sub>) = +0,03 V.</em> Indica: 1) causa raíz de la falla, 2) por qué se perdió la tierra virtual en Pin 2 y 3) corrección y nueva comprobación esperada.</p>
+              <span class="q-pts">4 pts</span>
+            </div>
+            <textarea id="P11" name="P11" placeholder="1) Causa raíz: ... 2) Explicación de Pin 2 = +0,82 V y Vout ≈ 0 V: ... 3) Corrección y verificación esperada: ..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P12">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P12</span><strong>Conclusión técnica del Informe GII (Paso 8):</strong> Sintetiza el comportamiento del amplificador inversor DC con fuente simétrica ±12 V (ganancia, inversión, tierra virtual y saturación negativa) y explica en qué caso práctico elegirías un inversor en lugar de un no inversor.</p>
+              <span class="q-pts">4 pts</span>
+            </div>
+            <textarea id="P12" name="P12" placeholder="Redacta tu conclusión técnica propia integrando los resultados medidos y un criterio práctico de selección..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 5: AUTOEVALUACIÓN FORMATIVA -->
+        <section class="sec-card" aria-labelledby="sec-auto">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-auto">8. Autoevaluación Formativa y Metacognición</h2>
+            <span class="badge badge-formativa">Registro formativo · No lleva puntaje ni descuenta nota</span>
+          </div>
+          <p style="font-size:13.5px; color:var(--muted);">
+            Marca con honestidad tu nivel de dominio actual. Reconocer que necesitaste ayuda <strong>no descuenta puntaje</strong> y sirve para reforzar antes de la Experiencia 3 (Comparador).
+          </p>
+          <div class="table-wrap">
+            <table class="auto-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left">Afirmación observable</th>
+                  <th>Sí</th>
+                  <th>Con ayuda</th>
+                  <th>Todavía no</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Puedo alimentar un LM358 con fuente simétrica ±12 V (Pin 8 = +12 V, Pin 4 = −12 V) verificando antes en vacío.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Todavia no"></td>
+                </tr>
+                <tr>
+                  <td>Puedo calcular la ganancia negativa A<sub>v</sub> = −(R<sub>F</sub>/R1) y predecir el voltaje negativo de salida.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Todavia no"></td>
+                </tr>
+                <tr>
+                  <td>Comprendo qué es la tierra virtual (V<sub>−</sub> ≈ 0 V en Pin 2) y cómo usarla para detectar si el circuito falló o saturó.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Todavia no"></td>
+                </tr>
+                <tr>
+                  <td>Puedo diferenciar claramente cuándo usar un amplificador no inversor y cuándo un amplificador inversor.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Todavia no"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="field-group" style="margin-top:10px;">
+            <label for="auto_comentario">¿Qué dificultad encontraste con la fuente simétrica ±12 V o con las lecturas negativas y qué debes reforzar para la Experiencia 3?</label>
+            <textarea id="auto_comentario" name="auto_comentario" style="min-height:64px;" placeholder="Comentario breve de autoevaluación..."></textarea>
+          </div>
+        </section>
+
+        <!-- RESUMEN EVALUATIVO Y ENTREGA -->
+        <section class="sec-card" aria-labelledby="sec-eval">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-eval">9. Estructura de Evaluación e Instrucciones de Respaldo y Entrega</h2>
+            <span class="badge badge-info">Total: 46 puntos · Validación docente obligatoria</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ítems</th>
+                  <th>Sección / Evidencia</th>
+                  <th>Modalidad de revisión</th>
+                  <th>Puntaje máx.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center"><strong>P01 – P04</strong></td>
+                  <td>Fuente simétrica ±12 V, tierra virtual, ganancia negativa y conceptos</td>
+                  <td style="text-align:center">Autocorregible (formativa) + validación docente</td>
+                  <td style="text-align:center"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P05a – P05d</strong></td>
+                  <td>Cálculo teórico con signo negativo (A<sub>v</sub> y V<sub>out</sub> en 0,5 V; 1,0 V y 1,5 V)</td>
+                  <td style="text-align:center">Autocorregible (formativa) + validación docente</td>
+                  <td style="text-align:center"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P06</strong></td>
+                  <td>Predicción de falta de −V<sub>cc</sub> en Pin 4 y saturación negativa en +3,00 V</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>2 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P07</strong></td>
+                  <td>Tabla 1 (resistencias/±12 V/A<sub>v</sub>) y Tabla 2 (barrido DC, V<sub>−</sub>, V<sub>out</sub>, Error %)</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P08</strong></td>
+                  <td>2 fotografías verificables (montaje ±12 V + lectura negativa V<sub>out</sub>) y explicación</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>6 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P09 – P12</strong></td>
+                  <td>Análisis de inversión/ganancia, tierra virtual, diagnóstico y conclusión GII</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>14 pts</strong></td>
+                </tr>
+                <tr>
+                  <td colspan="3" style="text-align:right"><strong>PUNTAJE MÁXIMO TOTAL (Pauta separada en <code>evaluacion.json</code>)</strong></td>
+                  <td style="text-align:center"><strong>46 pts</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-warn">
+            <div class="callout-title">Respaldo y entrega de tu Guía GII</div>
+            <ul>
+              <li><strong>Guardado automático local:</strong> conserva tu trabajo en este navegador, pero <strong>cerrar la pestaña NO envía tu entrega al profesor</strong>.</li>
+              <li><strong>Respaldo <code>.json</code>:</strong> descarga el respaldo completo (respuestas, tablas y fotografías) antes de cerrar el computador del taller.</li>
+              <li><strong>Entrega PDF:</strong> presiona <em>Imprimir / PDF</em>, elige <em>Guardar como PDF</em> con <em>Gráficos en segundo plano</em> activos y comprueba que se vean todas tus respuestas en azul y ambas fotografías.</li>
+            </ul>
+          </div>
+
+          <div class="summary-bar no-print" data-gii-summary>Resumen de verificación: aún no verificado.</div>
+        </section>
+
+        <footer class="doc-footer">
+          <span><strong>Colegio Industrial Las Nieves (CILAN)</strong> · Especialidad de Electrónica · Módulo Nº 6</span>
+          <span>Instrumento: <code>G-M6-03</code> · Versión 1.0 · Año 2027 · Pauta asociada: <code>evaluacion.json</code></span>
+        </footer>
+
+      </form>
+    </main>
+  </div>
+
+  <!-- LIGHTBOX PARA AMPLIAR ESQUEMÁTICO Y FOTOGRAFÍAS -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar vista ampliada">×</button>
+    <img id="lightboxImg" src="" alt="Imagen ampliada">
+  </div>
+
+  <script src="gii-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GUIDE_ID = 'G-M6-03';
+      const GUIDE_VERSION = 1;
+      const EXTRA_KEY = 'GII_EXTRA_' + GUIDE_ID + '_v' + GUIDE_VERSION;
+      const IDB_NAME = 'GII_PHOTOS_' + GUIDE_ID + '_v' + GUIDE_VERSION;
+      const IDB_STORE = 'photos';
+      const photoMemory = { foto1: null, foto2: null };
+
+      // 1. Motor GII v1.0.0
+      const motor = GIIEngine.init({
+        guideId: GUIDE_ID,
+        guideVersion: GUIDE_VERSION,
+        form: '#giiForm',
+        autoInjectFeedback: true,
+        answerRevealDefault: false,
+        ui: {
+          backupButton: null,
+          restoreButton: null,
+          restoreInput: null,
+          resetButton: null,
+          printButton: null
+        },
+        questions: {
+          P01: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Piensa en el rango de voltajes que puede entregar una salida si sus rieles son +12 V y 0 V.',
+              'El inversor produce voltajes negativos frente a entradas positivas, por lo que requiere −12 V en Pin 4.'
+            ]
+          },
+          P02: {
+            type: 'choice',
+            answer: 'C',
+            hints: [
+              'Observa en la Figura 1 a dónde está conectado el Pin 3 (+) del LM358.',
+              'Como Pin 3 está en 0 V (GND) y en región lineal se cumple V− ≈ V+, el Pin 2 mide ~0,00 V sin estar cableado a tierra.'
+            ]
+          },
+          P03: {
+            type: 'choice',
+            answer: 'A',
+            hints: [
+              'Compara las fórmulas Av = 1 + (RF/R1) de la Exp. 1 y Av = −(RF/R1) de la Exp. 2.',
+              'Con RF = 47 kΩ y R1 = 10 kΩ, la relación RF/R1 es 4,7: el inversor no suma 1 y además invierte el signo.'
+            ]
+          },
+          P04: {
+            type: 'multiselect',
+            answer: ['a', 'b', 'c'],
+            unordered: true,
+            hints: [
+              'Hay tres afirmaciones correctas y una incorrecta (un error clásico de montaje que anula el circuito).',
+              'La tierra virtual es un efecto de la realimentación negativa: nunca se debe poner un cable físico desde Pin 2 a GND.'
+            ]
+          },
+          P05a: {
+            type: 'number',
+            answer: -4.7,
+            tolerance: 0.05,
+            units: ['V/V', 'v/v', 'veces', 'x'],
+            hints: [
+              'Aplica Av = −(RF / R1) con RF = 47 kΩ y R1 = 10 kΩ.',
+              'No olvides el signo negativo (−) que caracteriza al amplificador inversor.'
+            ]
+          },
+          P05b: {
+            type: 'number',
+            answer: -2.35,
+            tolerance: 0.08,
+            units: ['V', 'v', 'volt', 'volts'],
+            hints: [
+              'Multiplica Av = −4,7 por Vin = +0,50 V.',
+              'Comprueba el signo negativo y la unidad en volts.'
+            ]
+          },
+          P05c: {
+            type: 'number',
+            answer: -4.7,
+            tolerance: 0.1,
+            units: ['V', 'v', 'volt', 'volts'],
+            hints: [
+              'Para Vin = +1,00 V, la salida teórica es −4,7 × 1,00 V.',
+              'Verifica que incluiste el signo menos (−).'
+            ]
+          },
+          P05d: {
+            type: 'number',
+            answer: -7.05,
+            tolerance: 0.12,
+            units: ['V', 'v', 'volt', 'volts'],
+            hints: [
+              'Multiplica Av = −4,7 por Vin = +1,50 V.',
+              'Verifica que el resultado es negativo y todavía está dentro del límite de −12 V.'
+            ]
+          },
+          P06: { type: 'manual' },
+          P08_exp1: { type: 'manual' },
+          P08_exp2: { type: 'manual' },
+          P09: { type: 'manual' },
+          P10: { type: 'manual' },
+          P11: { type: 'manual' },
+          P12: { type: 'manual' }
+        },
+        rules: [
+          {
+            id: 'coherencia_inversion',
+            dependsOn: ['P05b', 'P05c', 'P05d'],
+            check({ answers }) {
+              const v1 = GIIEngine.parseNumber(answers.P05b, { units: ['V', 'v', 'volt', 'volts'] });
+              const v2 = GIIEngine.parseNumber(answers.P05c, { units: ['V', 'v', 'volt', 'volts'] });
+              const v3 = GIIEngine.parseNumber(answers.P05d, { units: ['V', 'v', 'volt', 'volts'] });
+              if ([v1, v2, v3].some(Number.isNaN)) return { ok: true, message: '' };
+              const ok = v1 < 0 && v2 < v1 && v3 < v2 && v3 > -12;
+              return {
+                ok,
+                message: ok ? '' : 'En un inversor con entradas positivas crecientes (0,5 V < 1,0 V < 1,5 V), las salidas deben ser todas negativas y cada vez más negativas (0 > Vout1 > Vout2 > Vout3 > −12 V).'
+              };
+            }
+          }
+        ]
+      });
+
+      // 2. Persistencia extra (Identificación, Tablas y Autoevaluación)
+      const form = document.getElementById('giiForm');
+      const saveStateEl = document.getElementById('saveState');
+
+      function getExtraControls() {
+        const qControls = new Set();
+        form.querySelectorAll('[data-gii-question] input[name], [data-gii-question] select[name], [data-gii-question] textarea[name]').forEach(el => qControls.add(el));
+        return [...form.querySelectorAll('input[name], select[name], textarea[name]')].filter(el => !qControls.has(el) && el.type !== 'file');
+      }
+
+      function serializeExtra() {
+        const data = {};
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio') {
+            if (el.checked) data[el.name] = el.value;
+            else if (!(el.name in data)) data[el.name] = '';
+          } else if (el.type === 'checkbox') {
+            data[el.name] = el.checked;
+          } else {
+            data[el.name] = el.value;
+          }
+        });
+        return data;
+      }
+
+      function hydrateExtra(data = {}) {
+        getExtraControls().forEach(el => {
+          if (!(el.name in data)) return;
+          if (el.type === 'radio') el.checked = (el.value === data[el.name]);
+          else if (el.type === 'checkbox') el.checked = Boolean(data[el.name]);
+          else el.value = data[el.name] ?? '';
+        });
+      }
+
+      function saveExtraLocal() {
+        try {
+          localStorage.setItem(EXTRA_KEY, JSON.stringify(serializeExtra()));
+          if (saveStateEl) saveStateEl.textContent = 'Guardado localmente (' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) + ')';
+        } catch (_) {
+          if (saveStateEl) saveStateEl.textContent = 'Aviso: almacenamiento local lleno';
+        }
+      }
+
+      function restoreExtraLocal() {
+        try {
+          const raw = localStorage.getItem(EXTRA_KEY);
+          if (raw) hydrateExtra(JSON.parse(raw));
+        } catch (_) {}
+      }
+
+      form.addEventListener('input', saveExtraLocal);
+      form.addEventListener('change', saveExtraLocal);
+      restoreExtraLocal();
+
+      // 3. IndexedDB para fotografías + Lightbox
+      function openPhotoDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function savePhotoDB(key, payload) {
+        try {
+          const db = await openPhotoDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            if (payload) tx.objectStore(IDB_STORE).put(payload, key);
+            else tx.objectStore(IDB_STORE).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadPhotoDB(key) {
+        try {
+          const db = await openPhotoDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Imagen no válida'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round(h * (maxWidth / w));
+                w = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve({ name: file.name, dataUrl: canvas.toDataURL('image/jpeg', quality), savedAt: new Date().toISOString() });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderPhoto(key, payload, persisted) {
+        const box = document.getElementById(key + '_box');
+        const status = document.getElementById(key + '_status');
+        if (!box || !status) return;
+        box.innerHTML = '';
+        if (payload && payload.dataUrl) {
+          const img = document.createElement('img');
+          img.src = payload.dataUrl;
+          img.alt = 'Evidencia ' + key + ' (' + (payload.name || 'imagen') + ')';
+          img.title = 'Clic o toque para ampliar';
+          img.addEventListener('click', () => openLightbox(payload.dataUrl));
+          box.appendChild(img);
+          status.style.color = persisted ? '#0F766E' : '#B45309';
+          status.textContent = persisted
+            ? 'Almacenada localmente e incluida en respaldo .json (' + (payload.name || 'imagen') + ')'
+            : 'Cargada solo en esta sesión (descarga respaldo .json para conservarla)';
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'photo-placeholder';
+          ph.textContent = 'Sin fotografía cargada todavía.';
+          box.appendChild(ph);
+          status.style.color = '#64748B';
+          status.textContent = 'Estado: sin archivo seleccionado';
+        }
+      }
+
+      ['foto1', 'foto2'].forEach(key => {
+        const input = document.getElementById(key + '_input');
+        if (!input) return;
+        input.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const payload = await compressImageFile(file);
+            photoMemory[key] = payload;
+            const ok = await savePhotoDB(key, payload);
+            renderPhoto(key, payload, ok);
+            saveExtraLocal();
+          } catch (err) {
+            alert('No fue posible procesar la fotografía: ' + err.message);
+          }
+        });
+      });
+
+      window.removePhoto = async function (key) {
+        if (!photoMemory[key]) return;
+        if (!confirm('¿Seguro que deseas quitar esta fotografía?')) return;
+        photoMemory[key] = null;
+        await savePhotoDB(key, null);
+        const inp = document.getElementById(key + '_input');
+        if (inp) inp.value = '';
+        renderPhoto(key, null, false);
+      };
+
+      (async () => {
+        for (const key of ['foto1', 'foto2']) {
+          const saved = await loadPhotoDB(key);
+          if (saved) {
+            photoMemory[key] = saved;
+            renderPhoto(key, saved, true);
+          }
+        }
+      })();
+
+      // Lightbox
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        lightbox.classList.add('open');
+      }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+      const esqImg = document.getElementById('imgEsquematico');
+      if (esqImg) esqImg.addEventListener('click', () => openLightbox(esqImg.src));
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+      // 4. Botones de barra superior
+      document.getElementById('manualSaveBtn').addEventListener('click', () => {
+        motor.saveLocal();
+        saveExtraLocal();
+      });
+
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        const bundle = {
+          format: 'GII-FULL-BACKUP-v1',
+          instrumento_id: GUIDE_ID,
+          version: GUIDE_VERSION,
+          exportedAt: new Date().toISOString(),
+          giiState: motor.exportState(),
+          extraFields: serializeExtra(),
+          photos: { foto1: photoMemory.foto1, foto2: photoMemory.foto2 }
+        };
+        const nombreEst = (document.getElementById('est_nombre1').value || 'Estudiante').trim().replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ_-]+/g, '_');
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Respaldo_' + GUIDE_ID + '_' + nombreEst + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        if (saveStateEl) saveStateEl.textContent = 'Respaldo .json descargado';
+      });
+
+      const restoreFile = document.getElementById('restoreFile');
+      document.getElementById('restoreBtn').addEventListener('click', () => restoreFile.click());
+      restoreFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!confirm('Restaurar un respaldo reemplazará tus respuestas y fotografías actuales. ¿Deseas continuar?')) {
+          restoreFile.value = '';
+          return;
+        }
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (parsed.format === 'GII-FULL-BACKUP-v1') {
+            if (parsed.instrumento_id !== GUIDE_ID || parsed.version !== GUIDE_VERSION) {
+              throw new Error('Este respaldo pertenece a otra guía o versión (' + parsed.instrumento_id + ').');
+            }
+            if (parsed.giiState) {
+              motor.state = parsed.giiState;
+              motor.hydrateAnswers(parsed.giiState.answers || {});
+              motor.refresh();
+              motor.saveLocal();
+            }
+            if (parsed.extraFields) {
+              hydrateExtra(parsed.extraFields);
+              saveExtraLocal();
+            }
+            if (parsed.photos) {
+              for (const key of ['foto1', 'foto2']) {
+                photoMemory[key] = parsed.photos[key] || null;
+                const ok = await savePhotoDB(key, photoMemory[key]);
+                renderPhoto(key, photoMemory[key], ok);
+              }
+            }
+            if (saveStateEl) saveStateEl.textContent = 'Respaldo completo restaurado';
+          } else {
+            await motor.restoreBackupFile(file);
+          }
+        } catch (err) {
+          alert('No fue posible restaurar el respaldo: ' + err.message);
+        } finally {
+          restoreFile.value = '';
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', async () => {
+        if (!confirm('Se borrarán todas tus respuestas, tablas y fotografías guardadas en esta guía. ¿Confirmas que deseas limpiar todo?')) return;
+        motor.reset();
+        try { localStorage.removeItem(EXTRA_KEY); } catch (_) {}
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+          else if (el.id === 'est_curso') el.value = '4° D';
+          else el.value = '';
+        });
+        for (const key of ['foto1', 'foto2']) {
+          photoMemory[key] = null;
+          await savePhotoDB(key, null);
+          const inp = document.getElementById(key + '_input');
+          if (inp) inp.value = '';
+          renderPhoto(key, null, false);
+        }
+        if (saveStateEl) saveStateEl.textContent = 'Formulario limpiado';
+      });
+
+      window.addEventListener('beforeprint', () => motor.preparePrintValues());
+      window.addEventListener('afterprint', () => motor.removePrintValues());
+      document.getElementById('printBtn').addEventListener('click', () => {
+        motor.preparePrintValues();
+        window.print();
+        setTimeout(() => motor.removePrintValues(), 500);
+      });
+    })();
+  </script>
+</body>
+</html>

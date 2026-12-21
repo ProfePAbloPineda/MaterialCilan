@@ -1,0 +1,343 @@
+{
+  "estandar_version": "1.0",
+  "instrumento_id": "G-M6-02",
+  "version": "1.0",
+  "titulo": "Guía G-M6-02 · Experiencia 1: Amplificador No Inversor DC (LM358)",
+  "tipo": "guia_laboratorio_gii",
+  "institucion": "Colegio Industrial Las Nieves (CILAN)",
+  "area": "Especialidad de Electrónica · Módulo Nº 6: Detección de Fallas Industriales (OA 2 · AE 1 · CE 1.1, CE 1.2)",
+  "puntaje_maximo": 46,
+  "fuentes": {
+    "guia": "index.html",
+    "formulario": "index.html"
+  },
+  "dimensiones": [
+    {
+      "id": "DIM_CON",
+      "nombre": "Comprensión conceptual"
+    },
+    {
+      "id": "DIM_APL",
+      "nombre": "Aplicación y ejecución técnica"
+    },
+    {
+      "id": "DIM_ANA",
+      "nombre": "Análisis, interpretación y resolución de problemas"
+    },
+    {
+      "id": "DIM_COM",
+      "nombre": "Comunicación técnica y fundamentación"
+    },
+    {
+      "id": "DIM_PRO",
+      "nombre": "Proceso de trabajo y evidencias"
+    }
+  ],
+  "indicadores": [
+    {
+      "id": "IND_01",
+      "descripcion": "Identifica correctamente el pinout del LM358, la entrada no inversora, la polaridad y el principio de realimentación negativa (V+ ≈ V−).",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_02",
+      "descripcion": "Reconoce los síntomas eléctricos que diferencian la operación en región lineal de la saturación positiva.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_03",
+      "descripcion": "Calcula la ganancia teórica Av = 1 + (RF / R1) y predice las tensiones de salida en región lineal.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_04",
+      "descripcion": "Predice y analiza el fenómeno físico de saturación positiva en un LM358 alimentado con +12 V.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_05",
+      "descripcion": "Monta el amplificador no inversor DC en protoboard y ejecuta mediciones reales de resistencias, alimentación, entradas y salida calculando Error %.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_06",
+      "descripcion": "Presenta fotografías verificables del montaje físico del LM358 y de la medición en Pin 1 con explicación técnica coherente.",
+      "dimension_id": "DIM_PRO"
+    },
+    {
+      "id": "IND_07",
+      "descripcion": "Contrasta teoría y práctica (ganancia, polaridad, V+ ≈ V− y saturación) y diagnostica fallas en el lazo de realimentación.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_08",
+      "descripcion": "Redacta conclusiones técnicas y procedimientos de inspección en terreno mediante el formato de Informe GII.",
+      "dimension_id": "DIM_COM"
+    }
+  ],
+  "items": [
+    {
+      "id": "P01",
+      "enunciado": "Identificación del pin de entrada y polaridad de salida en un amplificador no inversor con LM358 (U1:A).",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P01-C1",
+          "descripcion": "Identifica que la señal entra por el terminal no inversor (+) y que la salida conserva la misma polaridad.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P01 (contenedor data-gii-question=P01)",
+          "orientacion_correccion": "2 pts: selecciona la alternativa correcta verificada en GIIEngine y validada por docente. 0 pts: alternativa incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "enunciado": "Identificación de pines de alimentación (+12 V y GND) en encapsulado DIP-8 del LM358.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P02-C1",
+          "descripcion": "Reconoce exactamente los pines de alimentación del LM358 sin confundirlos con los del LM741.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P02 (contenedor data-gii-question=P02)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: confunde pines o no responde."
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "enunciado": "Relación entre V+ (Pin 3) y V− (Pin 2) durante la operación lineal con realimentación negativa.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P03-C1",
+          "descripcion": "Identifica la condición de cortocircuito virtual (V+ ≈ V−) como criterio de región lineal.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P03 (contenedor data-gii-question=P03)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa errónea o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "enunciado": "Selección múltiple de síntomas eléctricos que evidencian saturación positiva del LM358.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P04-C1",
+          "descripcion": "Marca todos los síntomas válidos de saturación descartando la afirmación físicamente imposible.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Checkboxes name=P04 (contenedor data-gii-question=P04)",
+          "orientacion_correccion": "2 pts: conjunto exacto verificado. 1 pt (ajuste docente): marca dos síntomas válidos sin incluir la opción físicamente imposible. 0 pts: marca opción imposible o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "enunciado": "Cálculos teóricos en región lineal (R1 = 10 kΩ, RF = 47 kΩ): ganancia Av y Vout para Vin = 0,50 V; 1,00 V y 1,50 V.",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P05-C1",
+          "descripcion": "Calcula correctamente la ganancia teórica Av = 1 + (RF / R1).",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05a name=P05a (contenedor data-gii-question=P05a)",
+          "orientacion_correccion": "2 pts: valor numérico correcto dentro de tolerancia. 0 pts: omite el término '+1' o invierte la razón RF/R1."
+        },
+        {
+          "id": "P05-C2",
+          "descripcion": "Calcula correctamente Vout teórico para Vin = 0,50 V.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05b name=P05b (contenedor data-gii-question=P05b)",
+          "orientacion_correccion": "2 pts: resultado correcto en volts dentro de tolerancia. 0 pts: error aritmético o sin respuesta."
+        },
+        {
+          "id": "P05-C3",
+          "descripcion": "Calcula correctamente Vout teórico para Vin = 1,00 V.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05c name=P05c (contenedor data-gii-question=P05c)",
+          "orientacion_correccion": "2 pts: resultado correcto en volts dentro de tolerancia. 0 pts: error de cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C4",
+          "descripcion": "Calcula correctamente Vout teórico para Vin = 1,50 V y mantiene coherencia creciente.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05d name=P05d (contenedor data-gii-question=P05d)",
+          "orientacion_correccion": "2 pts: resultado correcto en volts dentro de tolerancia y coherente con P05b y P05c. 0 pts: error de cálculo o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "enunciado": "Predicción fundamentada de saturación para Vin = 2,00 V y 2,50 V con alimentación +12 V y 0 V.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P06-C1",
+          "descripcion": "Predice el tope físico de salida (~10,5 V en LM358) y explica que el amplificador no puede entregar un voltaje superior a su fuente de alimentación +Vcc.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 2,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P06 name=P06 (contenedor data-gii-question=P06)",
+          "orientacion_correccion": "2 pts: señala saturación cercana a ~10,5 V (bajo +12 V) y explica la limitación física de la fuente y etapa de salida del LM358. 1 pt: indica que satura pero sin especificar causa o valor aproximado. 0 pts: afirma que llegará a 14,25 V o no fundamenta."
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "enunciado": "Registro experimental completo (Tabla 1: resistencias reales, Vcc y Av ajustada; Tabla 2: barrido DC de 0,5 V a 2,5 V con V+, V−, Vout y Error %).",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P07-C1",
+          "descripcion": "Registra mediciones reales sin energía de R1, RF, R2, RL, medición de Vcc en Pin 8 y ganancia ajustada con resistencias reales.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla id=tabla_componentes (campos t1_r1_*, t1_rf_*, t1_r2rl_*, t1_vcc_*, t1_av_*)",
+          "orientacion_correccion": "3 pts: cinco filas completas, valores coherentes con tolerancia ±5% y Av ajustada bien calculada. 2 pts: 1 fila incompleta o error menor de cálculo. 1 pt: registro parcial. 0 pts: vacío o copiado sin medir."
+        },
+        {
+          "id": "P07-C2",
+          "descripcion": "Registra los cinco puntos del barrido DC (0,5 V a 2,5 V) incluyendo Vin, V+, V−, Vout medido, Error % y clasificación lineal/saturado.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 5,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla id=tabla_barrido (campos t2_05_*, t2_10_*, t2_15_*, t2_20_*, t2_25_*)",
+          "orientacion_correccion": "5 pts: cinco filas completas y físicamente coherentes (V+ ≈ V− en 0,5–1,5 V; tope ~10,5 V en 2,0–2,5 V) con Error % correcto. 3 pts: 1 fila incompleta o errores menores de Error %. 1–2 pts: faltan V+/V− o varios puntos. 0 pts: sin mediciones reales."
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "enunciado": "Evidencias fotográficas del montaje físico del LM358 y medición de Vout en Pin 1, con explicación técnica.",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P08-C1",
+          "descripcion": "Adjunta Fotografía 1 clara del montaje en protoboard (orientación del LM358, pines de alimentación y resistencias) con explicación técnica pertinente.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": [
+            "Imagen en contenedor id=foto1_box (input id=foto1_input)",
+            "Textarea id=P08_exp1 name=P08_exp1"
+          ],
+          "orientacion_correccion": "3 pts: montaje nítido, pines identificables y explicación coherente con LM358. 2 pts: foto válida con explicación breve. 1 pt: solo foto sin explicación técnica. 0 pts: sin evidencia."
+        },
+        {
+          "id": "P08-C2",
+          "descripcion": "Adjunta Fotografía 2 legible del multímetro midiendo Vout en Pin 1 con explicación técnica que contrasta el valor medido y el teórico.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": [
+            "Imagen en contenedor id=foto2_box (input id=foto2_input)",
+            "Textarea id=P08_exp2 name=P08_exp2"
+          ],
+          "orientacion_correccion": "3 pts: pantalla del multímetro legible, valor coherente con Tabla 2 y explicación clara. 2 pts: foto legible con explicación superficial. 1 pt: solo imagen sin contexto. 0 pts: sin evidencia."
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "enunciado": "Análisis de polaridad, ganancia experimental en región lineal y causas técnicas de la diferencia porcentual.",
+      "puntaje_maximo": 3,
+      "criterios": [
+        {
+          "id": "P09-C1",
+          "descripcion": "Confirma conservación de polaridad, contrasta ganancia experimental con 5,7 citando datos propios e identifica causas técnicas reales de desviación.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P09 name=P09 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: responde sobre polaridad, cita valores reales de Tabla 2 y menciona causas técnicas válidas (tolerancia real de R1/RF, precisión de Vin, offset del LM358). 2 pts: falta citar datos o causas incompletas. 1 pt: respuesta afirmativa sin análisis. 0 pts: vacía o incorrecta."
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "enunciado": "Análisis de la condición V+ ≈ V− en región lineal y su pérdida al entrar en saturación (2,0 V y 2,5 V).",
+      "puntaje_maximo": 3,
+      "criterios": [
+        {
+          "id": "P10-C1",
+          "descripcion": "Relaciona sus mediciones de Pin 3 y Pin 2 mostrando que V+ ≈ V− se cumple en linealidad y se rompe cuando Vout alcanza el techo de saturación.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "3 pts: usa datos propios de Pin 2 y Pin 3, explica que en saturación Vout no puede subir más y por eso V− queda menor que V+. 2 pts: describe el fenómeno parcialmente. 1 pt: solo indica que saturó sin analizar V+ y V−. 0 pts: sin respuesta o erróneo."
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "enunciado": "Diagnóstico y corrección de falla real del montaje o del caso propuesto (Vin = 1,00 V, V+ = 1,00 V, V− = 0,00 V, Vout = +10,6 V).",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P11-C1",
+          "descripcion": "Formula una hipótesis coherente con los síntomas, propone verificación con multímetro y describe la corrección que restablece la ganancia nominal.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P11 name=P11 (contenedor data-gii-question=P11)",
+          "orientacion_correccion": "4 pts: identifica causa raíz consistente (ej. lazo de realimentación RF abierto o Pin 2 en corto a GND en el caso propuesto), indica prueba de continuidad/resistencia sin energía y corrección verificada. 2–3 pts: hipótesis válida pero omite prueba o verificación final. 1 pt: respuesta vaga. 0 pts: sin diagnóstico técnico."
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "enunciado": "Conclusión técnica del Informe GII y procedimiento de inspección de un amplificador no inversor en terreno.",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P12-C1",
+          "descripcion": "Sintetiza el comportamiento comprobado del amplificador no inversor DC y propone 3 pasos ordenados de inspección técnica en un equipo industrial.",
+          "indicador_id": "IND_08",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P12 name=P12 (contenedor data-gii-question=P12)",
+          "orientacion_correccion": "4 pts: integra hallazgos experimentales propios + secuencia lógica de inspección (1. alimentación Vcc/GND, 2. entrada Vin y comparación V+ vs V−, 3. salida Vout y verificación de RF/R1). 2–3 pts: síntesis o pasos incompletos. 1 pt: muy breve o genérico. 0 pts: sin respuesta."
+        }
+      ]
+    }
+  ],
+  "politica_correccion": {
+    "validacion_docente_obligatoria": true,
+    "resultado_ia_es_propuesta": true,
+    "estados_no_puntuados": [
+      "no_entregado",
+      "no_observado",
+      "no_aplicable"
+    ],
+    "autoevaluacion_no_puntuada": {
+      "campos": [
+        "auto_1",
+        "auto_2",
+        "auto_3",
+        "auto_4",
+        "auto_comentario"
+      ],
+      "nota": "Registro exclusivamente formativo; no asigna ni descuenta puntaje."
+    },
+    "nota": "Instrumento GII mixto (16 puntos autocorregibles formativos en P01–P05 + 30 puntos de revisión docente en P06–P12 = 46 puntos máximos). El porcentaje de logro es 100 × puntos obtenidos / puntos máximos aplicables. No convertir automáticamente a nota escolar sin la escala definida por el docente. Verificado contra el contrato estructural de evaluacion.json del proyecto; no ensayado aún en ejecutable del Corrector GII."
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "estandar_version": "1.0",
+  "instrumento_id": "G-M6-03",
+  "version": "1.0",
+  "titulo": "Guía G-M6-03 · Experiencia 2: Amplificador Inversor DC (LM358 · ±12 V)",
+  "tipo": "guia_laboratorio_gii",
+  "institucion": "Colegio Industrial Las Nieves (CILAN)",
+  "area": "Especialidad de Electrónica · Módulo Nº 6: Detección de Fallas Industriales (OA 2 · AE 1 · CE 1.1, CE 1.2, CE 1.3)",
+  "puntaje_maximo": 46,
+  "fuentes": {
+    "guia": "index.html",
+    "formulario": "index.html"
+  },
+  "dimensiones": [
+    {
+      "id": "DIM_CON",
+      "nombre": "Comprensión conceptual"
+    },
+    {
+      "id": "DIM_APL",
+      "nombre": "Aplicación y ejecución técnica"
+    },
+    {
+      "id": "DIM_ANA",
+      "nombre": "Análisis, interpretación y resolución de problemas"
+    },
+    {
+      "id": "DIM_COM",
+      "nombre": "Comunicación técnica y fundamentación"
+    },
+    {
+      "id": "DIM_PRO",
+      "nombre": "Proceso de trabajo y evidencias"
+    }
+  ],
+  "indicadores": [
+    {
+      "id": "IND_01",
+      "descripcion": "Identifica la función de la alimentación simétrica (±12 V), la conexión a 0 V de Pin 3 (+) y el concepto de tierra virtual en Pin 2 (−) del LM358.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_02",
+      "descripcion": "Distingue la ganancia negativa Av = −(RF / R1), la inversión de polaridad y las diferencias técnicas frente al amplificador no inversor.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_03",
+      "descripcion": "Calcula la ganancia negativa Av = −(RF / R1) y predice correctamente las tensiones negativas de salida en región lineal.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_04",
+      "descripcion": "Predice y analiza el bloqueo por falta de −Vcc, la saturación negativa y la pérdida de la tierra virtual fuera de la región lineal.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_05",
+      "descripcion": "Monta el amplificador inversor DC con fuente simétrica ±12 V y ejecuta mediciones reales de resistencias, rieles ±Vcc, tierra virtual, Vout y Error %.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_06",
+      "descripcion": "Presenta fotografías verificables del montaje simétrico del LM358 y de la medición negativa en Pin 1 con explicación técnica coherente.",
+      "dimension_id": "DIM_PRO"
+    },
+    {
+      "id": "IND_07",
+      "descripcion": "Contrasta teoría y práctica (inversión, ganancia experimental, Error %) y diagnostica fallas de alimentación negativa o pérdida de tierra virtual.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_08",
+      "descripcion": "Redacta conclusiones técnicas y criterios de selección entre configuración inversora y no inversora mediante el formato de Informe GII.",
+      "dimension_id": "DIM_COM"
+    }
+  ],
+  "items": [
+    {
+      "id": "P01",
+      "enunciado": "Necesidad de alimentar Pin 4 del LM358 con −12 V (B3) en lugar de 0 V (GND) en un amplificador inversor DC.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P01-C1",
+          "descripcion": "Identifica que el riel negativo −12 V en Pin 4 permite que la salida Vout entregue tensiones negativas reales respecto a 0 V.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P01 (contenedor data-gii-question=P01)",
+          "orientacion_correccion": "2 pts: selecciona la alternativa correcta verificada en GIIEngine y validada por docente. 0 pts: alternativa incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "enunciado": "Conexión física de Pin 3 (+) y voltaje esperado en Pin 2 (−) por efecto de tierra virtual en región lineal.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P02-C1",
+          "descripcion": "Reconoce que Pin 3 va físicamente a 0 V (GND) mientras Pin 2 permanece aproximadamente en 0,00 V por tierra virtual sin puente físico a tierra.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P02 (contenedor data-gii-question=P02)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: confunde tierra virtual con puente físico o no responde."
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "enunciado": "Diferencia de ganancia con R1 = 10 kΩ y RF = 47 kΩ entre amplificador no inversor (Exp. 1) e inversor (Exp. 2).",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P03-C1",
+          "descripcion": "Diferencia correctamente la expresión y signo de ambas ganancias (sin el término +1 y con inversión de signo en el inversor).",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P03 (contenedor data-gii-question=P03)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa errónea o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "enunciado": "Selección múltiple de afirmaciones técnicas correctas sobre el amplificador inversor DC.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P04-C1",
+          "descripcion": "Marca todas las afirmaciones válidas sobre inversión de polaridad, corriente por R1/RF y posibilidad de atenuación, descartando puentear Pin 2 a GND.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Checkboxes name=P04 (contenedor data-gii-question=P04)",
+          "orientacion_correccion": "2 pts: conjunto exacto verificado. 1 pt (ajuste docente): marca dos afirmaciones válidas sin incluir la opción incorrecta de puentear Pin 2 a GND. 0 pts: incluye la opción incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "enunciado": "Cálculos teóricos con signo negativo (R1 = 10 kΩ, RF = 47 kΩ): ganancia Av y Vout para Vin = +0,50 V; +1,00 V y +1,50 V.",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P05-C1",
+          "descripcion": "Calcula correctamente la ganancia teórica negativa Av = −(RF / R1) incluyendo el signo.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05a name=P05a (contenedor data-gii-question=P05a)",
+          "orientacion_correccion": "2 pts: valor negativo correcto dentro de tolerancia. 0 pts: omite el signo negativo, suma +1 erróneamente o invierte la razón RF/R1."
+        },
+        {
+          "id": "P05-C2",
+          "descripcion": "Calcula correctamente Vout teórico negativo para Vin = +0,50 V.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05b name=P05b (contenedor data-gii-question=P05b)",
+          "orientacion_correccion": "2 pts: resultado negativo correcto en volts dentro de tolerancia. 0 pts: error de signo, cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C3",
+          "descripcion": "Calcula correctamente Vout teórico negativo para Vin = +1,00 V.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05c name=P05c (contenedor data-gii-question=P05c)",
+          "orientacion_correccion": "2 pts: resultado negativo correcto en volts dentro de tolerancia. 0 pts: error de signo, cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C4",
+          "descripcion": "Calcula correctamente Vout teórico negativo para Vin = +1,50 V manteniendo coherencia proporcional con la entrada.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05d name=P05d (contenedor data-gii-question=P05d)",
+          "orientacion_correccion": "2 pts: resultado negativo correcto en volts dentro de tolerancia y coherente con P05b y P05c. 0 pts: error de signo, cálculo o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "enunciado": "Predicción fundamentada de falla (Pin 4 en 0 V con Vin = +1,00 V) y de saturación negativa con ±12 V y Vin = +3,00 V.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P06-C1",
+          "descripcion": "Predice el bloqueo cerca de 0 V cuando falta −12 V en Pin 4 y el recorte por saturación negativa (límite físico bajo −12 V) al aplicar Vin = +3,00 V.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 2,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P06 name=P06 (contenedor data-gii-question=P06)",
+          "orientacion_correccion": "2 pts: responde correctamente ambas partes explicando la limitación física impuesta por el riel negativo (−Vcc en Pin 4). 1 pt: responde correctamente solo una parte o sin justificación física. 0 pts: afirma que llegará a −14,10 V o no responde."
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "enunciado": "Registro experimental completo (Tabla 1: R1, RF, RL, +Vcc, −Vcc y Av ajustada; Tabla 2: barrido DC de +0,50 V a +3,00 V con V−, Vout negativo y Error %).",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P07-C1",
+          "descripcion": "Registra mediciones reales sin energía de R1, RF y RL, ambos rieles de alimentación (+Vcc en Pin 8 y −Vcc en Pin 4) y ganancia negativa ajustada.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla id=tabla_componentes (campos t1_r1_*, t1_rf_*, t1_rl_*, t1_vpos_*, t1_vneg_*, t1_av_*)",
+          "orientacion_correccion": "3 pts: seis filas completas, valores coherentes con tolerancia ±5%, signos correctos en +Vcc/−Vcc y Av ajustada negativa bien calculada. 2 pts: 1 fila incompleta o error menor. 1 pt: registro parcial. 0 pts: vacío o copiado sin medir."
+        },
+        {
+          "id": "P07-C2",
+          "descripcion": "Registra los cinco puntos del barrido DC (+0,50 V a +3,00 V) incluyendo Vin medido, V− (Pin 2), Vout medido con signo (−), Error % y clasificación lineal/saturado.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 5,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla id=tabla_barrido (campos t2_05_*, t2_10_*, t2_15_*, t2_20_*, t2_30_*)",
+          "orientacion_correccion": "5 pts: cinco filas completas y físicamente coherentes (V− ≈ 0 V y Vout negativo proporcional entre 0,5 y 2,0 V; saturación negativa y V− ≠ 0 V en +3,00 V) con Error % correcto. 3 pts: 1 fila incompleta o errores menores de Error %. 1–2 pts: omite signos negativos, V− o varios puntos. 0 pts: sin mediciones reales."
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "enunciado": "Evidencias fotográficas del montaje con fuente simétrica ±12 V y de la lectura negativa de Vout en Pin 1, con explicación técnica.",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P08-C1",
+          "descripcion": "Adjunta Fotografía 1 clara del montaje en protoboard (LM358, rieles +12 V, −12 V y 0 V, Pin 3 a GND y resistencias) con explicación técnica pertinente.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": [
+            "Imagen en contenedor id=foto1_box (input id=foto1_input)",
+            "Textarea id=P08_exp1 name=P08_exp1"
+          ],
+          "orientacion_correccion": "3 pts: montaje nítido, rieles y resistencias identificables y explicación coherente con fuente simétrica ±12 V. 2 pts: foto válida con explicación breve. 1 pt: solo foto sin explicación técnica. 0 pts: sin evidencia."
+        },
+        {
+          "id": "P08-C2",
+          "descripcion": "Adjunta Fotografía 2 legible del multímetro mostrando el signo negativo (−) en Pin 1 con explicación que contrasta el valor medido y el teórico.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": [
+            "Imagen en contenedor id=foto2_box (input id=foto2_input)",
+            "Textarea id=P08_exp2 name=P08_exp2"
+          ],
+          "orientacion_correccion": "3 pts: pantalla del multímetro legible con signo negativo, valor coherente con Tabla 2 y explicación técnica clara. 2 pts: foto legible con explicación superficial. 1 pt: solo imagen sin contexto. 0 pts: sin evidencia."
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "enunciado": "Explicación física de la inversión de polaridad, comprobación de ganancia experimental (−4,7) y análisis de errores porcentuales.",
+      "puntaje_maximo": 3,
+      "criterios": [
+        {
+          "id": "P09-C1",
+          "descripcion": "Explica la inversión de signo mediante el flujo de corriente por R1 y RF, contrasta su ganancia experimental citando mediciones de Tabla 2 y explica causas técnicas del Error %.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P09 name=P09 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: explica físicamente el signo negativo, cita valores reales y errores % de Tabla 2 y señala causas técnicas válidas (tolerancia real de R1/RF, precisión de Vin, offset). 2 pts: falta citar datos o explicación física parcial. 1 pt: afirmación general sin análisis. 0 pts: vacía o errónea."
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "enunciado": "Análisis de la tierra virtual (V− en Pin 2) en región lineal vs saturación (+3,00 V) y comparación con el amplificador no inversor (Exp. 1).",
+      "puntaje_maximo": 3,
+      "criterios": [
+        {
+          "id": "P10-C1",
+          "descripcion": "Verifica la conservación de la tierra virtual en +0,50 a +2,00 V, explica su pérdida al saturar en +3,00 V y establece dos diferencias técnicas válidas con la Experiencia 1.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "3 pts: analiza V− en linealidad y en +3,00 V usando datos propios, y aporta dos diferencias concretas frente a Exp. 1 (polaridad, fórmula de ganancia, alimentación ±12 V o entrada por Pin 2 vs Pin 3). 2 pts: omite una parte del análisis o solo una diferencia. 1 pt: respuesta muy incompleta. 0 pts: sin respuesta o errónea."
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "enunciado": "Diagnóstico y corrección de falla real del montaje o del caso propuesto (Pin 8 = +12,0 V, Pin 4 = 0,00 V, Pin 3 = 0,00 V, Pin 2 = +0,82 V, Vout = +0,03 V).",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P11-C1",
+          "descripcion": "Identifica la causa raíz coherente con las mediciones, explica la pérdida de tierra virtual en Pin 2 y detalla la corrección con verificación posterior.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P11 name=P11 (contenedor data-gii-question=P11)",
+          "orientacion_correccion": "4 pts: identifica con precisión la falla (en el caso propuesto: ausencia de −12 V en Pin 4 por quedar conectado a 0 V/GND), explica por qué Vout se estanca cerca de 0 V y Pin 2 sube a +0,82 V por el divisor R1–RF, y describe la corrección y valores esperados al reconectar −12 V. 2–3 pts: identifica la falla pero explicación de Pin 2 o verificación incompleta. 1 pt: respuesta vaga. 0 pts: sin diagnóstico técnico."
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "enunciado": "Conclusión técnica del Informe GII y criterio práctico para seleccionar configuración inversora frente a no inversora.",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P12-C1",
+          "descripcion": "Sintetiza los resultados comprobados del inversor DC con ±12 V (ganancia, inversión, tierra virtual y saturación negativa) y justifica un caso práctico donde conviene elegir inversor sobre no inversor.",
+          "indicador_id": "IND_08",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P12 name=P12 (contenedor data-gii-question=P12)",
+          "orientacion_correccion": "4 pts: integra hallazgos propios de la sesión y fundamenta un caso técnico válido (ej.: inversión de polaridad requerida, atenuación con |Av| < 1 imposible en no inversor, o suma de señales mediante tierra virtual). 2–3 pts: conclusión o criterio incompleto. 1 pt: demasiado genérico. 0 pts: sin respuesta."
+        }
+      ]
+    }
+  ],
+  "politica_correccion": {
+    "validacion_docente_obligatoria": true,
+    "resultado_ia_es_propuesta": true,
+    "estados_no_puntuados": [
+      "no_entregado",
+      "no_observado",
+      "no_aplicable"
+    ],
+    "autoevaluacion_no_puntuada": {
+      "campos": [
+        "auto_1",
+        "auto_2",
+        "auto_3",
+        "auto_4",
+        "auto_comentario"
+      ],
+      "nota": "Registro exclusivamente formativo; no asigna ni descuenta puntaje."
+    },
+    "nota": "Instrumento GII mixto (16 puntos autocorregibles formativos en P01–P05 + 30 puntos de revisión docente en P06–P12 = 46 puntos máximos). El porcentaje de logro es 100 × puntos obtenidos / puntos máximos aplicables. No convertir automáticamente a nota escolar sin la escala definida por el docente. Verificado contra el contrato estructural de evaluacion.json del proyecto; no ensayado aún en ejecutable del Corrector GII."
+  }
+}

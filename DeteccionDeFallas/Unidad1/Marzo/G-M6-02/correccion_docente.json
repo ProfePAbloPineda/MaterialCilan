@@ -1,0 +1,83 @@
+{
+  "estandar_version": "1.0",
+  "archivo_privado_docente": true,
+  "advertencia": "ARCHIVO DE USO EXCLUSIVO DOCENTE. No publicar en GitHub Pages ni distribuir junto al material del estudiante.",
+  "instrumento_id": "G-M6-02",
+  "version": "1.0",
+  "titulo": "Pauta Privada Docente · Guía G-M6-02 (Experiencia 1: Amplificador No Inversor DC - LM358)",
+  "soluciones_objetivas": {
+    "P01": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "En la configuración no inversora con LM358 U1:A, la señal ingresa al Pin 3 (+) a través de R2 y la salida en Pin 1 mantiene la misma polaridad."
+    },
+    "P02": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "El LM358 es un operacional doble en DIP-8: Pin 8 = +Vcc (+12 V) y Pin 4 = GND (0 V). Error típico: confundir con LM741 (Pin 7 = +Vcc)."
+    },
+    "P03": {
+      "tipo": "choice",
+      "respuesta_correcta": "A",
+      "fundamento": "Con realimentación negativa en región lineal, el operacional ajusta Vout hasta lograr V+ ≈ V− (cortocircuito virtual)."
+    },
+    "P04": {
+      "tipo": "multiselect",
+      "respuestas_correctas": ["a", "b", "c"],
+      "opcion_incorrecta": "d",
+      "fundamento": "La salida física no puede exceder la alimentación (+12 V); en LM358 la saturación positiva práctica ocurre cerca de Vcc − 1,5 V ≈ 10,5 V."
+    },
+    "P05a": {
+      "tipo": "number",
+      "respuesta_correcta": 5.7,
+      "unidad": "V/V",
+      "tolerancia": 0.05,
+      "desarrollo": "Av = 1 + (RF / R1) = 1 + (47 kΩ / 10 kΩ) = 1 + 4,7 = 5,7."
+    },
+    "P05b": {
+      "tipo": "number",
+      "respuesta_correcta": 2.85,
+      "unidad": "V",
+      "tolerancia": 0.08,
+      "desarrollo": "Vout = 5,7 × 0,50 V = 2,85 V."
+    },
+    "P05c": {
+      "tipo": "number",
+      "respuesta_correcta": 5.7,
+      "unidad": "V",
+      "tolerancia": 0.1,
+      "desarrollo": "Vout = 5,7 × 1,00 V = 5,70 V."
+    },
+    "P05d": {
+      "tipo": "number",
+      "respuesta_correcta": 8.55,
+      "unidad": "V",
+      "tolerancia": 0.12,
+      "desarrollo": "Vout = 5,7 × 1,50 V = 8,55 V."
+    }
+  },
+  "orientaciones_respuestas_abiertas": {
+    "P06": {
+      "respuesta_esperada": "Con Vcc = +12 V y 0 V, el LM358 no es rail-to-rail en su salida positiva: satura alrededor de Vcc − 1,5 V (≈ 10,4 a 10,7 V). Por tanto, ya en Vin = 2,00 V (teórico 11,40 V) y claramente en Vin = 2,50 V (teórico 14,25 V), la salida quedará recortada en ~10,5 V porque el integrado no puede generar energía ni voltaje por encima de su fuente +Vcc."
+    },
+    "P07": {
+      "referencia_tabla_1": "R1 y R2/RL reales típicas entre 9,5 y 10,5 kΩ; RF real típica entre 44,6 y 49,4 kΩ; Av ajustada suele ubicarse entre 5,4 y 6,0.",
+      "referencia_tabla_2": "En 0,5 V, 1,0 V y 1,5 V debe observarse V+ ≈ V− y Vout cercano a 2,85 V, 5,70 V y 8,55 V (Error % usual < 5–7%). En 2,0 V y 2,5 V la salida se estanca en ~10,5 V y V− queda fija en Vout × (10 / 57) ≈ 1,84 V (< V+)."
+    },
+    "P08": {
+      "criterio_clave": "Verificar orientación correcta del LM358 en la protoboard y correspondencia real entre la lectura de la pantalla del multímetro en Foto 2 y el valor anotado en Tabla 2."
+    },
+    "P09": {
+      "ideas_esperadas": "Sí conserva polaridad positiva; la ganancia real coincide con 1 + (RF_real/R1_real) dentro de tolerancias de resistencias (±5%), pequeña deriva de Vin y voltaje de offset de entrada del LM358."
+    },
+    "P10": {
+      "ideas_esperadas": "En 0,5–1,5 V se cumple V+ ≈ V−. Al llegar a saturación (~10,5 V) en 2,0–2,5 V, el divisor RF–R1 solo logra devolver V− ≈ 10,5 × (10/57) ≈ 1,84 V, por lo que V+ (2,0 V o 2,5 V) supera a V− y se pierde la condición de cortocircuito virtual."
+    },
+    "P11": {
+      "analisis_caso_propuesto": "Con V+ = 1,00 V, V− = 0,00 V y Vout = +10,6 V (saturación positiva), el operacional está operando en lazo abierto como comparador porque no llega señal de realimentación al Pin 2. Causas raíz más probables: 1) RF (47 kΩ) abierta, desconectada o mal insertada en la protoboard (R1 mantiene Pin 2 en 0 V); o 2) Pin 2 en cortocircuito directo a GND. Verificación: desenergizar, medir continuidad/resistencia entre Pin 1 y Pin 2 (debe dar ~47 kΩ) y entre Pin 2 y GND (~10 kΩ). Corrección: reconectar correctamente RF entre Pin 1 y Pin 2 (o retirar el corto en Pin 2) y volver a medir Vout ≈ 5,70 V y V− ≈ 1,00 V."
+    },
+    "P12": {
+      "pasos_inspeccion_terreno": "1) Comprobar alimentación (+Vcc en Pin 8 y GND en Pin 4) y ausencia de sobrecalentamiento. 2) Medir Vin (Pin 3) y comparar con Pin 2 (V+ ≈ V− indica lazo cerrado sano; diferencia grande indica saturación o lazo abierto). 3) Medir Vout (Pin 1), comparar contra Av·Vin y, si falla, medir sin energía RF, R1 y carga RL."
+    }
+  }
+}

@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apunte Teórico Imprimible · Bloque 1 (G-M6-01 a G-M6-05) · CILAN 2027</title>
+  <style>
+    :root {
+      --navy: #0F2D52;
+      --blue: #1B4F8A;
+      --sky: #EFF6FF;
+      --gold: #D99600;
+      --gold-bg: #FFFBEB;
+      --ok: #0F766E;
+      --ok-bg: #ECFDF5;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --ink: #111827;
+      --muted: #475569;
+      --border: #94A3B8;
+      --soft-border: #CBD5E1;
+      --paper: #FFFFFF;
+      --bg: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      font-size: 13.8px;
+      line-height: 1.5;
+    }
+
+    /* Barra superior solo en pantalla */
+    .screen-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--navy);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--gold);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .screen-bar-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: #F8FAFC;
+    }
+    .screen-bar-title span {
+      color: #FDE68A;
+      margin-right: 8px;
+      font-weight: 800;
+    }
+    .print-btn {
+      background: #E6A817;
+      color: #0F172A;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .print-btn:hover { background: #F5B82E; }
+
+    /* Hoja principal tipo cuadernillo carta */
+    .doc-sheet {
+      max-width: 860px;
+      margin: 22px auto 40px auto;
+      background: var(--paper);
+      padding: 28px 34px 36px 34px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      border: 1px solid #CBD5E1;
+    }
+
+    /* Encabezado portada / cuadernillo */
+    .cover-header {
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .cover-top {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      color: #FFFFFF;
+      padding: 16px 20px;
+      border-bottom: 4px solid var(--gold);
+      display: grid;
+      grid-template-columns: 76px 1fr 84px;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-box {
+      background: #FFFFFF;
+      border-radius: 8px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-box img {
+      max-height: 58px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .cover-center { text-align: center; }
+    .cover-school {
+      font-size: 11px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 800;
+    }
+    .cover-mod {
+      font-size: 12.5px;
+      color: #E0F2FE;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .cover-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 5px 0 3px 0;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+    .cover-sub {
+      font-size: 12px;
+      color: #DBEAFE;
+      margin: 0;
+    }
+
+    /* Bloque de datos del estudiante para llenar a mano */
+    .student-strip {
+      background: #F8FAFC;
+      padding: 11px 16px;
+      display: grid;
+      grid-template-columns: 1.8fr 0.7fr 0.9fr;
+      gap: 10px 16px;
+      font-size: 12.5px;
+    }
+    .hand-field {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .hand-field strong {
+      color: var(--navy);
+      white-space: nowrap;
+    }
+    .hand-line {
+      flex: 1;
+      border-bottom: 1.2px solid #475569;
+      min-height: 16px;
+    }
+
+    /* Tabla de contenidos */
+    .toc-box {
+      border: 1.5px solid var(--soft-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      background: #F8FAFC;
+      margin-bottom: 16px;
+    }
+    .toc-box h2 {
+      margin: 0 0 8px 0;
+      font-size: 14.5px;
+      color: var(--navy);
+      border-bottom: 1.5px solid #CBD5E1;
+      padding-bottom: 4px;
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 18px;
+      font-size: 12.6px;
+    }
+    .toc-row {
+      display: flex;
+      gap: 7px;
+      align-items: baseline;
+    }
+    .toc-tag {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* Capítulos */
+    .chapter {
+      margin-top: 22px;
+    }
+    .chapter.page-break {
+      break-before: page;
+      page-break-before: always;
+      margin-top: 0;
+    }
+    .chap-head {
+      border-left: 6px solid var(--navy);
+      border-bottom: 2px solid var(--gold);
+      background: var(--sky);
+      padding: 8px 14px;
+      border-radius: 0 8px 0 0;
+      margin-bottom: 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .chap-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--blue);
+    }
+    .chap-title {
+      margin: 1px 0 0 0;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    h3 {
+      font-size: 14.2px;
+      color: var(--navy);
+      margin: 13px 0 6px 0;
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 2px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h4 {
+      font-size: 13.2px;
+      color: var(--blue);
+      margin: 9px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    p { margin: 5px 0; }
+    ul, ol { margin: 5px 0 8px 20px; padding: 0; }
+    li { margin: 3.5px 0; }
+    code {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Cajas pedagógicas (legibles a color y B&N) */
+    .callout {
+      border: 1px solid #93C5FD;
+      border-left: 4.5px solid var(--blue);
+      background: var(--sky);
+      border-radius: 6px;
+      padding: 9px 12px;
+      margin: 9px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .callout.warn { border-color: #FCD34D; border-left-color: var(--gold); background: var(--gold-bg); }
+    .callout.danger { border-color: #FCA5A5; border-left-color: var(--danger); background: var(--danger-bg); }
+    .callout.ok { border-color: #6EE7B7; border-left-color: var(--ok); background: var(--ok-bg); }
+    .callout-title {
+      font-weight: 800;
+      font-size: 12.8px;
+      margin-bottom: 3px;
+      color: var(--navy);
+    }
+    .callout.danger .callout-title { color: #991B1B; }
+    .callout.warn .callout-title { color: #92400E; }
+    .callout.ok .callout-title { color: #065F46; }
+
+    /* Fórmulas destacadas */
+    .formula-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 9px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .formula-card {
+      border: 1.5px solid var(--navy);
+      border-radius: 7px;
+      background: #F8FAFC;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .formula-main {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .formula-note {
+      font-size: 11.2px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Figuras y apoyos visuales */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+      margin: 8px 0;
+    }
+    .two-col-schem {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+      align-items: center;
+      margin: 8px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .fig-box {
+      border: 1px solid var(--soft-border);
+      border-radius: 7px;
+      background: #FFFFFF;
+      padding: 8px 10px;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .fig-box img {
+      max-width: 100%;
+      max-height: 225px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 4px;
+    }
+    .fig-cap {
+      font-size: 11.2px;
+      color: var(--muted);
+      margin-top: 5px;
+      font-style: italic;
+    }
+    svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    /* Tablas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.4px;
+      margin: 8px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #64748B;
+      padding: 5.5px 7px;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+
+    /* Ejemplos desarrollados */
+    .example-box {
+      border: 1.5px solid #0F766E;
+      border-radius: 8px;
+      background: #FFFFFF;
+      margin: 10px 0;
+      overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .example-head {
+      background: #ECFDF5;
+      border-bottom: 1.5px solid #A7F3D0;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 12.8px;
+      color: #065F46;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .example-body {
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .example-steps {
+      margin: 4px 0 0 18px;
+    }
+    .ans-pill {
+      display: inline-block;
+      background: #DCFCE7;
+      border: 1px solid #16A34A;
+      color: #14532D;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    /* Ejercicios propuestos con espacio de desarrollo pautado */
+    .ex-section-title {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin: 14px 0 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .ex-section-title span {
+      font-size: 11px;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+    .exercise-card {
+      border: 1.3px solid #64748B;
+      border-radius: 7px;
+      padding: 9px 12px 10px 12px;
+      margin: 9px 0;
+      background: #FFFFFF;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ex-prompt {
+      margin: 0 0 7px 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .ex-num {
+      display: inline-block;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .work-box {
+      border: 1px dashed #64748B;
+      border-radius: 5px;
+      background-color: #FFFFFF;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 21px,
+        #CBD5E1 21px,
+        #CBD5E1 22px
+      );
+      min-height: 110px;
+      padding: 4px 8px;
+      position: relative;
+    }
+    .work-box.tall { min-height: 154px; }
+    .work-box.short { min-height: 88px; }
+    .work-label {
+      font-size: 10.2px;
+      color: #64748B;
+      font-style: italic;
+      background: #FFFFFF;
+      display: inline-block;
+      padding: 0 4px;
+    }
+    .result-strip {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .result-box {
+      display: inline-block;
+      width: 170px;
+      border: 1.3px solid var(--navy);
+      border-radius: 4px;
+      height: 22px;
+      background: #F8FAFC;
+    }
+
+    .doc-footer {
+      margin-top: 18px;
+      padding-top: 8px;
+      border-top: 1.5px solid var(--navy);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Impresión / PDF Carta Vertical */
+    @page {
+      size: letter portrait;
+      margin: 12mm 12mm 13mm 12mm;
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        font-size: 10pt;
+        line-height: 1.42;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .screen-bar { display: none !important; }
+      .doc-sheet {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .fig-box img { max-height: 54mm; }
+      table { font-size: 9pt; }
+      th, td { padding: 4px 5px; }
+      .work-box {
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0mm,
+          transparent 6.3mm,
+          #CBD5E1 6.3mm,
+          #CBD5E1 6.6mm
+        );
+        min-height: 31mm;
+      }
+      .work-box.short { min-height: 24.5mm; }
+      .work-box.tall { min-height: 44mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SOLO EN PANTALLA -->
+  <div class="screen-bar">
+    <div class="screen-bar-title">
+      <span>CILAN · MÓDULO Nº 6</span>Apunte Teórico Imprimible · Bloque 1 (G-M6-01 a G-M6-05) · 4° Año Electrónica 2027
+    </div>
+    <button type="button" class="print-btn" onclick="window.print()">🖨 Imprimir / Guardar PDF</button>
+  </div>
+
+  <main class="doc-sheet">
+
+    <!-- ==================== PORTADA / ENCABEZADO DE CUADERNILLO ==================== -->
+    <header class="cover-header">
+      <div class="cover-top">
+        <div class="logo-box"><img src="escudo_cilan.png" alt="Escudo CILAN"></div>
+        <div class="cover-center">
+          <div class="cover-school">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+          <div class="cover-mod">Módulo Nº 6: Detección de Fallas Industriales (OA 2 · AE 0 y AE 1)</div>
+          <h1 class="cover-title">APUNTE TEÓRICO Y CUADERNILLO DE EJERCICIOS — BLOQUE 1</h1>
+          <p class="cover-sub">Fundamentos de Laboratorio (±12 V y Error %) y Amplificadores Operacionales DC con LM358 · Guías G-M6-01 a G-M6-05</p>
+        </div>
+        <div class="logo-box"><img src="logo_electronica.png" alt="Logo Electrónica"></div>
+      </div>
+      <div class="student-strip">
+        <div class="hand-field"><strong>Nombre estudiante:</strong><span class="hand-line"></span></div>
+        <div class="hand-field"><strong>Curso:</strong><span class="hand-line" style="text-align:center; font-weight:700;">4° D</span></div>
+        <div class="hand-field"><strong>Año:</strong><span class="hand-line" style="text-align:center; font-weight:700;">2027</span></div>
+      </div>
+    </header>
+
+    <section class="toc-box">
+      <h2>Contenido del Apunte y Correspondencia con las Guías de Laboratorio</h2>
+      <div class="toc-grid">
+        <div class="toc-row"><span class="toc-tag">Cap. 1</span><span>Seguridad, Fuente Simple/Simétrica ±12 V y Error % (<strong>G-M6-01</strong>)</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 5</span><span>Exp. 3: Comparador de Voltaje y LED Indicador (<strong>G-M6-04</strong>)</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 2</span><span>Anatomía del LM358 (DIP-8) y Reglas de Oro del AO</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 6</span><span>Exp. 4: Amplificador Restador / Diferencial (<strong>G-M6-05</strong>)</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 3</span><span>Exp. 1: Amplificador No Inversor DC y Saturación (<strong>G-M6-02</strong>)</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 7</span><span>Formulario Maestro, Protocolo Diagnóstico e Integración</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 4</span><span>Exp. 2: Amplificador Inversor DC y Tierra Virtual (<strong>G-M6-03</strong>)</span></div>
+        <div class="toc-row"><span class="toc-tag">Práctica</span><span><strong>17 ejercicios propuestos</strong> con espacio de desarrollo</span></div>
+      </div>
+    </section>
+
+    <div class="callout">
+      <div class="callout-title">Cómo usar este apunte en clase y en el taller</div>
+      Este material reúne toda la teoría necesaria para resolver las cinco primeras guías del módulo siguiendo el <strong>Eje Metodológico de 8 pasos</strong>: <em>1. Comprender → 2. Predecir → 3. Implementar → 4. Comprobar → 5. Comparar → 6. Diagnosticar → 7. Corregir → 8. Documentar en Informe GII</em>. Tráelo a cada sesión de laboratorio junto a tu calculadora científica: <strong>ningún circuito se energiza sin haber predicho primero sus voltajes teóricos</strong>.
+    </div>
+
+    <!-- ==================== CAPÍTULO 1: G-M6-01 ==================== -->
+    <section class="chapter">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 1 · Base de la Guía G-M6-01 (Clase 1)</div>
+        <h2 class="chap-title">1. Seguridad en Banco, Alimentación Simple/Simétrica y Error Porcentual</h2>
+      </div>
+
+      <h3>1.1 Protocolo obligatorio de seguridad antes de energizar</h3>
+      <p>En la detección de fallas industriales, la seguridad del operador y la protección del instrumental son tan importantes como el diagnóstico mismo. Antes de presionar <strong>ON</strong> en la fuente de poder, debes verificar cinco puntos:</p>
+      <ol>
+        <li><strong>Calibración en vacío:</strong> ajusta el voltaje (+12 V o ±12 V) con los cables desconectados de la protoboard y compruébalo con el multímetro digital.</li>
+        <li><strong>Limitación de corriente:</strong> regula la protección de corriente de la fuente en <strong>~150 mA</strong>. Un circuito con LM358 consume apenas pocos miliamperes; si ocurre un cortocircuito accidental, la limitación evita quemar el chip o derretir la protoboard.</li>
+        <li><strong>Medición óhmica siempre sin energía:</strong> para medir resistencias (Ω), diodos o continuidad, la fuente debe estar <strong>apagada (OFF)</strong> y al menos un terminal del componente levantado de la red para evitar lecturas falsas por ramas en paralelo.</li>
+        <li><strong>Punta negra en referencia común (0 V / GND):</strong> todas las mediciones de voltaje nodal (Pin 8, Pin 4, Pin 3, Pin 2 y Pin 1) se realizan con la punta negra en el nodo común <code>0 V (GND)</code>.</li>
+        <li><strong>Posición correcta de puntas del multímetro:</strong> verifica que la punta roja esté en el borne <code>V / Ω</code> (nunca en <code>A / mA</code> al medir voltaje, ya que produciría un cortocircuito directo).</li>
+      </ol>
+
+      <h3>1.2 Alimentación Simple (+12 V / 0 V) frente a Fuente Simétrica (±12 V)</h3>
+      <p>Un circuito integrado analógico no puede generar en su salida voltajes mayores a su riel positivo ni menores a su riel negativo. Por ello, según el tipo de señal que necesitemos a la salida, utilizaremos dos esquemas de alimentación distintos:</p>
+
+      <div class="two-col">
+        <div class="fig-box">
+          <svg viewBox="0 0 380 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fuente simple +12V y 0V">
+            <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+              <text x="190" y="16" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F2D52">A) Alimentación Simple (+12 V y 0 V)</text>
+              <rect x="16" y="28" width="132" height="122" rx="9" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="2"/>
+              <text x="78" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#0F2D52">CANAL 1 (B1)</text>
+              <text x="78" y="76" text-anchor="middle" font-size="16" font-weight="900" fill="#1D4ED8">12,0 V DC</text>
+              <circle cx="128" cy="104" r="9.5" fill="#DC2626"/><text x="128" y="108" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFF">+</text>
+              <circle cx="128" cy="132" r="9.5" fill="#111827"/><text x="128" y="136" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFF">−</text>
+              <polyline points="138,104 174,104 174,66 202,66" fill="none" stroke="#DC2626" stroke-width="3"/>
+              <polyline points="138,132 174,132 174,116 202,116" fill="none" stroke="#111827" stroke-width="3"/>
+              <rect x="202" y="50" width="164" height="32" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+              <text x="284" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#991B1B">+12 V → Pin 8 (+Vcc)</text>
+              <rect x="202" y="100" width="164" height="32" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="1.5"/>
+              <text x="284" y="120" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">0 V (GND) → Pin 4</text>
+            </g>
+          </svg>
+          <div class="fig-cap">Usada en <strong>G-M6-02 (No Inversor)</strong> y <strong>G-M6-04 (Comparador)</strong>. La salida solo puede tomar valores positivos (entre ~0 V y ~+10,5 V).</div>
+        </div>
+
+        <div class="fig-box">
+          <svg viewBox="0 0 380 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fuente simétrica +12V, 0V y -12V">
+            <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+              <text x="190" y="16" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F2D52">B) Fuente Simétrica (±12 V respecto a 0 V)</text>
+              <rect x="10" y="24" width="122" height="62" rx="7" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="1.8"/>
+              <text x="60" y="47" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F2D52">CH1 (+12 V)</text>
+              <circle cx="116" cy="40" r="8" fill="#DC2626"/><text x="116" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">+</text>
+              <circle cx="116" cy="70" r="8" fill="#111827"/><text x="116" y="74" text-anchor="middle" font-size="12" font-weight="800" fill="#FFF">−</text>
+
+              <rect x="10" y="102" width="122" height="62" rx="7" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>
+              <text x="60" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">CH2 (−12 V)</text>
+              <circle cx="116" cy="118" r="8" fill="#DC2626"/><text x="116" y="122" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">+</text>
+              <circle cx="116" cy="148" r="8" fill="#047857"/><text x="116" y="152" text-anchor="middle" font-size="12" font-weight="800" fill="#FFF">−</text>
+
+              <line x1="124" y1="40" x2="202" y2="40" stroke="#DC2626" stroke-width="3"/>
+              <polyline points="124,70 165,70 165,118 124,118" fill="none" stroke="#111827" stroke-width="3"/>
+              <circle cx="165" cy="94" r="4.5" fill="#111827"/>
+              <line x1="165" y1="94" x2="202" y2="94" stroke="#111827" stroke-width="3"/>
+              <line x1="124" y1="148" x2="202" y2="148" stroke="#047857" stroke-width="3"/>
+
+              <rect x="202" y="25" width="168" height="30" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+              <text x="286" y="44" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991B1B">+12 V → Pin 8 (+Vcc)</text>
+              <rect x="202" y="79" width="168" height="30" rx="5" fill="#E2E8F0" stroke="#334155" stroke-width="1.5"/>
+              <text x="286" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">0 V (GND común)</text>
+              <rect x="202" y="133" width="168" height="30" rx="5" fill="#D1FAE5" stroke="#047857" stroke-width="1.5"/>
+              <text x="286" y="152" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">−12 V → Pin 4 (−Vcc)</text>
+            </g>
+          </svg>
+          <div class="fig-cap">Usada en <strong>G-M6-03 (Inversor)</strong> y <strong>G-M6-05 (Restador)</strong>. Permite voltajes positivos y negativos reales (24 V totales entre +12 V y −12 V).</div>
+        </div>
+      </div>
+
+      <h3>1.3 Tolerancias de resistencias y Error Porcentual (%)</h3>
+      <p>Las resistencias comerciales de carbón (4 bandas con banda dorada) tienen una tolerancia de <strong>±5%</strong>. Eso significa que una resistencia nominal de <code>10 kΩ</code> es perfectamente sana si mide entre <code>9,50 kΩ</code> y <code>10,50 kΩ</code>. Para evaluar si una medición experimental coincide con la teoría o revela una falla, calculamos el <strong>Error Porcentual</strong>:</p>
+
+      <div class="formula-row">
+        <div class="formula-card">
+          <div class="formula-main">Error (%) = ( | V<sub>medido</sub> − V<sub>teórico</sub> | / | V<sub>teórico</sub> | ) × 100</div>
+          <div class="formula-note">Siempre positivo (valor absoluto). Criterio en banco: <strong>0–5%</strong> normal · <strong>5–10%</strong> revisar · <strong>&gt;10% o signo opuesto</strong> falla o saturación.</div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="example-head"><span>Ejemplo Desarrollado 1.1 · Tolerancia de resistencia y cálculo de Error %</span><span>G-M6-01</span></div>
+        <div class="example-body">
+          <p><strong>Enunciado:</strong> Se utiliza una resistencia nominal <code>R<sub>F</sub> = 47 kΩ (±5%)</code>. Al medirla sin energía con el óhmetro marca <code>45,6 kΩ</code>. Además, en la prueba de un amplificador se predijo <code>V<sub>teórico</sub> = −4,70 V</code> y el multímetro marcó <code>V<sub>medido</sub> = −4,56 V</code>. Determina: a) si R<sub>F</sub> está dentro de tolerancia; b) el Error % de la medición de voltaje.</p>
+          <ol class="example-steps">
+            <li><strong>Intervalo permitido de R<sub>F</sub> (±5%):</strong> <code>5% de 47 kΩ = 0,05 × 47 = 2,35 kΩ</code>. Rango aceptable: <code>47 − 2,35 = 44,65 kΩ</code> hasta <code>47 + 2,35 = 49,35 kΩ</code>. Como <code>45,6 kΩ</code> está dentro del intervalo, <span class="ans-pill">R<sub>F</sub> está en tolerancia</span>.</li>
+            <li><strong>Error % del voltaje:</strong> <code>Error (%) = (|−4,56 − (−4,70)| / |−4,70|) × 100 = (0,14 / 4,70) × 100 =</code> <span class="ans-pill">2,98 %</span> (normal; se explica precisamente porque R<sub>F</sub> real es ~3% menor que 47 kΩ).</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="ex-section-title">Ejercicios Propuestos · Capítulo 1 <span>Desarrolla con fórmula, reemplazo y unidad</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E1.1</span>Un estudiante necesita armar una fuente simétrica de <strong>±12 V</strong> usando dos canales independientes (CH1 y CH2) de 12 V cada uno. Explica paso a paso qué terminales debe puentear para formar el nodo <strong>0 V (GND)</strong>, dónde medirá <strong>+12 V</strong>, dónde medirá <strong>−12 V</strong> y qué valor debería marcar el multímetro entre el borne +12 V y el borne −12 V.</p>
+        <div class="work-box short"><span class="work-label">Desarrollo:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E1.2</span>Al revisar una resistencia nominal de <strong>22 kΩ (±5%)</strong> sin energía, el óhmetro indica <strong>20,1 kΩ</strong>. Calcula el rango mínimo y máximo permitido por su tolerancia, determina su Error % respecto al valor nominal e indica si está dentro o fuera de especificación.</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">Rango permitido / Error % / Estado: <span class="result-box" style="width:230px;"></span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E1.3</span>En un circuito se predice <strong>V<sub>teórico</sub> = +8,55 V</strong> y se mide <strong>V<sub>medido</sub> = +8,21 V</strong>. Calcula el Error % e interpreta el resultado según el criterio de banco (0–5%, 5–10% o &gt;10%).</p>
+        <div class="work-box short"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">Error % e interpretación: <span class="result-box" style="width:210px;"></span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 2: EL LM358 ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 2 · Fundamento Transversal de la Unidad 1</div>
+        <h2 class="chap-title">2. El Amplificador Operacional LM358 y las Reglas de Oro</h2>
+      </div>
+
+      <p>Un <strong>amplificador operacional (AO)</strong> es un circuito integrado analógico de altísima ganancia diferencial en tensión (típicamente <code>A<sub>OL</sub> ≈ 100 000 V/V</code>). Su comportamiento depende completamente de la red externa de resistencias que se conecte entre sus terminales: con realimentación negativa opera como amplificador preciso (no inversor, inversor, restador, sumador o filtro); sin realimentación opera como comparador binario.</p>
+
+      <div class="two-col-schem">
+        <div class="fig-box">
+          <svg viewBox="-46 0 452 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pinout LM358 DIP-8">
+            <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+              <text x="180" y="18" text-anchor="middle" fill="#0F2D52" font-weight="800" font-size="14">LM358 · Encapsulado DIP-8 (Vista superior)</text>
+              <rect x="115" y="38" width="130" height="164" rx="8" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+              <path d="M 164 38 A 16 16 0 0 0 196 38" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+              <circle cx="132" cy="56" r="5" fill="#FDE68A"/>
+              <text x="180" y="120" text-anchor="middle" fill="#FFFFFF" font-weight="900" font-size="17">LM358</text>
+              <text x="180" y="139" text-anchor="middle" fill="#93C5FD" font-size="11">Usamos U1:A (Pines 1–3)</text>
+              <text x="180" y="156" text-anchor="middle" fill="#FDE68A" font-size="10.5">Pin a pin igual a TL082</text>
+
+              <rect x="97" y="55" width="18" height="15" rx="2" fill="#2563EB"/><text x="106" y="67" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">1</text>
+              <text x="90" y="67" text-anchor="end" font-size="11.5" font-weight="800" fill="#1D4ED8">Vout A (Salida)</text>
+
+              <rect x="97" y="94" width="18" height="15" rx="2" fill="#0F766E"/><text x="106" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">2</text>
+              <text x="90" y="106" text-anchor="end" font-size="11.5" font-weight="800" fill="#0F766E">IN− A (Inversora)</text>
+
+              <rect x="97" y="133" width="18" height="15" rx="2" fill="#B45309"/><text x="106" y="145" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">3</text>
+              <text x="90" y="145" text-anchor="end" font-size="11.5" font-weight="800" fill="#B45309">IN+ A (No Inversora)</text>
+
+              <rect x="97" y="172" width="18" height="15" rx="2" fill="#111827"/><text x="106" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">4</text>
+              <text x="90" y="184" text-anchor="end" font-size="11.5" font-weight="800" fill="#111827">GND o −Vcc (−12 V)</text>
+
+              <rect x="245" y="55" width="18" height="15" rx="2" fill="#DC2626"/><text x="254" y="67" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">8</text>
+              <text x="270" y="67" text-anchor="start" font-size="11.5" font-weight="800" fill="#DC2626">+Vcc (+12 V)</text>
+
+              <rect x="245" y="94" width="18" height="15" rx="2" fill="#E2E8F0" stroke="#94A3B8"/><text x="254" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">7</text>
+              <text x="270" y="106" text-anchor="start" font-size="10.5" fill="#64748B">Vout B (2° AO)</text>
+
+              <rect x="245" y="133" width="18" height="15" rx="2" fill="#E2E8F0" stroke="#94A3B8"/><text x="254" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">6</text>
+              <text x="270" y="145" text-anchor="start" font-size="10.5" fill="#64748B">IN− B (2° AO)</text>
+
+              <rect x="245" y="172" width="18" height="15" rx="2" fill="#E2E8F0" stroke="#94A3B8"/><text x="254" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">5</text>
+              <text x="270" y="184" text-anchor="start" font-size="10.5" fill="#64748B">IN+ B (2° AO)</text>
+
+              <text x="180" y="228" text-anchor="middle" fill="#B91C1C" font-weight="800" font-size="11">Muesca arriba: cuenta 1–4 a la izquierda y 5–8 subiendo a la derecha</text>
+            </g>
+          </svg>
+        </div>
+
+        <div>
+          <div class="callout danger">
+            <div class="callout-title">¡Atención! LM358 NO tiene los mismos pines que el LM741</div>
+            El <strong>LM358</strong> contiene <strong>dos</strong> operacionales en 8 pines: <strong>+Vcc es Pin 8</strong> y la salida de U1:A es <strong>Pin 1</strong>. En un LM741 antiguo (AO simple), +Vcc era Pin 7 y la salida era Pin 6. Usar el diagrama del LM741 sobre un LM358 provoca cortocircuito o falta de alimentación.
+          </div>
+          <div class="callout ok">
+            <div class="callout-title">Características reales del LM358 en taller</div>
+            <ul>
+              <li>Opera tanto con fuente <strong>simple</strong> (+3 V a +32 V) como <strong>simétrica</strong> (±1,5 V a ±16 V).</li>
+              <li><strong>Salida positiva no rail-to-rail:</strong> con +12 V su techo real es <code>≈ +Vcc − 1,5 V ≈ +10,5 V</code>.</li>
+              <li><strong>Salida inferior cercana al riel negativo:</strong> con Pin 4 en 0 V llega hasta <code>~0,02 V</code>; con −12 V llega hasta <code>~−11,5 V</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <h3>2.1 Las 2 Reglas de Oro del análisis en lazo cerrado (con realimentación negativa)</h3>
+      <p>Cuando existe una resistencia (R<sub>F</sub> o R4) conectando la salida (Pin 1) con la entrada inversora (Pin 2) y el circuito no está saturado, el análisis de cualquier configuración lineal se reduce a dos principios sencillos:</p>
+      <div class="formula-row">
+        <div class="formula-card">
+          <div class="formula-main">Regla 1: I<sub>+</sub> ≈ I<sub>−</sub> ≈ 0 A</div>
+          <div class="formula-note">No entra corriente significativa por Pin 2 ni Pin 3 (alta impedancia de entrada).</div>
+        </div>
+        <div class="formula-card">
+          <div class="formula-main">Regla 2: V<sub>+</sub> ≈ V<sub>−</sub></div>
+          <div class="formula-note">Cortocircuito virtual: la salida se ajusta automáticamente para igualar Pin 2 con Pin 3.</div>
+        </div>
+      </div>
+      <div class="callout warn">
+        <div class="callout-title">¿Cuándo deja de cumplirse V<sub>+</sub> ≈ V<sub>−</sub>? (Clave de diagnóstico)</div>
+        La igualdad <code>V<sub>+</sub> ≈ V<sub>−</sub></code> <strong>se rompe</strong> únicamente en tres situaciones: <strong>1) Lazo abierto</strong> (Comparador, sin R<sub>F</sub>); <strong>2) Saturación</strong> (la salida llegó a su tope físico y ya no puede seguir subiendo o bajando); <strong>3) Falla física</strong> (R<sub>F</sub> abierta, alimentación ausente o cortocircuito en Pin 2). Por eso comparar Pin 3 vs Pin 2 con el multímetro revela de inmediato si una etapa lineal está sana.
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 3: G-M6-02 EXP 1 NO INVERSOR ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 3 · Base de la Guía G-M6-02 (Clase 2 · Experiencia 1)</div>
+        <h2 class="chap-title">3. Amplificador No Inversor DC (LM358 · Fuente Simple +12 V / 0 V)</h2>
+      </div>
+
+      <div class="two-col-schem">
+        <div class="fig-box">
+          <img src="esquematico_exp1.png" alt="Esquemático Experiencia 1 No Inversor DC LM358">
+          <div class="fig-cap">Figura 3.1. Esquemático real Exp. 1: B1 = +12 V (Pin 8), Pin 4 = GND, B2 = V<sub>in</sub> → R2 (10 kΩ) → Pin 3 (+), R1 = 10 kΩ, R<sub>F</sub> = 47 kΩ, R<sub>L</sub> = 10 kΩ.</div>
+        </div>
+        <div>
+          <h3>3.1 Deducción de la ganancia A<sub>v</sub></h3>
+          <p>La señal de entrada V<sub>in</sub> llega al <strong>Pin 3 (+)</strong> a través de R2 (como I<sub>+</sub> ≈ 0, no hay caída en R2 y <code>V<sub>+</sub> = V<sub>in</sub></code>). En la rama de salida, R<sub>F</sub> y R1 forman un divisor de tensión que devuelve al Pin 2 (−) una fracción de V<sub>out</sub>:</p>
+          <p style="text-align:center;"><code>V<sub>−</sub> = V<sub>out</sub> · R1 / (R1 + R<sub>F</sub>)</code></p>
+          <p>Aplicando la Regla 2 (<code>V<sub>−</sub> = V<sub>+</sub> = V<sub>in</sub></code>) y despejando V<sub>out</sub>:</p>
+          <div class="formula-card" style="margin-top:6px;">
+            <div class="formula-main">A<sub>v</sub> = 1 + ( R<sub>F</sub> / R1 ) &nbsp;&nbsp;|&nbsp;&nbsp; V<sub>out</sub> = A<sub>v</sub> · V<sub>in</sub></div>
+            <div class="formula-note">Con R1 = 10 kΩ y R<sub>F</sub> = 47 kΩ ⇒ <strong>A<sub>v</sub> = 1 + 4,7 = +5,7</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>3.2 Propiedades, saturación positiva y falla típica</h3>
+      <div class="two-col">
+        <div>
+          <ul>
+            <li><strong>Conserva la polaridad:</strong> si V<sub>in</sub> es positiva, V<sub>out</sub> es positiva.</li>
+            <li><strong>Nunca atenúa:</strong> al tener el término <code>+1</code>, su ganancia mínima es +1 (cuando R<sub>F</sub> = 0 Ω, llamado <em>seguidor de tensión</em> o <em>buffer</em>).</li>
+            <li><strong>Saturación positiva (~+10,5 V):</strong> cuando el producto <code>A<sub>v</sub> · V<sub>in</sub></code> supera ~10,5 V (por ejemplo, con V<sub>in</sub> = 2,0 V o 2,5 V), la salida queda recortada en ~10,5 V y el divisor solo devuelve <code>V<sub>−</sub> ≈ 10,5 × (10/57) ≈ 1,84 V</code>, rompiéndose <code>V<sub>+</sub> ≈ V<sub>−</sub></code>.</li>
+            <li><strong>Falla típica (R<sub>F</sub> abierta):</strong> si R<sub>F</sub> se desconecta, R1 lleva Pin 2 a <code>0,00 V</code>. Como <code>V<sub>+</sub> &gt; V<sub>−</sub></code> sin lazo de retorno, Pin 1 salta de golpe a <strong>+10,5 V</strong> aunque V<sub>in</sub> sea apenas 1,00 V.</li>
+          </ul>
+        </div>
+        <div class="fig-box">
+          <svg viewBox="0 0 410 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Curva Vout vs Vin amplificador no inversor">
+            <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+              <text x="215" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="#0F2D52">Curva Vout vs Vin (Av = +5,7 · +12 V)</text>
+              <rect x="48" y="26" width="232" height="168" fill="#EFF6FF"/>
+              <rect x="280" y="26" width="110" height="168" fill="#FEF2F2"/>
+              <text x="164" y="42" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E40AF">LINEAL (V+ ≈ V−)</text>
+              <text x="335" y="42" text-anchor="middle" font-size="10.5" font-weight="800" fill="#B91C1C">SATURACIÓN</text>
+              <line x1="48" y1="194" x2="392" y2="194" stroke="#0F172A" stroke-width="1.8"/>
+              <line x1="48" y1="24" x2="48" y2="194" stroke="#0F172A" stroke-width="1.8"/>
+              <line x1="48" y1="58" x2="390" y2="58" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5,4"/>
+              <text x="54" y="54" font-size="9.5" fill="#475569">+Vcc = +12 V</text>
+              <line x1="48" y1="194" x2="365" y2="32" stroke="#93C5FD" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <polyline points="48,194 111,161 174,129 237,96 280,74 365,74" fill="none" stroke="#1D4ED8" stroke-width="3"/>
+              <circle cx="111" cy="161" r="4" fill="#1D4ED8"/><text x="115" y="173" font-size="9.5" fill="#1E3A8A">2,85 V</text>
+              <circle cx="174" cy="129" r="4" fill="#1D4ED8"/><text x="178" y="141" font-size="9.5" fill="#1E3A8A">5,70 V</text>
+              <circle cx="237" cy="96" r="4" fill="#1D4ED8"/><text x="241" y="108" font-size="9.5" fill="#1E3A8A">8,55 V</text>
+              <circle cx="300" cy="74" r="4.5" fill="#DC2626"/>
+              <circle cx="365" cy="74" r="4.5" fill="#DC2626"/>
+              <text x="332" y="67" text-anchor="middle" font-size="10" font-weight="800" fill="#B91C1C">~10,5 V</text>
+              <text x="111" y="208" text-anchor="middle" font-size="9.5">0,5 V</text>
+              <text x="174" y="208" text-anchor="middle" font-size="9.5">1,0 V</text>
+              <text x="237" y="208" text-anchor="middle" font-size="9.5">1,5 V</text>
+              <text x="300" y="208" text-anchor="middle" font-size="9.5" fill="#B91C1C" font-weight="700">2,0 V</text>
+              <text x="365" y="208" text-anchor="middle" font-size="9.5" fill="#B91C1C" font-weight="700">2,5 V</text>
+              <text x="220" y="226" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F2D52">Entrada Vin (V)</text>
+              <text x="16" y="112" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F2D52" transform="rotate(-90 16 112)">Vout (V)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="example-head"><span>Ejemplo Desarrollado 3.1 · Diseño y comprobación de saturación en No Inversor</span><span>G-M6-02</span></div>
+        <div class="example-body">
+          <p><strong>Enunciado:</strong> Se requiere amplificar un sensor de temperatura LM35 (<code>0,01 V/°C</code>) con ganancia <code>A<sub>v</sub> = +11</code> usando <code>R1 = 10 kΩ</code> y LM358 alimentado con +12 V / 0 V. a) Calcula R<sub>F</sub> necesaria. b) Calcula V<sub>out</sub> a 50 °C (<code>V<sub>in</sub> = 0,50 V</code>) y verifica si satura a 100 °C (<code>V<sub>in</sub> = 1,00 V</code>).</p>
+          <ol class="example-steps">
+            <li><strong>Cálculo de R<sub>F</sub>:</strong> <code>A<sub>v</sub> = 1 + (R<sub>F</sub> / R1) ⇒ 11 = 1 + (R<sub>F</sub> / 10 kΩ) ⇒ R<sub>F</sub> / 10 kΩ = 10 ⇒</code> <span class="ans-pill">R<sub>F</sub> = 100 kΩ</span>.</li>
+            <li><strong>A 50 °C (0,50 V):</strong> <code>V<sub>out</sub> = 11 × 0,50 V =</code> <span class="ans-pill">+5,50 V</span> (región lineal; menor que ~10,5 V).</li>
+            <li><strong>A 100 °C (1,00 V):</strong> ideal sería <code>11 × 1,00 = 11,0 V</code>, pero supera el techo real del LM358 (~10,5 V) ⇒ <span class="ans-pill">Entra en saturación (~10,5 V)</span>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="ex-section-title">Ejercicios Propuestos · Capítulo 3 <span>Amplificador No Inversor DC</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E3.1</span>Un amplificador no inversor con LM358 (+12 V / 0 V) tiene <strong>R1 = 10 kΩ</strong> y <strong>R<sub>F</sub> = 33 kΩ</strong>. Calcula: a) la ganancia teórica A<sub>v</sub>; b) V<sub>out</sub> para V<sub>in</sub> = 0,80 V y para V<sub>in</sub> = 2,00 V; c) indica qué voltaje real aproximado medirás si aplicas V<sub>in</sub> = 3,00 V y por qué.</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">Av / Vout(0,8 V) / Vout(2,0 V) / Vout(3,0 V): <span class="result-box" style="width:240px;"></span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E3.2</span>Debes diseñar un amplificador no inversor con ganancia exacta <strong>A<sub>v</sub> = +6,6</strong> usando <strong>R1 = 10 kΩ</strong>. ¿Qué valor de resistencia <strong>R<sub>F</sub></strong> debes conectar? ¿Cuál es el máximo voltaje de entrada V<sub>in</sub> antes de alcanzar el techo de saturación del LM358 (~10,5 V)?</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">RF / Vin máximo lineal: <span class="result-box" style="width:210px;"></span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E3.3</span><strong>Caso diagnóstico:</strong> En el circuito de la Figura 3.1 (R1 = 10 kΩ, R<sub>F</sub> = 47 kΩ, +12 V / 0 V), un estudiante aplica V<sub>in</sub> = 1,00 V y mide Pin 8 = +12,0 V, Pin 3 = +1,00 V, Pin 2 = +1,00 V y Pin 1 = <strong>+1,00 V</strong> (en vez de +5,70 V). ¿Está en saturación o en región lineal? ¿Qué componente falló o quedó mal conectado (pista: ¿qué ganancia tiene ahora)? ¿Cómo lo corregirías?</p>
+        <div class="work-box"><span class="work-label">Desarrollo diagnóstico:</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 4: G-M6-03 EXP 2 INVERSOR ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 4 · Base de la Guía G-M6-03 (Clase 3 · Experiencia 2)</div>
+        <h2 class="chap-title">4. Amplificador Inversor DC, Tierra Virtual y Fuente Simétrica (±12 V)</h2>
+      </div>
+
+      <div class="two-col-schem">
+        <div class="fig-box">
+          <img src="esquematico_exp2.png" alt="Esquemático Experiencia 2 Inversor DC LM358">
+          <div class="fig-cap">Figura 4.1. Esquemático real Exp. 2: B1 = +12 V (Pin 8), B3 = −12 V (Pin 4), Pin 3 (+) a GND, R1 = 10 kΩ, R<sub>F</sub> = 47 kΩ, R<sub>L</sub> = 10 kΩ.</div>
+        </div>
+        <div>
+          <h3>4.1 Tierra virtual y deducción física del signo negativo</h3>
+          <p>En esta configuración, el <strong>Pin 3 (+) se conecta físicamente a 0 V (GND)</strong>. Por la Regla 2 en región lineal, el operacional mantiene el <strong>Pin 2 (−) en ≈ 0,00 V</strong> sin que exista ningún cable físico a tierra: a este nodo se le denomina <strong>tierra virtual</strong>.</p>
+          <p>Al aplicar un voltaje positivo V<sub>in</sub>, circula una corriente <code>I = V<sub>in</sub> / R1</code> desde la entrada hacia el Pin 2. Como por la Regla 1 no entra corriente al Pin 2, toda esa corriente continúa a través de R<sub>F</sub> hacia el Pin 1. Para absorberla, la salida debe descender por debajo de 0 V: <code>V<sub>out</sub> = 0 − I · R<sub>F</sub> = −(R<sub>F</sub> / R1) · V<sub>in</sub></code>.</p>
+          <div class="formula-card" style="margin-top:6px;">
+            <div class="formula-main">A<sub>v</sub> = − ( R<sub>F</sub> / R1 ) = − (47k / 10k) = −4,7</div>
+            <div class="formula-note">Pin 2 (V<sub>−</sub>) ≈ 0,00 V · Exige Pin 4 = −12 V para entregar salidas negativas</div>
+          </div>
+        </div>
+      </div>
+
+      <h3>4.2 Contraste directo frente al No Inversor y fallas críticas</h3>
+      <table>
+        <thead>
+          <tr><th>Característica</th><th>No Inversor (Exp. 1)</th><th>Inversor (Exp. 2)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Entrada de V<sub>in</sub></strong></td><td>Pin 3 (+)</td><td>Pin 2 (−) a través de R1 (Pin 3 va a 0 V)</td></tr>
+          <tr><td><strong>Ganancia con 10 kΩ / 47 kΩ</strong></td><td><code>A<sub>v</sub> = 1 + R<sub>F</sub>/R1 = +5,7</code></td><td><code>A<sub>v</sub> = −R<sub>F</sub>/R1 = −4,7</code></td></tr>
+          <tr><td><strong>¿Puede atenuar (|A<sub>v</sub>| &lt; 1)?</strong></td><td>No (mínimo +1)</td><td><strong>Sí</strong>, cuando R<sub>F</sub> &lt; R1 (ej.: R<sub>F</sub> = 4,7 kΩ, R1 = 10 kΩ ⇒ −0,47)</td></tr>
+          <tr><td><strong>Alimentación en Pin 4</strong></td><td>Simple: 0 V (GND)</td><td><strong>Simétrica: −12 V obligatorio</strong></td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout danger">
+        <div class="callout-title">Dos errores clásicos de taller en el amplificador inversor</div>
+        <strong>1) Puentear Pin 2 a GND:</strong> confunde tierra virtual con tierra física y cortocircuita la entrada inversora.<br>
+        <strong>2) Olvidar −12 V en Pin 4 (dejarlo en 0 V):</strong> ante V<sub>in</sub> = +1,00 V, la salida queda bloqueada cerca de <code>+0,03 V</code> y se pierde la tierra virtual: Pin 2 sube al voltaje del divisor pasivo R1–R<sub>F</sub> entre V<sub>in</sub> y V<sub>out</sub>: <code>V<sub>−</sub> ≈ 1,00 × 47 / (10 + 47) ≈ +0,82 V</code>.
+      </div>
+
+      <div class="example-box">
+        <div class="example-head"><span>Ejemplo Desarrollado 4.1 · Barrido lineal y saturación negativa en Inversor</span><span>G-M6-03</span></div>
+        <div class="example-body">
+          <p><strong>Enunciado:</strong> Para el circuito de la Figura 4.1 (R1 = 10 kΩ, R<sub>F</sub> = 47 kΩ, fuente ±12 V), calcula: a) V<sub>out</sub> y corriente I para V<sub>in</sub> = +1,50 V; b) qué ocurre en Pin 1 y en Pin 2 cuando se aplica V<sub>in</sub> = +3,00 V.</p>
+          <ol class="example-steps">
+            <li><strong>En V<sub>in</sub> = +1,50 V:</strong> <code>I = 1,50 V / 10 kΩ = 0,15 mA</code>; <code>V<sub>out</sub> = −4,7 × 1,50 =</code> <span class="ans-pill">−7,05 V</span> (lineal, dentro de ±12 V; Pin 2 ≈ 0,00 V).</li>
+            <li><strong>En V<sub>in</sub> = +3,00 V:</strong> el cálculo ideal da <code>−4,7 × 3,00 = −14,10 V</code>, imposible con −12 V. El LM358 entra en <span class="ans-pill">saturación negativa (~−11,5 V)</span> y Pin 2 pierde la tierra virtual subiendo a <code>(3,00×47 + (−11,5)×10)/57 ≈ +0,46 V</code>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="ex-section-title">Ejercicios Propuestos · Capítulo 4 <span>Amplificador Inversor DC</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E4.1</span>En un amplificador inversor con ±12 V, <strong>R1 = 22 kΩ</strong> y <strong>R<sub>F</sub> = 68 kΩ</strong>, calcula: a) la ganancia teórica A<sub>v</sub> (con signo); b) V<sub>out</sub> y la corriente I por R1 cuando V<sub>in</sub> = +2,00 V; c) V<sub>out</sub> cuando V<sub>in</sub> = −1,50 V (entrada negativa).</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">Av / Vout(+2 V) / I / Vout(−1,5 V): <span class="result-box" style="width:240px;"></span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E4.2</span>Necesitas <strong>atenuar e invertir</strong> una señal de +10,0 V para que a la salida entregue exactamente <strong>−2,50 V</strong> usando <strong>R1 = 20 kΩ</strong>. ¿Qué resistencia <strong>R<sub>F</sub></strong> debes instalar? Explica por qué este requerimiento no puede hacerse con un amplificador no inversor.</p>
+        <div class="work-box short"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">RF requerida: <span class="result-box" style="width:180px;"></span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E4.3</span><strong>Caso diagnóstico:</strong> En la Figura 4.1 (R1 = 10 kΩ, R<sub>F</sub> = 47 kΩ), al aplicar V<sub>in</sub> = +1,00 V mides Pin 8 = +12,0 V, Pin 4 = −12,0 V, Pin 3 = 0,00 V, <strong>Pin 2 = +1,00 V</strong> y <strong>Pin 1 (V<sub>out</sub>) = −11,6 V</strong>. ¿Por qué Pin 2 mide igual que V<sub>in</sub> y la salida saturó negativamente? Identifica el componente abierto y explica cómo confirmarlo sin energía.</p>
+        <div class="work-box"><span class="work-label">Desarrollo diagnóstico:</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 5: G-M6-04 EXP 3 COMPARADOR ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 5 · Base de la Guía G-M6-04 (Clase 4 · Experiencia 3)</div>
+        <h2 class="chap-title">5. Comparador de Voltaje en Lazo Abierto, Umbral Fijo y LED (LM358)</h2>
+      </div>
+
+      <div class="two-col-schem">
+        <div class="fig-box">
+          <img src="esquematico_exp3.png" alt="Esquemático Experiencia 3 Comparador de Voltaje LM358">
+          <div class="fig-cap">Figura 5.1. Esquemático real Exp. 3: LM358 sin R<sub>F</sub>, B1 = +12 V (Pin 8), Pin 4 = GND, divisor R1 = 10 kΩ / R2 = 22 kΩ en Pin 2 (−), potenciómetro RV1 en Pin 3 (+), LED D1 + R3 = 1 kΩ y R<sub>L</sub> = 10 kΩ en Pin 1.</div>
+        </div>
+        <div>
+          <h3>5.1 Operación en lazo abierto y cálculo de umbral</h3>
+          <p>Al <strong>retirar la resistencia de realimentación</strong> entre Pin 1 y Pin 2, el LM358 trabaja con su ganancia interna (~100 000 V/V). Ya <strong>NO se cumple V<sub>+</sub> ≈ V<sub>−</sub></strong>: el integrado actúa como un <strong>interruptor electrónico binario</strong> que compara ambas entradas:</p>
+          <ul>
+            <li><strong>V<sub>+</sub> &gt; V<sub>−</sub> ⇒ ALTO (≈ +10,5 V)</strong> → LED D1 <strong>ENCENDIDO</strong>.</li>
+            <li><strong>V<sub>+</sub> &lt; V<sub>−</sub> ⇒ BAJO (≈ 0,0 V)</strong> → LED D1 <strong>APAGADO</strong> (con Pin 4 en GND, nunca entrega −12 V).</li>
+          </ul>
+          <div class="formula-card" style="margin-top:5px;">
+            <div class="formula-main">V<sub>umbral</sub> = V<sub>cc</sub> · R2 / (R1 + R2) = 12 · 22 / 32 = 8,25 V</div>
+            <div class="formula-note">Nota Fig. 5.1: en Proteus el rótulo <code>Vref</code> está sobre RV1 (variable en Pin 3); el umbral fijo (8,25 V) está en Pin 2.</div>
+          </div>
+        </div>
+      </div>
+
+      <h3>5.2 Curva escalón, protección del LED y comparador inversor</h3>
+      <div class="two-col">
+        <div class="fig-box">
+          <svg viewBox="0 0 410 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Curva escalón del comparador">
+            <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+              <text x="215" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="#0F2D52">Conmutación Vout vs V+ (Umbral = 8,25 V)</text>
+              <rect x="48" y="26" width="222" height="158" fill="#F1F5F9"/>
+              <rect x="270" y="26" width="120" height="158" fill="#ECFDF5"/>
+              <text x="159" y="42" text-anchor="middle" font-size="10.2" font-weight="800" fill="#475569">V+ &lt; 8,25 V → LED OFF</text>
+              <text x="331" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="#065F46">V+ &gt; 8,25 V → ON</text>
+              <line x1="48" y1="184" x2="392" y2="184" stroke="#0F172A" stroke-width="1.8"/>
+              <line x1="48" y1="24" x2="48" y2="184" stroke="#0F172A" stroke-width="1.8"/>
+              <line x1="270" y1="26" x2="270" y2="184" stroke="#B45309" stroke-width="1.8" stroke-dasharray="5,4"/>
+              <polyline points="48,181 270,181 270,66 385,66" fill="none" stroke="#1D4ED8" stroke-width="3.2"/>
+              <circle cx="171" cy="181" r="4.5" fill="#475569"/>
+              <text x="171" y="171" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">38% = 4,56 V</text>
+              <text x="330" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">ALTO ~+10,5 V</text>
+              <text x="86" y="174" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">BAJO ~0 V</text>
+              <text x="48" y="198" text-anchor="middle" font-size="9.5">0 V</text>
+              <text x="171" y="198" text-anchor="middle" font-size="9.5">4,56 V</text>
+              <text x="270" y="198" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">8,25 V (68,75%)</text>
+              <text x="385" y="198" text-anchor="middle" font-size="9.5">12 V</text>
+              <text x="220" y="216" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F2D52">Voltaje cursor RV1 en Pin 3 (V+)</text>
+              <text x="16" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F2D52" transform="rotate(-90 16 106)">Vout (V)</text>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <ul>
+            <li><strong>Protección del LED (R3 = 1 kΩ):</strong> la corriente se calcula con <code>I<sub>LED</sub> = (V<sub>out ALTO</sub> − V<sub>F</sub>) / R3</code>. Para un LED azul (<code>V<sub>F</sub> ≈ 3,0 V</code>) y <code>V<sub>out</sub> ≈ 10,5 V</code> resulta <code>(10,5 − 3,0) / 1 kΩ = 7,5 mA</code>.</li>
+            <li><strong>Porcentaje de giro de RV1:</strong> en un potenciómetro lineal de 0 a 12 V, el voltaje del cursor vale <code>V<sub>+</sub> = (% / 100) × 12 V</code>. Así, 38% entrega <code>4,56 V</code> (LED apagado) y el umbral <code>8,25 V</code> ocurre en <code>(8,25 / 12) × 100 = 68,75%</code>.</li>
+            <li><strong>Comparador inversor:</strong> si intercambias las entradas (umbral fijo en Pin 3 (+) y señal variable en Pin 2 (−)), el LED se enciende cuando la señal cae <em>por debajo</em> del umbral (útil para alarmas de batería baja o falta de presión).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="example-head"><span>Ejemplo Desarrollado 5.1 · Diagnóstico de doble falla en el comparador</span><span>G-M6-04</span></div>
+        <div class="example-body">
+          <p><strong>Enunciado:</strong> En la Figura 5.1 (+12 V / 0 V), un estudiante mide Pin 8 = +12,0 V, Pin 4 = 0,00 V, <strong>Pin 2 = 3,75 V</strong>, Pin 3 = 6,00 V y <strong>Pin 1 = +10,5 V</strong>, pero el LED D1 está apagado. Explica ambas fallas.</p>
+          <ol class="example-steps">
+            <li><strong>Falla en el divisor (Pin 2 = 3,75 V):</strong> el equipo <strong>intercambió R1 y R2</strong> (colocó 22 kΩ arriba y 10 kΩ abajo): <code>12 × 10 / (22 + 10) = 120 / 32 =</code> <span class="ans-pill">3,75 V</span>. Como V<sub>+</sub> (6,00 V) &gt; V<sub>−</sub> (3,75 V), el LM358 conmutó correctamente a +10,5 V.</li>
+            <li><strong>Falla en etapa LED:</strong> habiendo +10,5 V en Pin 1, D1 debería encender. Causa: <span class="ans-pill">LED invertido (cátodo en Pin 1), LED quemado o R3 desconectada de GND</span>. Se verifica con el multímetro en modo diodo y continuidad en R3.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="ex-section-title">Ejercicios Propuestos · Capítulo 5 <span>Comparador de Voltaje</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E5.1</span>Se desea construir una alarma de sobrevoltaje con fuente simple de <strong>+12 V / 0 V</strong> que encienda un LED cuando la entrada V<sub>+</sub> supere exactamente <strong>4,00 V</strong>. Si <strong>R2 = 10 kΩ</strong> (hacia GND), calcula el valor que debe tener <strong>R1</strong> (hacia +12 V) y el porcentaje de recorrido de RV1 donde conmuta.</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">R1 / % de recorrido RV1: <span class="result-box" style="width:210px;"></span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E5.2</span>En la salida del comparador (<code>V<sub>out ALTO</sub> = +10,5 V</code>) se instala un <strong>LED rojo</strong> (<code>V<sub>F</sub> = 2,0 V</code>) en serie con <strong>R3 = 470 Ω</strong>. Calcula la corriente I<sub>LED</sub> en mA. Si el máximo recomendado para el LM358 es 20 mA, ¿es segura esta resistencia?</p>
+        <div class="work-box short"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">ILED (mA) / ¿Segura?: <span class="result-box" style="width:190px;"></span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E5.3</span>Se configura un <strong>comparador inversor</strong> (umbral fijo de <strong>6,00 V en Pin 3 +</strong> y señal variable de un sensor de batería en <strong>Pin 2 −</strong>, alimentado con +12 V / 0 V). Completa mentalmente y redacta qué voltaje aproximado hay en Pin 1 y el estado del LED cuando el sensor marca: a) <strong>8,50 V</strong> y b) <strong>4,20 V</strong>.</p>
+        <div class="work-box short"><span class="work-label">Desarrollo y fundamentación:</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 6: G-M6-05 EXP 4 RESTADOR ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 6 · Base de la Guía G-M6-05 (Clase 5 · Experiencia 4)</div>
+        <h2 class="chap-title">6. Amplificador Restador / Diferencial, Modo Común y Efecto de Carga (±12 V)</h2>
+      </div>
+
+      <div class="two-col-schem">
+        <div class="fig-box">
+          <img src="esquematico_exp4.png" alt="Esquemático Experiencia 4 Restador LM358">
+          <div class="fig-cap">Figura 6.1. Esquemático real Exp. 4: LM358 con ±12 V (B1/B2), puente R1=R2=R3=R4=10 kΩ, divisor V1 (R5=10k, R6=1,2k) en Pin 3 (+) y divisor V2 (R7=10k, R8=4,7k; "4.7kk" es typo de 4,7 kΩ) en Pin 2 (−).</div>
+        </div>
+        <div>
+          <h3>6.1 Ecuación diferencial y condición de balance</h3>
+          <p>El restador combina la rama no inversora (Pin 3, vía R1 y R2) con la rama inversora (Pin 2, vía R3 y realimentación R4). En región lineal vuelve a cumplirse <code>V<sub>+</sub> ≈ V<sub>−</sub></code>. Solo si las cuatro resistencias guardan proporcionalidad exacta (<code>R2/R1 = R4/R3 = k</code>), la salida resulta proporcional a la diferencia pura:</p>
+          <div class="formula-card" style="margin-top:6px;">
+            <div class="formula-main">V<sub>out</sub> = (R4 / R3) · (V<sub>rama (+)</sub> − V<sub>rama (−)</sub>)</div>
+            <div class="formula-note">Con R1=R2=R3=R4=10 kΩ en Fig. 6.1: <strong>V<sub>out</sub> = V1 − V2</strong></div>
+          </div>
+          <p style="margin-top:6px;">Como V1 − V2 puede ser positiva (V1 &gt; V2) o negativa (V1 &lt; V2), es obligatoria la alimentación simétrica <strong>±12 V</strong>.</p>
+        </div>
+      </div>
+
+      <h3>6.2 Tres fenómenos fundamentales del amplificador diferencial</h3>
+      <ul>
+        <li><strong>Rechazo en modo común (<code>V1 = V2 ⇒ V<sub>out</sub> = 0,00 V</code>):</strong> si ambas entradas reciben exactamente el mismo voltaje (por ejemplo, ruido electromagnético captado por dos cables largos de un sensor industrial), la resta lo cancela por completo.</li>
+        <li><strong>Efecto de carga de los divisores pasivos (R5–R6 y R7–R8):</strong> en vacío, el divisor de V1 entrega <code>12 × 1,2 / 11,2 = 1,29 V</code> y el divisor de V2 entrega <code>12 × 4,7 / 14,7 = 3,84 V</code>. Sin embargo, al conectarlos a R1 (10 kΩ) y R3 (10 kΩ), el restador extrae corriente de ambos divisores, bajando sus tensiones reales en los nodos a <code>V1<sub>cargado</sub> ≈ 1,22 V</code> y <code>V2<sub>cargado</sub> ≈ 3,06 V</code>. Sobre los valores <strong>medidos en carga</strong>, la fórmula se cumple con exactitud: <code>V<sub>out</sub> = 1,22 − 3,06 = −1,84 V</code>.</li>
+        <li><strong>Falla por desbalance resistivo:</strong> si una sola resistencia del puente cambia de valor (por ejemplo R4 pasa de 10 kΩ a 22 kΩ), se rompe <code>R2/R1 = R4/R3</code> y el circuito deja de entregar 0 V en modo común.</li>
+      </ul>
+
+      <div class="example-box">
+        <div class="example-head"><span>Ejemplo Desarrollado 6.1 · Cálculo diagnóstico de resistencia desbalanceada</span><span>G-M6-05</span></div>
+        <div class="example-body">
+          <p><strong>Enunciado:</strong> Se prueba modo común en el restador de la Figura 6.1 (±12 V) aplicando <code>+3,00 V</code> idénticos a R1 y R3. El equipo mide <code>Pin 3 (+) = +1,50 V</code>, <code>Pin 2 (−) = +1,50 V</code> y <code>Pin 1 (V<sub>out</sub>) = −1,80 V</code> (en vez de 0,00 V). Determina qué resistencia está fuera de valor y calcula su magnitud.</p>
+          <ol class="example-steps">
+            <li><strong>Verificación de linealidad y rama (+):</strong> <code>V<sub>+</sub> = V<sub>−</sub> = +1,50 V</code> ⇒ el LM358 está en región lineal y R1 = R2 = 10 kΩ dividen correctamente +3,00 V a la mitad (+1,50 V).</li>
+            <li><strong>Corriente por R3 (10 kΩ):</strong> <code>I = (3,00 − 1,50) / 10 kΩ = 0,15 mA</code> hacia el nodo Pin 2 y luego por R4 hacia Pin 1.</li>
+            <li><strong>Cálculo de R4:</strong> la caída en R4 es <code>1,50 − (−1,80) = 3,30 V</code> ⇒ <code>R4 = 3,30 V / 0,15 mA =</code> <span class="ans-pill">22 kΩ</span> (se instaló 22 kΩ en vez de 10 kΩ).</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="ex-section-title">Ejercicios Propuestos · Capítulo 6 <span>Amplificador Restador / Diferencial</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E6.1</span>En el restador balanceado de ganancia unitaria (R1 = R2 = R3 = R4 = 10 kΩ, ±12 V), calcula V<sub>out</sub> (indicando el signo) para los tres pares de voltajes aplicados: a) V<sub>rama (+)</sub> = 4,50 V y V<sub>rama (−)</sub> = 1,20 V; b) V<sub>rama (+)</sub> = 1,20 V y V<sub>rama (−)</sub> = 4,50 V; c) V<sub>rama (+)</sub> = 3,40 V y V<sub>rama (−)</sub> = 3,40 V.</p>
+        <div class="work-box short"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">a) / b) / c): <span class="result-box" style="width:230px;"></span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E6.2</span>Un puente de Wheatstone de una balanza industrial entrega V<sub>rama (+)</sub> = 2,65 V y V<sub>rama (−)</sub> = 2,15 V. Se necesita amplificar su diferencia con <strong>ganancia k = 4</strong> usando <strong>R1 = R3 = 10 kΩ</strong>. Calcula qué valores exactos deben tener <strong>R2 y R4</strong> para mantener balance, y determina V<sub>out</sub> esperada.</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+        <div class="result-strip">R2 / R4 / Vout: <span class="result-box" style="width:220px;"></span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E6.3</span><strong>Caso diagnóstico:</strong> En la Figura 6.1 (±12 V) con modo común de <strong>+4,00 V</strong> en ambas entradas (R1 y R3), mides Pin 3 (+) = +2,00 V, Pin 2 (−) = +2,00 V y <strong>V<sub>out</sub> = +0,20 V</strong>. Calcula la corriente por R3 (10 kΩ) y el valor real aproximado que tiene R4 en ese montaje.</p>
+        <div class="work-box"><span class="work-label">Desarrollo diagnóstico:</span></div>
+        <div class="result-strip">I por R3 / Valor estimado de R4: <span class="result-box" style="width:220px;"></span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 7: FORMULARIO MAESTRO Y DIAGNÓSTICO ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 7 · Hoja de Referencia Rápida para Laboratorio</div>
+        <h2 class="chap-title">7. Formulario Maestro, Protocolo Diagnóstico e Integración Final</h2>
+      </div>
+
+      <h3>7.1 Cuadro comparativo maestro (Bloque 1 · LM358)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Guía</th>
+            <th>Configuración</th>
+            <th>Pin 8 / Pin 4</th>
+            <th>Lazo / V<sub>+</sub> vs V<sub>−</sub></th>
+            <th>Ecuación Principal</th>
+            <th>Dato Lab. Clave</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align:center"><strong>G-M6-02</strong></td>
+            <td>No Inversor DC</td>
+            <td style="text-align:center">+12 V / 0 V</td>
+            <td style="text-align:center">Cerrado (V<sub>+</sub> ≈ V<sub>−</sub>)</td>
+            <td><code>V<sub>out</sub> = (1 + R<sub>F</sub>/R1) · V<sub>in</sub></code></td>
+            <td>A<sub>v</sub> = +5,7 · Techo ~10,5 V</td>
+          </tr>
+          <tr>
+            <td style="text-align:center"><strong>G-M6-03</strong></td>
+            <td>Inversor DC</td>
+            <td style="text-align:center"><strong>+12 V / −12 V</strong></td>
+            <td style="text-align:center">Cerrado (V<sub>−</sub> ≈ 0 V)</td>
+            <td><code>V<sub>out</sub> = −(R<sub>F</sub>/R1) · V<sub>in</sub></code></td>
+            <td>A<sub>v</sub> = −4,7 · Tope ~−11,5 V</td>
+          </tr>
+          <tr>
+            <td style="text-align:center"><strong>G-M6-04</strong></td>
+            <td>Comparador</td>
+            <td style="text-align:center">+12 V / 0 V</td>
+            <td style="text-align:center"><strong>Abierto (V<sub>+</sub> ≠ V<sub>−</sub>)</strong></td>
+            <td><code>V<sub>+</sub>&gt;V<sub>−</sub> ⇒ ALTO; V<sub>+</sub>&lt;V<sub>−</sub> ⇒ BAJO</code></td>
+            <td>Umbral = 8,25 V · I<sub>LED</sub> ≈ 7,5 mA</td>
+          </tr>
+          <tr>
+            <td style="text-align:center"><strong>G-M6-05</strong></td>
+            <td>Restador</td>
+            <td style="text-align:center"><strong>+12 V / −12 V</strong></td>
+            <td style="text-align:center">Cerrado (V<sub>+</sub> ≈ V<sub>−</sub>)</td>
+            <td><code>V<sub>out</sub> = (R4/R3)·(V(+) − V(−))</code></td>
+            <td>R2/R1 = R4/R3 · V1=V2 ⇒ 0 V</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>7.2 Protocolo de 4 pasos para diagnosticar fallas en terreno</h3>
+      <div class="fig-box" style="margin-bottom:8px;">
+        <svg viewBox="0 0 920 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flujograma de 4 pasos de diagnóstico LM358">
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+            <rect x="6" y="10" width="205" height="135" rx="9" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+            <rect x="6" y="10" width="205" height="28" rx="7" fill="#DC2626"/>
+            <text x="108" y="29" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12">1. ALIMENTACIÓN</text>
+            <text x="108" y="56" text-anchor="middle" fill="#991B1B" font-weight="800" font-size="11.5">Medir Pin 8 y Pin 4</text>
+            <text x="108" y="75" text-anchor="middle" fill="#1F2937" font-size="10.8">Simple: +12 V / 0 V</text>
+            <text x="108" y="92" text-anchor="middle" fill="#1F2937" font-size="10.8">Simétrica: +12 V / −12 V</text>
+            <text x="108" y="114" text-anchor="middle" fill="#7F1D1D" font-weight="700" font-size="10.2">Corregir fuente antes</text>
+            <text x="108" y="129" text-anchor="middle" fill="#7F1D1D" font-weight="700" font-size="10.2">de seguir midiendo.</text>
+
+            <polygon points="215,72 230,72 230,66 241,78 230,90 230,84 215,84" fill="#0F2D52"/>
+
+            <rect x="245" y="10" width="205" height="135" rx="9" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+            <rect x="245" y="10" width="205" height="28" rx="7" fill="#1D4ED8"/>
+            <text x="347" y="29" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12">2. ENTRADAS (3 vs 2)</text>
+            <text x="347" y="56" text-anchor="middle" fill="#1E3A8A" font-weight="800" font-size="11.5">Comparar V+ y V−</text>
+            <text x="347" y="75" text-anchor="middle" fill="#1F2937" font-size="10.8">Lazo cerrado sano: V+ ≈ V−</text>
+            <text x="347" y="92" text-anchor="middle" fill="#1F2937" font-size="10.8">Inversor: Pin 2 ≈ 0,00 V</text>
+            <text x="347" y="114" text-anchor="middle" fill="#1E3A8A" font-weight="700" font-size="10.2">Si V+ ≠ V−: saturación,</text>
+            <text x="347" y="129" text-anchor="middle" fill="#1E3A8A" font-weight="700" font-size="10.2">RF abierta o falta −12 V.</text>
+
+            <polygon points="454,72 469,72 469,66 480,78 469,90 469,84 454,84" fill="#0F2D52"/>
+
+            <rect x="484" y="10" width="205" height="135" rx="9" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+            <rect x="484" y="10" width="205" height="28" rx="7" fill="#D97706"/>
+            <text x="586" y="29" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12">3. SALIDA (PIN 1)</text>
+            <text x="586" y="56" text-anchor="middle" fill="#92400E" font-weight="800" font-size="11.5">Contrastar Vout y Error %</text>
+            <text x="586" y="75" text-anchor="middle" fill="#1F2937" font-size="10.8">Revisar signo y magnitud</text>
+            <text x="586" y="92" text-anchor="middle" fill="#1F2937" font-size="10.8">Normal: Error % &lt; 5%</text>
+            <text x="586" y="114" text-anchor="middle" fill="#78350F" font-weight="700" font-size="10.2">Si Pin 1 OK pero carga no:</text>
+            <text x="586" y="129" text-anchor="middle" fill="#78350F" font-weight="700" font-size="10.2">revisar LED, R3 o RL.</text>
+
+            <polygon points="693,72 708,72 708,66 719,78 708,90 708,84 693,84" fill="#0F2D52"/>
+
+            <rect x="723" y="10" width="191" height="135" rx="9" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.8"/>
+            <rect x="723" y="10" width="191" height="28" rx="7" fill="#0F766E"/>
+            <text x="818" y="29" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12">4. APAGAR Y MEDIR Ω</text>
+            <text x="818" y="56" text-anchor="middle" fill="#065F46" font-weight="800" font-size="11.5">Confirmar y Corregir</text>
+            <text x="818" y="75" text-anchor="middle" fill="#1F2937" font-size="10.8">Fuente en OFF siempre</text>
+            <text x="818" y="92" text-anchor="middle" fill="#1F2937" font-size="10.8">Medir R y probar diodo</text>
+            <text x="818" y="114" text-anchor="middle" fill="#064E3B" font-weight="700" font-size="10.2">Re-energizar y verificar</text>
+            <text x="818" y="129" text-anchor="middle" fill="#064E3B" font-weight="700" font-size="10.2">que la falla desapareció.</text>
+          </g>
+        </svg>
+      </div>
+
+      <h3>7.3 Guía rápida de síntomas y causas frecuentes</h3>
+      <table>
+        <thead>
+          <tr><th>Síntoma observado en protoboard</th><th>Causa más probable</th><th>Comprobación inmediata</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>LM358 se calienta apenas se enciende la fuente</td><td>Alimentación invertida (Pin 8 ↔ Pin 4) o corto en rieles</td><td>Apagar OFF de inmediato; revisar Pin 8 (+12 V) y Pin 4 (0 V o −12 V).</td></tr>
+          <tr><td>Inversor entrega ~+0,03 V y Pin 2 ≠ 0 V</td><td>Falta −12 V en Pin 4 (quedó en 0 V o canal B3 apagado)</td><td>Medir Pin 4 respecto a GND; debe marcar −12,0 V.</td></tr>
+          <tr><td>No inversor se clava en +10,5 V con V<sub>in</sub> baja</td><td>R<sub>F</sub> abierta/desconectada o Pin 2 en corto a GND</td><td>Apagar OFF; medir resistencia Pin 1–Pin 2 (~47 kΩ) y Pin 2–GND (~10 kΩ).</td></tr>
+          <tr><td>Comparador tiene +10,5 V en Pin 1 pero LED apagado</td><td>LED invertido, quemado o R3 abierta a GND</td><td>Modo diodo sobre LED; continuidad de R3 hacia 0 V.</td></tr>
+          <tr><td>Restador en modo común (V1 = V2) no entrega 0 V</td><td>Desbalance de resistencias (R2/R1 ≠ R4/R3)</td><td>Apagar OFF; medir individualmente R1, R2, R3 y R4.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="ex-section-title">Ejercicios Integradores Finales · Bloque 1 <span>Síntesis de las 5 guías</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E7.1</span><strong>Selección de arquitectura industrial:</strong> Indica qué configuración del Bloque 1 (No Inversor, Inversor, Comparador o Restador) y qué alimentación (+12 V / 0 V o ±12 V) elegirías para cada necesidad, justificando brevemente: a) Amplificar un sensor LM35 de 0–1 V por 5 veces sin cambiar su signo; b) Encender una baliza de alarma cuando un estanque supere los 7,5 V; c) Reducir e invertir una señal de +8 V a −2 V; d) Medir la diferencia de tensión entre dos puntos de una resistencia shunt rechazando ruido común.</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo y justificación (a, b, c y d):</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E7.2</span><strong>Diagnóstico integral (Protocolo de 4 pasos):</strong> Te entregan un tablero armado con LM358 que debía funcionar como amplificador inversor con <code>A<sub>v</sub> = −4,7</code> (R1 = 10 kΩ, R<sub>F</sub> = 47 kΩ). Aplicas V<sub>in</sub> = +1,00 V y obtienes: <code>Pin 8 = +12,0 V</code>, <code>Pin 4 = −12,0 V</code>, <code>Pin 3 = 0,00 V</code>, <code>Pin 2 = 0,00 V</code> y <code>Pin 1 = −2,20 V</code>. a) ¿Opera en región lineal o saturado? b) Calcula el Error % respecto a −4,70 V. c) ¿Cuál es la ganancia real observada y qué resistencia comercial probable quedó puesta por error en lugar de R<sub>F</sub> = 47 kΩ?</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo paso a paso:</span></div>
+        <div class="result-strip">Error % / Ganancia real / RF probable: <span class="result-box" style="width:240px;"></span></div>
+      </div>
+
+      <footer class="doc-footer">
+        <span><strong>Colegio Industrial Las Nieves (CILAN)</strong> · Especialidad de Electrónica · Módulo Nº 6</span>
+        <span>Apunte Teórico Bloque 1 (G-M6-01 a G-M6-05) · Versión 1.0 · Año 2027</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

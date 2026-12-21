@@ -1,0 +1,83 @@
+{
+  "estandar_version": "1.0",
+  "archivo_privado_docente": true,
+  "advertencia": "ARCHIVO DE USO EXCLUSIVO DOCENTE. No publicar en GitHub Pages ni distribuir junto al material del estudiante.",
+  "instrumento_id": "G-M6-05",
+  "version": "1.0",
+  "titulo": "Pauta Privada Docente · Guía G-M6-05 (Experiencia 4: Amplificador Restador / Diferencial · LM358 · ±12 V)",
+  "soluciones_objetivas": {
+    "P01": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "En la Figura 1, V1 entra a la rama no inversora (Pin 3, +) a través de R1/R2 y V2 entra a la rama inversora (Pin 2, −) a través de R3/R4. Con las cuatro resistencias iguales (10 kΩ), Vout = V1 − V2."
+    },
+    "P02": {
+      "tipo": "choice",
+      "respuesta_correcta": "A",
+      "fundamento": "La resta V1 − V2 puede ser positiva o negativa según cuál entrada sea mayor; para obtener salidas negativas respecto a 0 V se requiere alimentación simétrica ±12 V (Pin 4 = −12 V)."
+    },
+    "P03": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "La condición de balance de un amplificador diferencial es R2 / R1 = R4 / R3, que iguala las magnitudes de ganancia de ambas ramas y garantiza rechazo en modo común."
+    },
+    "P04": {
+      "tipo": "multiselect",
+      "respuestas_correctas": ["a", "b", "c"],
+      "opcion_incorrecta": "d",
+      "fundamento": "Si solo se cambia R4 a 20 kΩ (con R1 = R2 = R3 = 10 kΩ), se rompe R2/R1 = R4/R3: la salida pasa a ser Vout = 1,5·V1 − 2,0·V2 (no 2·(V1 − V2))."
+    },
+    "P05a": {
+      "tipo": "number",
+      "respuesta_correcta": 2.0,
+      "unidad": "V",
+      "tolerancia": 0.05,
+      "desarrollo": "Vout = V1 − V2 = 3,00 V − 1,00 V = +2,00 V."
+    },
+    "P05b": {
+      "tipo": "number",
+      "respuesta_correcta": -2.0,
+      "unidad": "V",
+      "tolerancia": 0.05,
+      "desarrollo": "Vout = V1 − V2 = 1,00 V − 3,00 V = −2,00 V."
+    },
+    "P05c": {
+      "tipo": "number",
+      "respuesta_correcta": 1.29,
+      "unidad": "V",
+      "tolerancia": 0.05,
+      "desarrollo": "V1_vacío = 12 V × 1,2 kΩ / (10 kΩ + 1,2 kΩ) = 14,4 / 11,2 = 1,286 V ≈ 1,29 V."
+    },
+    "P05d": {
+      "tipo": "number",
+      "respuesta_correcta": 3.84,
+      "unidad": "V",
+      "tolerancia": 0.06,
+      "desarrollo": "V2_vacío = 12 V × 4,7 kΩ / (10 kΩ + 4,7 kΩ) = 56,4 / 14,7 = 3,837 V ≈ 3,84 V."
+    }
+  },
+  "orientaciones_respuestas_abiertas": {
+    "P06": {
+      "respuesta_esperada": "a) En la Figura 1 original, V1 (≈ 1,29 V en vacío; ≈ 1,22 V cargado) es menor que V2 (≈ 3,84 V en vacío; ≈ 3,06 V cargado), por lo que Vout = V1 − V2 será NEGATIVO (≈ −1,84 V reales por efecto de carga; si se estimara sin carga daría ≈ −2,55 V). b) Al intercambiar V1 y V2, la salida se vuelve POSITIVA de magnitud similar (≈ +1,84 V). Al conectar ambas entradas R1 y R3 al mismo nodo V2 (modo común), Vout ≈ 0,00 V."
+    },
+    "P07": {
+      "referencia_tabla_1": "R1, R2, R3 y R4 típicas entre 9,5 y 10,5 kΩ (idealmente muy cercanas para que R2/R1 ≈ R4/R3 ≈ 1,00); +Vcc ≈ +12,0 V en Pin 8 y −Vcc ≈ −12,0 V en Pin 4.",
+      "referencia_tabla_2": "Valores de referencia exactos con resistencias nominales y efecto de carga real de los divisores: Prueba 1 (Fig. 1): V(+) ≈ 1,22 V, V(−) ≈ 3,06 V, Vout ≈ −1,84 V (Error % < 3–5% respecto a V(+)_med − V(−)_med). Prueba 2 (Invertidas): V(+) ≈ 3,32 V, V(−) ≈ 1,46 V, Vout ≈ +1,86 V (positiva). Prueba 3 (Modo común en V2): V(+) = V(−) ≈ 3,26 V, Vout ≈ 0,00 V (± decenas de mV por tolerancia). Prueba 4 (Rama − a GND): V(+) ≈ 1,22 V, V(−) = 0 V, Vout ≈ +1,22 V. Prueba 5 (Desbalance R4 = 22 kΩ en modo común V2): con V(+) = V(−) = V_común, Vout = (1,6 − 2,2) × V_común = −0,6 × V_común (aprox. −1,8 a −2,0 V, evidenciando pérdida grave de rechazo común)."
+    },
+    "P08": {
+      "criterio_clave": "Verificar en Foto 1 la conexión de ±12 V, las 4 resistencias R1–R4 bien distribuidas en Pin 2 y Pin 3 y ambos divisores. En Foto 2 verificar pantalla legible del multímetro con signo correcto y concordancia con la Tabla 2."
+    },
+    "P09": {
+      "ideas_esperadas": "Usando los voltajes medidos en los nodos conectados, Vout coincide con V(+) − V(−) con Error % bajo (usualmente < 5%, explicado por pequeñas diferencias entre R1–R4 y offset). Los divisores pasivos R5–R6 y R7–R8 caen respecto a 1,29 V y 3,84 V al conectarse porque R1+R2 (20 kΩ) y R3 (10 kΩ hacia Pin 2) extraen corriente de los nodos V1 y V2 (efecto de carga; para evitarlo en instrumentación se anteponen seguidores de tensión / buffers)."
+    },
+    "P10": {
+      "ideas_esperadas": "En Prueba 3 (balanceado), las ganancias +1 y −1 se cancelan y Vout ≈ 0 V. En Prueba 5 (R4 = 22 kΩ), la ganancia de la rama inversora sube a −R4/R3 = −2,2 mientras la de la rama no inversora es (1 + 22/10) × (10/20) = +1,6; la suma neta en modo común pasa a −0,6 · V_común (≈ −1,9 V en vez de 0 V), demostrando por qué R2/R1 = R4/R3 es indispensable."
+    },
+    "P11": {
+      "analisis_caso_propuesto": "1) Región de operación: lineal (NO está saturado), porque se cumple exactamente V+ = V− = +1,50 V y Vout = −1,80 V está lejos de ±12 V. 2) Localización y cálculo de la resistencia alterada: como Pin 3 = +1,50 V con +3,00 V en R1, la rama no inversora R1–R2 (10 kΩ y 10 kΩ) está correcta. En la rama inversora, con +3,00 V en la entrada de R3 (10 kΩ) y Pin 2 = +1,50 V, circula I = (3,00 − 1,50) / 10 kΩ = 0,15 mA hacia el nodo Pin 2 y luego a través de R4 hasta Pin 1 (−1,80 V). La caída en R4 es 1,50 − (−1,80) = 3,30 V, por lo que R4 = 3,30 V / 0,15 mA = 22 kΩ (se montó una resistencia de 22 kΩ en lugar de 10 kΩ en R4; también es equivalente si R3 fuera ~4,55 kΩ, pero 22 kΩ es valor comercial exacto). 3) Verificación y corrección: desenergizar, retirar un terminal de R4 y medirla con óhmetro (confirmará ~22 kΩ), reemplazarla por 10 kΩ emparejada con R1–R3, energizar y comprobar que en modo común (+3,00 V en ambas entradas) Vout vuelve a ≈ 0,00 V."
+    },
+    "P12": {
+      "ejemplo_industrial_esperado": "La conclusión debe integrar la resta con signo positivo/negativo, la necesidad de ±12 V, la proporcionalidad R2/R1 = R4/R3, el rechazo en modo común y el efecto de carga. Aplicaciones industriales válidas: lectura de puente de Wheatstone (celda de carga / galga extensiométrica / RTD), medición de corriente mediante caída de voltaje en resistencia shunt de lado alto, o adquisición diferencial de termocuplas/sensores en cables largos expuestos a ruido electromagnético común."
+    }
+  }
+}

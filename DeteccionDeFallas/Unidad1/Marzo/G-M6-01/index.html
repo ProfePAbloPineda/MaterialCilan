@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía G-M6-01 · Nivelación, Seguridad, Fuente Simétrica y Error % · CILAN 2027</title>
+  <link rel="stylesheet" href="gii-engine.css">
+  <style>
+    :root {
+      --cilan-navy: #0F2D52;
+      --cilan-blue: #1B4F8A;
+      --cilan-sky: #E8F2FC;
+      --cilan-gold: #E6A817;
+      --cilan-gold-soft: #FFF8E1;
+      --texto: #1F2937;
+      --muted: #4B5563;
+      --respuesta: #1D4ED8;
+      --papel: #FFFFFF;
+      --fondo: #F1F5F9;
+      --borde: #CBD5E1;
+      --borde-fuerte: #94A3B8;
+      --ok: #0F766E;
+      --ok-bg: #ECFDF5;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--texto);
+      background: var(--fondo);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* Barra fija de control GII */
+    .gii-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0B2240;
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--cilan-gold);
+      box-shadow: 0 4px 14px rgba(15, 45, 82, 0.22);
+      padding: 10px 16px;
+    }
+    .gii-toolbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .gii-meters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .meter-group {
+      min-width: 170px;
+    }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #DBEAFE;
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-track span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    #meterBar { background: #38BDF8; }
+    #masteryBar { background: #22C55E; }
+    .save-pill {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #F8FAFC;
+    }
+    .gii-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--cilan-gold); color: #111827; }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-light { background: #E2E8F0; color: #0F172A; }
+    .btn-danger { background: #DC2626; color: #FFFFFF; }
+    .btn-section {
+      background: var(--cilan-blue);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    /* Hoja principal */
+    .page-wrap {
+      max-width: 1020px;
+      margin: 20px auto 40px auto;
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .page-body {
+      padding: 26px 32px 36px 32px;
+    }
+
+    /* Encabezado institucional CILAN */
+    .inst-header {
+      background: linear-gradient(135deg, var(--cilan-navy) 0%, var(--cilan-blue) 100%);
+      color: #FFFFFF;
+      padding: 20px 28px;
+      border-bottom: 4px solid var(--cilan-gold);
+      display: grid;
+      grid-template-columns: 82px 1fr 94px;
+      align-items: center;
+      gap: 16px;
+    }
+    .inst-logo {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .inst-logo img {
+      max-height: 66px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .inst-title-block {
+      text-align: center;
+    }
+    .inst-school {
+      font-size: 12.5px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+    .inst-module {
+      font-size: 14px;
+      color: #E0F2FE;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .inst-main-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 6px 0 4px 0;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .inst-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: #F8FAFC;
+    }
+
+    /* Secciones y títulos */
+    .sec-card {
+      margin-top: 26px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 20px 22px;
+      background: #FFFFFF;
+    }
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--cilan-sky);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 17.5px;
+      color: var(--cilan-navy);
+      font-weight: 800;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-auto { background: #DCFCE7; color: #166534; }
+    .badge-docente { background: #DBEAFE; color: #1E40AF; }
+    .badge-info { background: var(--cilan-gold-soft); color: #92400E; }
+    .badge-formativa { background: #F3E8FF; color: #6B21A8; }
+
+    h3 {
+      color: var(--cilan-blue);
+      font-size: 15.5px;
+      margin: 18px 0 8px 0;
+    }
+    p { margin: 8px 0; }
+    ul, ol { margin: 6px 0 10px 22px; padding: 0; }
+    li { margin: 4px 0; }
+
+    /* Cajas destacadas */
+    .callout {
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin: 12px 0;
+      border-left: 4px solid var(--cilan-blue);
+      background: var(--cilan-sky);
+    }
+    .callout-warn {
+      border-left-color: var(--warn);
+      background: var(--warn-bg);
+    }
+    .callout-danger {
+      border-left-color: var(--danger);
+      background: var(--danger-bg);
+    }
+    .callout-ok {
+      border-left-color: var(--ok);
+      background: var(--ok-bg);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--cilan-navy);
+    }
+    .callout-danger .callout-title { color: #991B1B; }
+    .callout-warn .callout-title { color: #92400E; }
+
+    /* Fórmula destacada */
+    .formula-box {
+      background: #F8FAFC;
+      border: 1.5px solid #93C5FD;
+      border-radius: 8px;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+      margin: 12px 0;
+    }
+
+    /* Grid de identificación */
+    .id-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px 16px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+      margin-bottom: 4px;
+    }
+
+    /* Respuestas del estudiante SIEMPRE en azul oscuro #1D4ED8 */
+    .respuesta-estudiante,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--respuesta);
+      font-weight: 600;
+      background: #F8FAFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--respuesta);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      background: #FFFFFF;
+    }
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.48;
+    }
+    .gii-print-value,
+    .respuesta-impresa {
+      color: #1D4ED8 !important;
+      font-weight: 600;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Preguntas GII */
+    .q-item {
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      background: #FCFDFE;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .q-code {
+      display: inline-block;
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .q-pts {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .q-prompt {
+      font-weight: 600;
+      color: var(--texto);
+      margin: 0;
+    }
+    .opt-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .opt-label:hover { background: #F1F5F9; }
+    .opt-label input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--respuesta);
+    }
+    .opt-label:has(input:checked) {
+      border-color: var(--respuesta);
+      background: #EFF6FF;
+      color: var(--respuesta);
+      font-weight: 600;
+    }
+    .inline-input {
+      max-width: 240px;
+    }
+    .pred-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Tablas técnicas y de registro */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid #94A3B8;
+      padding: 7px 8px;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    .tbl-input {
+      padding: 5px 6px !important;
+      font-size: 13.5px !important;
+      text-align: center;
+    }
+
+    /* Diagramas SVG */
+    .diagram-box {
+      background: #FFFFFF;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .diagram-caption {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-style: italic;
+    }
+    svg { max-width: 100%; height: auto; }
+
+    /* Gestión de evidencias fotográficas */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 10px;
+      padding: 14px;
+      background: #F8FAFC;
+    }
+    .photo-card h4 {
+      margin: 0 0 6px 0;
+      color: var(--cilan-navy);
+      font-size: 14.5px;
+    }
+    .photo-req {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .photo-preview-box {
+      margin: 10px 0;
+      min-height: 150px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .photo-preview-box img {
+      max-height: 240px;
+      max-width: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+      border-radius: 4px;
+    }
+    .photo-placeholder {
+      color: #64748B;
+      font-size: 13px;
+      text-align: center;
+      padding: 16px;
+    }
+    .photo-status {
+      font-size: 12px;
+      color: var(--ok);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .photo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .photo-controls input[type="file"] {
+      width: auto;
+      max-width: 100%;
+      font-size: 12.5px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--texto);
+    }
+
+    /* Lightbox táctil y mouse para ampliar fotos */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      background: #FFFFFF;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: none;
+      border-radius: 999px;
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Tabla de autoevaluación */
+    .auto-table td.radio-cell {
+      text-align: center;
+      width: 96px;
+    }
+    .auto-table input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--respuesta);
+      cursor: pointer;
+    }
+
+    /* Resumen de estado del motor */
+    .summary-bar {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    /* Pie institucional */
+    .doc-footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 2px solid var(--cilan-sky);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Impresión / PDF sin recortes */
+    @page {
+      size: letter;
+      margin: 12mm;
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        font-size: 11pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print,
+      .gii-toolbar,
+      .photo-controls,
+      .btn-section,
+      .summary-bar,
+      .lightbox {
+        display: none !important;
+      }
+      .page-wrap {
+        max-width: 100%;
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .page-body {
+        padding: 10px 4px 12px 4px;
+      }
+      .inst-header {
+        padding: 14px 18px;
+        border-radius: 6px;
+      }
+      .sec-card {
+        border: 1px solid #94A3B8;
+        padding: 12px 14px;
+        margin-top: 14px;
+      }
+      .sec-header,
+      h3,
+      .q-head {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .diagram-box {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .q-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .photo-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .photo-preview-box img {
+        max-height: 290px;
+      }
+      .table-wrap {
+        overflow: visible !important;
+      }
+      .gii-print-value {
+        display: block !important;
+        color: #1D4ED8 !important;
+        font-weight: 600;
+        border-bottom: 1px solid #94A3B8;
+        padding: 4px 2px;
+        min-height: 22px;
+      }
+      .opt-label:has(input:checked) {
+        border: 1.5px solid #1D4ED8 !important;
+        background: #EFF6FF !important;
+        color: #1D4ED8 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE HERRAMIENTAS GII -->
+  <div class="gii-toolbar no-print" role="region" aria-label="Herramientas de la Guía Interactiva Imprimible">
+    <div class="gii-toolbar-inner">
+      <div class="gii-meters">
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Avance respondido</span>
+            <strong><span id="progressText">0%</span> (<span id="answeredText">0 de 0</span>)</strong>
+          </div>
+          <div class="meter-track"><span id="meterBar"></span></div>
+        </div>
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Dominio verificado</span>
+            <strong><span id="masteryText">0%</span> (<span id="verifiedText">0 de 0</span>)</strong>
+          </div>
+          <div class="meter-track"><span id="masteryBar"></span></div>
+        </div>
+        <span class="save-pill" id="saveState">Listo (guardado local activo)</span>
+      </div>
+      <div class="gii-actions">
+        <button type="button" class="btn btn-primary" data-gii-verify-all>Verificar respuestas</button>
+        <button type="button" class="btn btn-blue" id="manualSaveBtn">Guardar</button>
+        <button type="button" class="btn btn-light" id="backupBtn">Respaldo .json</button>
+        <button type="button" class="btn btn-light" id="restoreBtn">Restaurar</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+        <button type="button" class="btn btn-light" id="printBtn">Imprimir / PDF</button>
+        <button type="button" class="btn btn-danger" id="resetBtn">Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- ENCABEZADO INSTITUCIONAL COLEGIO INDUSTRIAL LAS NIEVES (CILAN) -->
+    <header class="inst-header">
+      <div class="inst-logo">
+        <img src="escudo_cilan.png" alt="Escudo Colegio Industrial Las Nieves">
+      </div>
+      <div class="inst-title-block">
+        <div class="inst-school">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+        <div class="inst-module">Módulo Nº 6: Detección de Fallas Industriales (OA 2) · Nivelación</div>
+        <h1 class="inst-main-title">Guía G-M6-01: Seguridad, Fuente Simétrica, Error Porcentual e Informe GII</h1>
+        <div class="inst-meta">
+          <span class="meta-tag">Curso: 4° Año Electrónica</span>
+          <span class="meta-tag">Clase 1 · 160 min (4 hrs ped.)</span>
+          <span class="meta-tag">AE 0 · CE 0.1</span>
+          <span class="meta-tag">Versión 1.0 · Año 2027</span>
+        </div>
+      </div>
+      <div class="inst-logo">
+        <img src="logo_electronica.png" alt="Logo Especialidad de Electrónica">
+      </div>
+    </header>
+
+    <main class="page-body">
+      <form id="giiForm" novalidate>
+
+        <!-- IDENTIFICACIÓN -->
+        <section class="sec-card" aria-labelledby="sec-id">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-id">1. Identificación del Estudiante / Dupla</h2>
+            <span class="badge badge-info">Completar antes de iniciar</span>
+          </div>
+          <div class="id-grid">
+            <div class="field-group">
+              <label for="est_nombre1">Integrante 1 (Nombre y Apellido)</label>
+              <input type="text" id="est_nombre1" name="est_nombre1" placeholder="Ej.: Camila Rojas Soto">
+            </div>
+            <div class="field-group">
+              <label for="est_nombre2">Integrante 2 (Nombre y Apellido, si trabaja en dupla)</label>
+              <input type="text" id="est_nombre2" name="est_nombre2" placeholder="Ej.: Matías Vera Díaz">
+            </div>
+            <div class="field-group">
+              <label for="est_curso">Curso</label>
+              <input type="text" id="est_curso" name="est_curso" value="4° D" placeholder="4° D">
+            </div>
+            <div class="field-group">
+              <label for="est_lab">Laboratorio</label>
+              <select id="est_lab" name="est_lab">
+                <option value="">Seleccionar...</option>
+                <option value="Laboratorio 1">Laboratorio 1</option>
+                <option value="Laboratorio 2">Laboratorio 2</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="est_puesto">N° de Puesto / Banco</label>
+              <input type="text" id="est_puesto" name="est_puesto" placeholder="Ej.: Banco 3">
+            </div>
+            <div class="field-group">
+              <label for="est_docente">Docente</label>
+              <input type="text" id="est_docente" name="est_docente" placeholder="Nombre del docente">
+            </div>
+            <div class="field-group">
+              <label for="est_fecha">Fecha</label>
+              <input type="date" id="est_fecha" name="est_fecha">
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTEXTO, OBJETIVO Y EJE METODOLÓGICO -->
+        <section class="sec-card" aria-labelledby="sec-contexto">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-contexto">2. Propósito, Aprendizaje Esperado y Eje Metodológico</h2>
+            <span class="badge badge-info">Clase 1 · 160 minutos</span>
+          </div>
+          <p>
+            En el módulo <strong>Detección de Fallas Industriales</strong> no basta con armar un circuito y ver si enciende: un técnico electrónico debe <strong>predecir</strong> qué valores debería medir, <strong>comprobar</strong> con instrumentos calibrados, <strong>cuantificar diferencias</strong> entre teoría y práctica, <strong>localizar la causa raíz</strong> de una falla y <strong>documentar</strong> su diagnóstico con evidencias reales.
+          </p>
+          <div class="callout">
+            <div class="callout-title">Referente Curricular</div>
+            <ul>
+              <li><strong>OA 2:</strong> Inspeccionar y diagnosticar fallas de funcionamiento en circuitos electrónicos, equipos y sistemas electrónicos industriales, con o sin control automático, con referencia a las especificaciones técnicas del fabricante.</li>
+              <li><strong>AE 0 (Nivelación):</strong> Desarrollar habilidades y conductas de entrada a Cuarto Año en la Especialidad.</li>
+              <li><strong>CE 0.1:</strong> Resuelve correctamente y comprende el comportamiento eléctrico de circuitos análogos.</li>
+            </ul>
+          </div>
+
+          <h3>Eje metodológico de trabajo del año (8 pasos)</h3>
+          <div class="diagram-box">
+            <svg viewBox="0 0 920 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eje metodológico de 8 pasos: Comprender, Predecir, Implementar, Comprobar, Comparar, Diagnosticar, Corregir y Documentar">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B4F8A"/>
+                </marker>
+              </defs>
+              <!-- 8 bloques -->
+              <g font-family="Segoe UI, Calibri, Arial, sans-serif" text-anchor="middle">
+                <rect x="8" y="20" width="98" height="72" rx="8" fill="#0F2D52"/>
+                <text x="57" y="46" fill="#FDE68A" font-size="12" font-weight="700">1. COMPRENDER</text>
+                <text x="57" y="65" fill="#FFFFFF" font-size="10">Etapas y</text>
+                <text x="57" y="78" fill="#FFFFFF" font-size="10">componentes</text>
+                <line x1="106" y1="56" x2="120" y2="56" stroke="#1B4F8A" stroke-width="2" marker-end="url(#arr)"/>
+
+                <rect x="122" y="20" width="98" height="72" rx="8" fill="#1B4F8A"/>
+                <text x="171" y="46" fill="#FDE68A" font-size="12" font-weight="700">2. PREDECIR</text>
+                <text x="171" y="65" fill="#FFFFFF" font-size="10">Cálculo teórico</text>
+                <text x="171" y="78" fill="#FFFFFF" font-size="10">esperado</text>
+                <line x1="220" y1="56" x2="234" y2="56" stroke="#1B4F8A" stroke-width="2" marker-end="url(#arr)"/>
+
+                <rect x="236" y="20" width="98" height="72" rx="8" fill="#148A92"/>
+                <text x="285" y="46" fill="#FFFFFF" font-size="11.5" font-weight="700">3. IMPLEMENTAR</text>
+                <text x="285" y="65" fill="#E6FFFA" font-size="10">Montaje o</text>
+                <text x="285" y="78" fill="#E6FFFA" font-size="10">programa</text>
+                <line x1="334" y1="56" x2="348" y2="56" stroke="#1B4F8A" stroke-width="2" marker-end="url(#arr)"/>
+
+                <rect x="350" y="20" width="98" height="72" rx="8" fill="#0F766E"/>
+                <text x="399" y="46" fill="#FFFFFF" font-size="11.5" font-weight="700">4. COMPROBAR</text>
+                <text x="399" y="65" fill="#CCFBF1" font-size="10">Medir variables</text>
+                <text x="399" y="78" fill="#CCFBF1" font-size="10">y probar</text>
+                <line x1="448" y1="56" x2="462" y2="56" stroke="#1B4F8A" stroke-width="2" marker-end="url(#arr)"/>
+
+                <rect x="464" y="20" width="98" height="72" rx="8" fill="#2563EB"/>
+                <text x="513" y="46" fill="#FFFFFF" font-size="11.5" font-weight="700">5. COMPARAR</text>
+                <text x="513" y="65" fill="#DBEAFE" font-size="10">Teoría vs</text>
+                <text x="513" y="78" fill="#DBEAFE" font-size="10">práctica (%)</text>
+                <line x1="562" y1="56" x2="576" y2="56" stroke="#1B4F8A" stroke-width="2" marker-end="url(#arr)"/>
+
+                <rect x="578" y="20" width="98" height="72" rx="8" fill="#D97706"/>
+                <text x="627" y="46" fill="#FFFFFF" font-size="11" font-weight="700">6. DIAGNOSTICAR</text>
+                <text x="627" y="65" fill="#FEF3C7" font-size="10">Hipótesis y</text>
+                <text x="627" y="78" fill="#FEF3C7" font-size="10">localización</text>
+                <line x1="676" y1="56" x2="690" y2="56" stroke="#1B4F8A" stroke-width="2" marker-end="url(#arr)"/>
+
+                <rect x="692" y="20" width="98" height="72" rx="8" fill="#B91C1C"/>
+                <text x="741" y="46" fill="#FFFFFF" font-size="11.5" font-weight="700">7. CORREGIR</text>
+                <text x="741" y="65" fill="#FEE2E2" font-size="10">Solucionar y</text>
+                <text x="741" y="78" fill="#FEE2E2" font-size="10">re-verificar</text>
+                <line x1="790" y1="56" x2="804" y2="56" stroke="#1B4F8A" stroke-width="2" marker-end="url(#arr)"/>
+
+                <rect x="806" y="20" width="106" height="72" rx="8" fill="#4338CA"/>
+                <text x="859" y="46" fill="#FFFFFF" font-size="11" font-weight="700">8. DOCUMENTAR</text>
+                <text x="859" y="65" fill="#E0E7FF" font-size="10">Evidencias e</text>
+                <text x="859" y="78" fill="#E0E7FF" font-size="10">Informe GII</text>
+              </g>
+            </svg>
+            <div class="diagram-caption">Figura 1. Secuencia metodológica de 8 pasos que guiará todas las experiencias de Detección de Fallas Industriales 2027.</div>
+          </div>
+        </section>
+
+        <!-- MARCO TEÓRICO -->
+        <section class="sec-card" aria-labelledby="sec-teoria">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-teoria">3. Marco Teórico y Materiales del Laboratorio</h2>
+            <span class="badge badge-info">Lectura técnica previa</span>
+          </div>
+
+          <h3>3.1 Materiales y equipos requeridos en el puesto</h3>
+          <ul>
+            <li>1 fuente de alimentación DC regulada de doble canal (o dos fuentes independientes de 0–15 V).</li>
+            <li>1 multímetro digital con puntas de prueba revisadas (rojo en V/Ω/mA, negro en COM).</li>
+            <li>1 protoboard en buen estado y cables puente (rojo para <code>+Vcc</code>, negro/azul para <code>0 V / GND</code>, verde/amarillo para <code>−Vcc</code> y señales).</li>
+            <li>3 resistencias de carbón (¼ W, ±5%): <strong>R1 = 1 kΩ</strong> (café–negro–rojo–dorado), <strong>R2 = 2,2 kΩ</strong> (rojo–rojo–rojo–dorado) y <strong>R3 = 1 kΩ</strong> (café–negro–rojo–dorado).</li>
+          </ul>
+
+          <h3>3.2 Seguridad y protocolo de energización</h3>
+          <div class="callout callout-danger">
+            <div class="callout-title">Reglas obligatorias antes de energizar cualquier circuito</div>
+            <ol>
+              <li><strong>Montar siempre sin energía:</strong> la fuente debe permanecer apagada o desconectada de la protoboard mientras instalas o modificas componentes.</li>
+              <li><strong>Verificar la fuente en vacío primero:</strong> antes de conectar los cables a la protoboard, enciende la fuente, regula la tensión exacta con el multímetro y limita la corriente (ej. 150–300 mA para circuitos analógicos de señal).</li>
+              <li><strong>Revisar polaridad y cortocircuitos:</strong> comprueba que los rieles <code>+Vcc</code>, <code>0 V</code> y <code>−Vcc</code> no tengan puentes cruzados. En mediciones de resistencia (Ω), el circuito debe estar <strong>completamente desenergizado</strong>.</li>
+              <li><strong>Ante olor a quemado, calentamiento anómalo o caída brusca de voltaje:</strong> desconecta inmediatamente la salida de la fuente y avisa al docente antes de volver a energizar.</li>
+            </ol>
+          </div>
+
+          <h3>3.3 Alimentación simple vs alimentación simétrica (±Vcc)</h3>
+          <p>
+            Una <strong>alimentación simple</strong> entrega solo dos bornes: una tensión positiva y una referencia (<code>+12 V</code> y <code>0 V</code>). Sin embargo, a partir de la Unidad 1 (Amplificadores Operacionales como el LM741 o TL081), necesitaremos <strong>alimentación simétrica (+12 V / 0 V / −12 V)</strong> para que la señal pueda oscilar tanto hacia valores positivos como negativos respecto a tierra (<code>0 V / GND</code>).
+          </p>
+          <p>
+            Para obtener una fuente simétrica a partir de dos canales independientes de 12 V, se conectan en <strong>serie</strong>: el borne <strong>negativo (−) del Canal 1</strong> se une con el borne <strong>positivo (+) del Canal 2</strong>. Ese punto común pasa a ser nuestra referencia <strong>0 V (GND)</strong>.
+          </p>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de conexión en serie de dos fuentes de 12V para formar una fuente simétrica de +12V, 0V y -12V">
+              <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+                <!-- Canal 1 -->
+                <rect x="60" y="30" width="230" height="125" rx="10" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="2"/>
+                <text x="175" y="55" text-anchor="middle" fill="#0F2D52" font-weight="700" font-size="14">CANAL 1 (Fuente A)</text>
+                <text x="175" y="76" text-anchor="middle" fill="#1D4ED8" font-weight="700" font-size="16">12,0 V DC</text>
+                <circle cx="115" cy="122" r="14" fill="#DC2626"/>
+                <text x="115" y="127" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="16">+</text>
+                <circle cx="235" cy="122" r="14" fill="#111827"/>
+                <text x="235" y="127" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="18">−</text>
+
+                <!-- Canal 2 -->
+                <rect x="430" y="30" width="230" height="125" rx="10" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="2"/>
+                <text x="545" y="55" text-anchor="middle" fill="#0F2D52" font-weight="700" font-size="14">CANAL 2 (Fuente B)</text>
+                <text x="545" y="76" text-anchor="middle" fill="#1D4ED8" font-weight="700" font-size="16">12,0 V DC</text>
+                <circle cx="485" cy="122" r="14" fill="#DC2626"/>
+                <text x="485" y="127" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="16">+</text>
+                <circle cx="605" cy="122" r="14" fill="#111827"/>
+                <text x="605" y="127" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="18">−</text>
+
+                <!-- Puente central GND -->
+                <line x1="249" y1="122" x2="471" y2="122" stroke="#0F172A" stroke-width="4"/>
+                <circle cx="360" cy="122" r="6" fill="#0F172A"/>
+                <line x1="360" y1="122" x2="360" y2="188" stroke="#0F172A" stroke-width="3.5"/>
+                <!-- Símbolo GND -->
+                <line x1="344" y1="188" x2="376" y2="188" stroke="#0F172A" stroke-width="3"/>
+                <line x1="350" y1="194" x2="370" y2="194" stroke="#0F172A" stroke-width="2.5"/>
+                <line x1="355" y1="200" x2="365" y2="200" stroke="#0F172A" stroke-width="2"/>
+                <rect x="295" y="135" width="130" height="28" rx="6" fill="#111827"/>
+                <text x="360" y="154" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="13">0 V (GND / COM)</text>
+
+                <!-- Salida +12V -->
+                <line x1="115" y1="136" x2="115" y2="186" stroke="#DC2626" stroke-width="3.5"/>
+                <rect x="52" y="186" width="126" height="30" rx="6" fill="#DC2626"/>
+                <text x="115" y="206" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="14">+12 V (+Vcc)</text>
+
+                <!-- Salida -12V -->
+                <line x1="605" y1="136" x2="605" y2="186" stroke="#047857" stroke-width="3.5"/>
+                <rect x="542" y="186" width="126" height="30" rx="6" fill="#047857"/>
+                <text x="605" y="206" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="14">−12 V (−Vcc)</text>
+
+                <!-- Cuadro resumen de mediciones -->
+                <rect x="680" y="34" width="130" height="120" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+                <text x="745" y="55" text-anchor="middle" fill="#92400E" font-weight="700" font-size="12">Verificación DC</text>
+                <text x="745" y="78" text-anchor="middle" fill="#1F2937" font-size="11.5">(+Vcc) a 0 V = +12 V</text>
+                <text x="745" y="100" text-anchor="middle" fill="#1F2937" font-size="11.5">(−Vcc) a 0 V = −12 V</text>
+                <text x="745" y="122" text-anchor="middle" fill="#1D4ED8" font-weight="700" font-size="11.5">(+Vcc) a (−Vcc) = 24 V</text>
+                <text x="745" y="142" text-anchor="middle" fill="#6B7280" font-size="10">Punta negra en 0 V</text>
+              </g>
+            </svg>
+            <div class="diagram-caption">Figura 2. Conexión serie de dos canales DC para obtener una fuente simétrica ±12 V y tensiones esperadas con el multímetro.</div>
+          </div>
+
+          <h3>3.4 Cálculo teórico y diferencia porcentual (Error %)</h3>
+          <p>
+            Todo componente real posee una <strong>tolerancia de fabricación</strong> (por ejemplo, ±5% en resistencias de banda dorada). Por eso, el valor medido casi nunca coincide al decimal exacto con el valor calculado. Para decidir si una diferencia es normal o evidencia una falla de montaje/componente, usamos la <strong>diferencia porcentual</strong>:
+          </p>
+          <div class="formula-box">
+            Error % = ( | Valor medido − Valor teórico | ÷ | Valor teórico | ) × 100 %
+          </div>
+          <div class="callout callout-ok">
+            <div class="callout-title">Ejemplo resuelto paso a paso</div>
+            <p>
+              Supón un divisor de tensión con <strong>V<sub>in</sub> = 12 V</strong>, <strong>R<sub>A</sub> = 1 kΩ</strong> y <strong>R<sub>B</sub> = 2,2 kΩ</strong>. La tensión teórica en R<sub>B</sub> es:
+              <br><code>V_teórico = 12 V × (2,2 kΩ / (1 kΩ + 2,2 kΩ)) = 12 × 0,6875 = 8,25 V</code>.
+              <br>Al medir en la protoboard con el multímetro se obtiene <code>V_medido = 8,08 V</code>. Entonces:
+              <br><code>Error % = ( |8,08 − 8,25| / 8,25 ) × 100 % = (0,17 / 8,25) × 100 % = 2,06 %</code>.
+              <br><strong>Interpretación técnica:</strong> 2,06% está dentro del margen esperable (±5% por tolerancia de resistencias); el circuito funciona correctamente. Si el error superara ±10%, corresponde <strong>diagnosticar</strong> una posible resistencia errónea, falso contacto o caída de fuente.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 1: AUTOCORREGIBLE -->
+        <section class="sec-card" data-gii-section="s01" aria-labelledby="sec-s1">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s1">4. Etapa 1 (Comprender): Verificación de Seguridad, Fuente y Error %</h2>
+            <span class="badge badge-auto">Autocorregible · 10 pts</span>
+          </div>
+          <p>Responde cada pregunta y presiona <strong>Verificar esta sección</strong>. Si una respuesta requiere ajuste, lee la pista, corrige y vuelve a verificar.</p>
+
+          <!-- P01 -->
+          <div class="q-item" data-gii-question="P01">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P01</span>Acabas de terminar el montaje de un circuito en la protoboard. ¿Cuál es la secuencia correcta antes de energizarlo?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P01" value="A"> Conectar la fuente encendida directamente a la protoboard y ajustar el voltaje mientras se observan los componentes.</label>
+              <label class="opt-label"><input type="radio" name="P01" value="B"> Medir la fuente en vacío con el multímetro, limitar la corriente, revisar visualmente polaridades/cortocircuitos sin energía y recién entonces energizar.</label>
+              <label class="opt-label"><input type="radio" name="P01" value="C"> Medir las resistencias del circuito con el multímetro en escala de Ω mientras la fuente está encendida.</label>
+              <label class="opt-label"><input type="radio" name="P01" value="D"> Poner el multímetro en amperímetro en paralelo a la fuente para comprobar cuánta corriente entrega.</label>
+            </div>
+          </div>
+
+          <!-- P02 -->
+          <div class="q-item" data-gii-question="P02">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P02</span>Tienes dos canales DC independientes ajustados en 12 V cada uno. ¿Cómo debes unirlos para formar una fuente simétrica (+12 V, 0 V, −12 V)?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P02" value="A"> Unir el positivo (+) del Canal 1 con el positivo (+) del Canal 2 como referencia 0 V.</label>
+              <label class="opt-label"><input type="radio" name="P02" value="B"> Unir el negativo (−) del Canal 1 con el negativo (−) del Canal 2 y usar los dos positivos como +12 V y −12 V.</label>
+              <label class="opt-label"><input type="radio" name="P02" value="C"> Unir el negativo (−) del Canal 1 con el positivo (+) del Canal 2 para formar el nodo común 0 V (GND).</label>
+              <label class="opt-label"><input type="radio" name="P02" value="D"> Conectar ambos canales completamente en paralelo para duplicar el voltaje.</label>
+            </div>
+          </div>
+
+          <!-- P03 -->
+          <div class="q-item" data-gii-question="P03">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P03</span>Si la fuente simétrica está calibrada exactamente en +12 V y −12 V respecto a 0 V, ¿qué voltaje DC marcará el multímetro al colocar la punta roja en +12 V y la punta negra en −12 V? (Indica el número en volts)</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <input type="text" id="P03" name="P03" class="inline-input" placeholder="Ej.: 12 V">
+          </div>
+
+          <!-- P04 -->
+          <div class="q-item" data-gii-question="P04">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P04</span>Marca <strong>todas</strong> las prácticas correctas al utilizar un multímetro digital en laboratorio:</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="checkbox" name="P04" value="a"> Medir tensión DC conectando las puntas en paralelo al componente o nodo respecto a 0 V.</label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="b"> Medir resistencia (Ω) con el circuito completamente desenergizado y, de preferencia, con al menos una pata desconectada.</label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="c"> Medir resistencia (Ω) con la fuente encendida para ver su valor real bajo carga.</label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="d"> Verificar la posición correcta de las puntas (COM y V/Ω) y el rango adecuado antes de tocar el circuito.</label>
+            </div>
+          </div>
+
+          <!-- P05 -->
+          <div class="q-item" data-gii-question="P05">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P05</span>Un cálculo teórico indica que un nodo debe medir <strong>6,00 V</strong>, pero el multímetro marca <strong>5,76 V</strong>. ¿Cuál es la diferencia porcentual (Error %)?</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <input type="text" id="P05" name="P05" class="inline-input" placeholder="Ej.: 2,5 %">
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="s01">Verificar Sección 1</button>
+        </section>
+
+        <!-- SECCIÓN 2: PREDECIR -->
+        <section class="sec-card" data-gii-section="s02" aria-labelledby="sec-s2">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s2">5. Etapa 2 (Predecir): Cálculo Teórico del Circuito de Diagnóstico</h2>
+            <span class="badge badge-auto">Cálculos autocorregibles (6 pts) + Predicción abierta (2 pts)</span>
+          </div>
+
+          <p>
+            Antes de tocar la protoboard, analiza el siguiente circuito divisor de tensión de tres resistencias en serie alimentado con el canal positivo <strong>+12,0 V</strong> de tu fuente simétrica (respecto a <strong>0 V / GND</strong>):
+          </p>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquemático de circuito serie con R1=1k, R2=2.2k, R3=1k alimentado con +12V, indicando Nodo A y Nodo B">
+              <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+                <!-- Fuente +12V -->
+                <line x1="120" y1="40" x2="340" y2="40" stroke="#DC2626" stroke-width="3"/>
+                <circle cx="120" cy="40" r="5" fill="#DC2626"/>
+                <text x="58" y="45" fill="#DC2626" font-weight="800" font-size="15">+12,0 V</text>
+
+                <!-- Rama vertical principal en x=340 -->
+                <line x1="340" y1="40" x2="340" y2="62" stroke="#1F2937" stroke-width="2.5"/>
+                <!-- R1 -->
+                <rect x="322" y="62" width="36" height="44" rx="4" fill="#FEF3C7" stroke="#0F2D52" stroke-width="2"/>
+                <text x="340" y="89" text-anchor="middle" fill="#0F2D52" font-weight="700" font-size="13">R1</text>
+                <text x="220" y="82" fill="#1F2937" font-weight="700" font-size="13">R1 = 1,0 kΩ</text>
+                <text x="200" y="99" fill="#6B7280" font-size="11.5">(café–negro–rojo–dor.)</text>
+
+                <!-- Nodo A -->
+                <line x1="340" y1="106" x2="340" y2="128" stroke="#1F2937" stroke-width="2.5"/>
+                <circle cx="340" cy="117" r="5" fill="#1D4ED8"/>
+                <line x1="340" y1="117" x2="455" y2="117" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="5,3"/>
+                <rect x="455" y="102" width="135" height="30" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+                <text x="522" y="122" text-anchor="middle" fill="#1D4ED8" font-weight="800" font-size="13">NODO A (V_A)</text>
+
+                <!-- R2 -->
+                <rect x="322" y="128" width="36" height="44" rx="4" fill="#FEF3C7" stroke="#0F2D52" stroke-width="2"/>
+                <text x="340" y="155" text-anchor="middle" fill="#0F2D52" font-weight="700" font-size="13">R2</text>
+                <text x="220" y="148" fill="#1F2937" font-weight="700" font-size="13">R2 = 2,2 kΩ</text>
+                <text x="200" y="165" fill="#6B7280" font-size="11.5">(rojo–rojo–rojo–dor.)</text>
+
+                <!-- Nodo B -->
+                <line x1="340" y1="172" x2="340" y2="194" stroke="#1F2937" stroke-width="2.5"/>
+                <circle cx="340" cy="183" r="5" fill="#0F766E"/>
+                <line x1="340" y1="183" x2="455" y2="183" stroke="#0F766E" stroke-width="2" stroke-dasharray="5,3"/>
+                <rect x="455" y="168" width="135" height="30" rx="6" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.5"/>
+                <text x="522" y="188" text-anchor="middle" fill="#0F766E" font-weight="800" font-size="13">NODO B (V_B)</text>
+
+                <!-- R3 -->
+                <rect x="322" y="194" width="36" height="44" rx="4" fill="#FEF3C7" stroke="#0F2D52" stroke-width="2"/>
+                <text x="340" y="221" text-anchor="middle" fill="#0F2D52" font-weight="700" font-size="13">R3</text>
+                <text x="220" y="214" fill="#1F2937" font-weight="700" font-size="13">R3 = 1,0 kΩ</text>
+                <text x="200" y="231" fill="#6B7280" font-size="11.5">(café–negro–rojo–dor.)</text>
+
+                <!-- Referencia 0V / GND -->
+                <line x1="340" y1="238" x2="340" y2="254" stroke="#111827" stroke-width="2.5"/>
+                <line x1="120" y1="254" x2="364" y2="254" stroke="#111827" stroke-width="3"/>
+                <text x="48" y="258" fill="#111827" font-weight="800" font-size="14">0 V (GND)</text>
+                <line x1="328" y1="260" x2="352" y2="260" stroke="#111827" stroke-width="2.5"/>
+                <line x1="334" y1="265" x2="346" y2="265" stroke="#111827" stroke-width="2"/>
+
+                <!-- Nota técnica -->
+                <rect x="612" y="42" width="136" height="196" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                <text x="680" y="64" text-anchor="middle" fill="#0F2D52" font-weight="700" font-size="12">Fórmulas clave</text>
+                <text x="680" y="92" text-anchor="middle" fill="#1F2937" font-size="11.5">Req = R1 + R2 + R3</text>
+                <text x="680" y="122" text-anchor="middle" fill="#1F2937" font-size="11.5">I = Vin / Req</text>
+                <text x="680" y="152" text-anchor="middle" fill="#1D4ED8" font-weight="700" font-size="11.5">V_A = I · (R2 + R3)</text>
+                <text x="680" y="182" text-anchor="middle" fill="#0F766E" font-weight="700" font-size="11.5">V_B = I · R3</text>
+                <text x="680" y="216" text-anchor="middle" fill="#6B7280" font-size="10.5">Todas medidas</text>
+                <text x="680" y="229" text-anchor="middle" fill="#6B7280" font-size="10.5">respecto a 0 V</text>
+              </g>
+            </svg>
+            <div class="diagram-caption">Figura 3. Esquemático del circuito diagnóstico serie (R1 = 1 kΩ, R2 = 2,2 kΩ, R3 = 1 kΩ) con puntos de prueba Nodo A y Nodo B.</div>
+          </div>
+
+          <div class="pred-grid">
+            <div class="q-item" data-gii-question="P06a">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P06a</span>Resistencia total R<sub>eq</sub> (en kΩ)</p>
+                <span class="q-pts">1 pt</span>
+              </div>
+              <input type="text" id="P06a" name="P06a" placeholder="Ej.: 4,2 kΩ">
+            </div>
+
+            <div class="q-item" data-gii-question="P06b">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P06b</span>Corriente teórica I (en mA)</p>
+                <span class="q-pts">1 pt</span>
+              </div>
+              <input type="text" id="P06b" name="P06b" placeholder="Ej.: 2,86 mA">
+            </div>
+
+            <div class="q-item" data-gii-question="P06c">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P06c</span>Tensión teórica en Nodo A (V<sub>A</sub> respecto a 0 V)</p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P06c" name="P06c" placeholder="Ej.: 9,14 V">
+            </div>
+
+            <div class="q-item" data-gii-question="P06d">
+              <div class="q-head">
+                <p class="q-prompt"><span class="q-code">P06d</span>Tensión teórica en Nodo B (V<sub>B</sub> respecto a 0 V)</p>
+                <span class="q-pts">2 pts</span>
+              </div>
+              <input type="text" id="P06d" name="P06d" placeholder="Ej.: 2,86 V">
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P07">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P07</span><strong>Predicción de falla (revisión docente):</strong> Imagina que durante el montaje la pata inferior de <strong>R3</strong> queda mal insertada y no hace contacto con <strong>0 V (circuito abierto)</strong>. ¿Qué voltaje aproximado esperarías medir en <strong>V<sub>A</sub></strong> y en <strong>V<sub>B</sub></strong> respecto a 0 V? Fundamenta físicamente por qué ocurre.</p>
+              <span class="q-pts">2 pts</span>
+            </div>
+            <textarea id="P07" name="P07" placeholder="Escribe tu predicción para V_A y V_B y explica el motivo usando corriente y caída de tensión..."></textarea>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="s02">Verificar Sección 2</button>
+        </section>
+
+        <!-- SECCIÓN 3: IMPLEMENTAR, COMPROBAR Y COMPARAR -->
+        <section class="sec-card" data-gii-section="s03" aria-labelledby="sec-s3">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s3">6. Etapas 3, 4 y 5 (Implementar, Comprobar y Comparar en Laboratorio)</h2>
+            <span class="badge badge-docente">Revisión docente · 14 pts</span>
+          </div>
+
+          <h3>Procedimiento cronológico de laboratorio</h3>
+          <ol>
+            <li><strong>Paso A — Calibración de fuente simétrica en vacío:</strong> Sin conectar la protoboard, une el borne <strong>−</strong> del Canal 1 con el borne <strong>+</strong> del Canal 2 (<code>0 V / GND</code>). Ajusta cada canal en 12,0 V DC (corriente limitada a ~200 mA). Mide con el multímetro y registra en la <strong>Tabla 1</strong>. Toma la <strong>Fotografía 1</strong>.</li>
+            <li><strong>Paso B — Medición de resistencias sin energía:</strong> Antes de insertar R1, R2 y R3 en la protoboard, mide su valor óhmico real con el multímetro y calcula su diferencia porcentual respecto al valor nominal.</li>
+            <li><strong>Paso C — Montaje y validación de nodos:</strong> Apaga la salida de la fuente, arma el circuito de la Figura 3 en la protoboard usando únicamente <code>+12 V</code> y <code>0 V</code>, revisa tus conexiones y solicita visto bueno visual si tienes dudas. Energiza, mide V<sub>in</sub>, V<sub>A</sub>, V<sub>B</sub> y las caídas V<sub>R1</sub>, V<sub>R2</sub>, V<sub>R3</sub>. Registra en la <strong>Tabla 2</strong> y toma la <strong>Fotografía 2</strong>.</li>
+            <li><strong>Paso D — Prueba controlada de falla:</strong> Desconecta brevemente el extremo inferior de R3 de <code>0 V</code>, mide V<sub>A</sub> y V<sub>B</sub> para comprobar tu predicción de <strong>P07</strong>, y luego vuelve a conectar R3 correctamente.</li>
+          </ol>
+
+          <!-- P08 TABLAS -->
+          <div class="q-item" id="item-P08">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P08</span>Registro de mediciones reales y cálculo de diferencia porcentual (Error %)</p>
+              <span class="q-pts">8 pts (docente)</span>
+            </div>
+
+            <p><strong>Tabla 1. Verificación en vacío de la fuente simétrica ±12 V (3 pts)</strong></p>
+            <div class="table-wrap">
+              <table id="tabla_fuente">
+                <thead>
+                  <tr>
+                    <th>Puntos de medición (Rojo → Negro)</th>
+                    <th>Valor teórico (V)</th>
+                    <th>Valor medido (V)</th>
+                    <th>Error (%)</th>
+                    <th>¿Dentro de ±2%? / Observación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>+Vcc</strong> respecto a <strong>0 V (GND)</strong></td>
+                    <td style="text-align:center">+12,00 V</td>
+                    <td><input type="text" class="tbl-input" name="t1_pos_med" placeholder="+12,02"></td>
+                    <td><input type="text" class="tbl-input" name="t1_pos_err" placeholder="0,17%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_pos_obs" placeholder="Sí / estable"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>−Vcc</strong> respecto a <strong>0 V (GND)</strong></td>
+                    <td style="text-align:center">−12,00 V</td>
+                    <td><input type="text" class="tbl-input" name="t1_neg_med" placeholder="-11,98"></td>
+                    <td><input type="text" class="tbl-input" name="t1_neg_err" placeholder="0,17%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_neg_obs" placeholder="Sí / signo negativo"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>+Vcc</strong> respecto a <strong>−Vcc</strong></td>
+                    <td style="text-align:center">+24,00 V</td>
+                    <td><input type="text" class="tbl-input" name="t1_tot_med" placeholder="24,00"></td>
+                    <td><input type="text" class="tbl-input" name="t1_tot_err" placeholder="0,00%"></td>
+                    <td><input type="text" class="tbl-input" name="t1_tot_obs" placeholder="Suma serie confirmada"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p style="margin-top:16px;"><strong>Tabla 2. Resistencias medidas sin energía y tensiones en el circuito divisor (5 pts)</strong></p>
+            <div class="table-wrap">
+              <table id="tabla_circuito">
+                <thead>
+                  <tr>
+                    <th>Variable / Componente</th>
+                    <th>Valor teórico / nominal</th>
+                    <th>Valor medido</th>
+                    <th>Error (%)</th>
+                    <th>Observación técnica</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>R1</strong> (café–negro–rojo–dorado)</td>
+                    <td style="text-align:center">1,00 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t2_r1_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t2_r1_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_r1_obs" placeholder="En tolerancia / fuera"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>R2</strong> (rojo–rojo–rojo–dorado)</td>
+                    <td style="text-align:center">2,20 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t2_r2_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t2_r2_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_r2_obs" placeholder="En tolerancia / fuera"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>R3</strong> (café–negro–rojo–dorado)</td>
+                    <td style="text-align:center">1,00 kΩ (±5%)</td>
+                    <td><input type="text" class="tbl-input" name="t2_r3_med" placeholder="kΩ"></td>
+                    <td><input type="text" class="tbl-input" name="t2_r3_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_r3_obs" placeholder="En tolerancia / fuera"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>V<sub>in</sub></strong> (Alimentación +Vcc en protoboard)</td>
+                    <td style="text-align:center">12,00 V</td>
+                    <td><input type="text" class="tbl-input" name="t2_vin_med" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_vin_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_vin_obs" placeholder="Con carga"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>V<sub>A</sub></strong> (Nodo A respecto a 0 V)</td>
+                    <td style="text-align:center">9,14 V</td>
+                    <td><input type="text" class="tbl-input" name="t2_va_med" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_va_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_va_obs" placeholder="Punta negra en 0 V"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>V<sub>B</sub></strong> (Nodo B respecto a 0 V)</td>
+                    <td style="text-align:center">2,86 V</td>
+                    <td><input type="text" class="tbl-input" name="t2_vb_med" placeholder="V"></td>
+                    <td><input type="text" class="tbl-input" name="t2_vb_err" placeholder="%"></td>
+                    <td><input type="text" class="tbl-input" name="t2_vb_obs" placeholder="Punta negra en 0 V"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Prueba falla R3 abierta:</strong> V<sub>A</sub> y V<sub>B</sub></td>
+                    <td style="text-align:center">Según P07</td>
+                    <td><input type="text" class="tbl-input" name="t2_falla_med" placeholder="VA=... / VB=..."></td>
+                    <td style="text-align:center">—</td>
+                    <td><input type="text" class="tbl-input" name="t2_falla_obs" placeholder="¿Coincidió con P07?"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- P09 EVIDENCIAS FOTOGRÁFICAS -->
+          <div class="q-item" id="item-P09">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P09</span>Evidencias fotográficas verificables y explicación técnica (haz clic/toca una foto para ampliarla)</p>
+              <span class="q-pts">6 pts (docente)</span>
+            </div>
+            <p style="font-size:13px; color:var(--muted);">
+              Una fotografía sin explicación no demuestra comprensión técnica. Adjunta ambas fotos nítidas y explica qué se demuestra en cada una. Las imágenes se almacenan localmente en tu navegador (IndexedDB) y se incluyen en el respaldo <code>.json</code>.
+            </p>
+
+            <div class="photo-grid">
+              <!-- Foto 1 -->
+              <div class="photo-card">
+                <h4>Fotografía 1 · Verificación de fuente simétrica en vacío</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> el puente central de 0 V (GND) entre ambos canales y la lectura del multímetro midiendo +12 V, −12 V o 24 V con las puntas visibles.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto1_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto1')">Quitar foto</button>
+                </div>
+                <div class="photo-preview-box" id="foto1_box">
+                  <div class="photo-placeholder">Sin fotografía cargada todavía.</div>
+                </div>
+                <div class="photo-status" id="foto1_status">Estado: sin archivo seleccionado</div>
+                <div class="field-group" style="margin-top:10px;" data-gii-question="P09_exp1">
+                  <label for="P09_exp1">Explicación técnica de Fotografía 1 (qué puntos mediste y qué demuestra):</label>
+                  <textarea id="P09_exp1" name="P09_exp1" placeholder="Ej.: En la foto se observa la conexión serie entre Canal 1 (−) y Canal 2 (+) como 0 V, y el multímetro marca −12,01 V al medir entre −Vcc y 0 V..."></textarea>
+                </div>
+              </div>
+
+              <!-- Foto 2 -->
+              <div class="photo-card">
+                <h4>Fotografía 2 · Montaje en protoboard y medición de nodo (V<sub>A</sub> o V<sub>B</sub>)</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> las 3 resistencias (R1, R2, R3) ordenadas en protoboard, cables de +12 V y 0 V identificables, y la pantalla del multímetro midiendo V<sub>A</sub> o V<sub>B</sub>.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto2_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto2')">Quitar foto</button>
+                </div>
+                <div class="photo-preview-box" id="foto2_box">
+                  <div class="photo-placeholder">Sin fotografía cargada todavía.</div>
+                </div>
+                <div class="photo-status" id="foto2_status">Estado: sin archivo seleccionado</div>
+                <div class="field-group" style="margin-top:10px;" data-gii-question="P09_exp2">
+                  <label for="P09_exp2">Explicación técnica de Fotografía 2 (qué nodo mediste y cómo se compara con la teoría):</label>
+                  <textarea id="P09_exp2" name="P09_exp2" placeholder="Ej.: Se observa el divisor montado en protoboard con la punta negra en el riel 0 V y la roja en el Nodo A, midiendo 9,08 V frente a 9,14 V teóricos..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 4: DIAGNOSTICAR, CORREGIR Y DOCUMENTAR (INFORME GII) -->
+        <section class="sec-card" data-gii-section="s04" aria-labelledby="sec-s4">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-s4">7. Etapas 6, 7 y 8 (Diagnosticar, Corregir y Documentar · Informe GII)</h2>
+            <span class="badge badge-docente">Revisión docente · 12 pts</span>
+          </div>
+
+          <div class="q-item" data-gii-question="P10">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P10</span><strong>Análisis teórico vs experimental (Paso 5):</strong> Observa los errores porcentuales registrados en la Tabla 2. ¿Quedaron dentro del rango esperado por la tolerancia de las resistencias (±5%) y el instrumento? Indica al menos dos causas técnicas concretas que explican la diferencia entre teoría y medición.</p>
+              <span class="q-pts">4 pts</span>
+            </div>
+            <textarea id="P10" name="P10" placeholder="Analiza tus datos reales de la Tabla 2 (menciona valores numéricos y causas técnicas concretas)..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P11">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P11</span><strong>Diagnóstico y corrección de fallas (Pasos 6 y 7):</strong> Describe una dificultad o falla real que haya surgido en tu montaje (o el análisis de la prueba con R3 abierta): 1) síntoma medido, 2) hipótesis formulada, 3) verificación realizada y 4) corrección aplicada y resultado final.</p>
+              <span class="q-pts">4 pts</span>
+            </div>
+            <textarea id="P11" name="P11" placeholder="1) Síntoma: ... 2) Hipótesis: ... 3) Verificación: ... 4) Corrección y comprobación final: ..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P12">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P12</span><strong>Conclusión técnica del Informe GII (Paso 8):</strong> ¿Por qué dominar la calibración en vacío de una fuente simétrica (±12 V), el cálculo de error porcentual y el método de 8 pasos resulta indispensable antes de iniciar los laboratorios de Amplificadores Operacionales de la Unidad 1?</p>
+              <span class="q-pts">4 pts</span>
+            </div>
+            <textarea id="P12" name="P12" placeholder="Redacta una conclusión técnica propia relacionando los objetivos de hoy, tus resultados y la siguiente unidad..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 5: AUTOEVALUACIÓN FORMATIVA (SEPARADA DE LA NOTA) -->
+        <section class="sec-card" aria-labelledby="sec-auto">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-auto">8. Autoevaluación Formativa y Metacognición</h2>
+            <span class="badge badge-formativa">Registro formativo · No lleva puntaje ni descuenta nota</span>
+          </div>
+          <p style="font-size:13.5px; color:var(--muted);">
+            Marca con honestidad tu nivel de logro actual. Reconocer que necesitaste ayuda <strong>no es un error técnico ni reduce tu puntaje</strong>; sirve para planificar los apoyos de la próxima clase.
+          </p>
+          <div class="table-wrap">
+            <table class="auto-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left">Afirmación observable</th>
+                  <th>Sí</th>
+                  <th>Con ayuda</th>
+                  <th>Todavía no</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Puedo armar y verificar en vacío una fuente simétrica (+12 V / 0 V / −12 V) respetando las normas de seguridad.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Todavia no"></td>
+                </tr>
+                <tr>
+                  <td>Puedo interpretar un esquemático simple, montarlo ordenadamente en protoboard y medir nodos respecto a 0 V.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Todavia no"></td>
+                </tr>
+                <tr>
+                  <td>Puedo calcular la diferencia porcentual (Error %) e interpretar si un resultado está dentro de tolerancia o sugiere una falla.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Todavia no"></td>
+                </tr>
+                <tr>
+                  <td>Comprendo cómo guardar mi trabajo en la GII, descargar el respaldo <code>.json</code> y generar el PDF completo para entrega.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Si"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Con ayuda"></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Todavia no"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="field-group" style="margin-top:10px;">
+            <label for="auto_comentario">¿Qué apoyo necesitaste hoy o qué procedimiento debes practicar antes de la Experiencia 1 (Amplificador no inversor DC)?</label>
+            <textarea id="auto_comentario" name="auto_comentario" style="min-height:64px;" placeholder="Comentario breve de autoevaluación..."></textarea>
+          </div>
+        </section>
+
+        <!-- RESUMEN EVALUATIVO E INSTRUCCIONES DE ENTREGA -->
+        <section class="sec-card" aria-labelledby="sec-eval">
+          <div class="sec-header">
+            <h2 class="sec-title" id="sec-eval">9. Estructura de Evaluación e Instrucciones de Respaldo y Entrega</h2>
+            <span class="badge badge-info">Total: 44 puntos · Validación docente obligatoria</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ítems</th>
+                  <th>Sección / Evidencia</th>
+                  <th>Modalidad de revisión</th>
+                  <th>Puntaje máx.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center"><strong>P01 – P05</strong></td>
+                  <td>Seguridad, fuente simétrica, multímetro y cálculo de error %</td>
+                  <td style="text-align:center">Autocorregible (formativa) + validación docente</td>
+                  <td style="text-align:center"><strong>10 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P06a – P06d</strong></td>
+                  <td>Predicción teórica del circuito divisor (Req, I, V<sub>A</sub>, V<sub>B</sub>)</td>
+                  <td style="text-align:center">Autocorregible (formativa) + validación docente</td>
+                  <td style="text-align:center"><strong>6 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P07</strong></td>
+                  <td>Predicción argumentada de falla (R3 abierta)</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>2 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P08</strong></td>
+                  <td>Tablas de medición real (fuente simétrica ±12 V + circuito y error %)</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P09</strong></td>
+                  <td>2 fotografías verificables con explicación técnica (fuente y protoboard)</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>6 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><strong>P10 – P12</strong></td>
+                  <td>Comparación de tolerancias, diagnóstico/corrección y conclusión GII</td>
+                  <td style="text-align:center">Revisión docente</td>
+                  <td style="text-align:center"><strong>12 pts</strong></td>
+                </tr>
+                <tr>
+                  <td colspan="3" style="text-align:right"><strong>PUNTAJE MÁXIMO TOTAL (Pauta separada en <code>evaluacion.json</code>)</strong></td>
+                  <td style="text-align:center"><strong>44 pts</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-warn">
+            <div class="callout-title">Cómo guardar, respaldar y entregar tu Guía GII (lee antes de cerrar)</div>
+            <ul>
+              <li><strong>Guardado local automático:</strong> tus respuestas y fotos se guardan en este navegador y computador, pero <strong>cerrar la página NO envía el informe al docente</strong>.</li>
+              <li><strong>Respaldo <code>.json</code>:</strong> presiona <em>Respaldo .json</em> al terminar cada clase para descargar un archivo completo (incluye respuestas, tablas y fotografías) y poder continuar en otro computador o subirlo si el docente lo solicita.</li>
+              <li><strong>Entrega final en PDF:</strong> presiona <em>Imprimir / PDF</em>, elige <em>Guardar como PDF</em>, activa <em>Gráficos en segundo plano</em> y verifica que aparezcan tus respuestas completas en azul, tus tablas y ambas fotografías.</li>
+            </ul>
+          </div>
+
+          <div class="summary-bar no-print" data-gii-summary>Resumen de verificación: aún no verificado.</div>
+        </section>
+
+        <footer class="doc-footer">
+          <span><strong>Colegio Industrial Las Nieves (CILAN)</strong> · Especialidad de Electrónica · Módulo Nº 6</span>
+          <span>Instrumento: <code>G-M6-01</code> · Versión 1.0 · Año 2027 · Pauta asociada: <code>evaluacion.json</code></span>
+        </footer>
+
+      </form>
+    </main>
+  </div>
+
+  <!-- LIGHTBOX PARA AMPLIAR FOTOGRAFÍAS (MOUSE Y TÁCTIL) -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de fotografía">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar vista ampliada">×</button>
+    <img id="lightboxImg" src="" alt="Fotografía ampliada">
+  </div>
+
+  <script src="gii-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GUIDE_ID = 'G-M6-01';
+      const GUIDE_VERSION = 1;
+      const EXTRA_KEY = 'GII_EXTRA_' + GUIDE_ID + '_v' + GUIDE_VERSION;
+      const IDB_NAME = 'GII_PHOTOS_' + GUIDE_ID + '_v' + GUIDE_VERSION;
+      const IDB_STORE = 'photos';
+
+      const photoMemory = { foto1: null, foto2: null };
+
+      // 1. Inicializar Motor GII v1.0.0 para preguntas con contrato data-gii-question
+      const motor = GIIEngine.init({
+        guideId: GUIDE_ID,
+        guideVersion: GUIDE_VERSION,
+        form: '#giiForm',
+        autoInjectFeedback: true,
+        answerRevealDefault: false,
+        ui: {
+          backupButton: null,
+          restoreButton: null,
+          restoreInput: null,
+          resetButton: null,
+          printButton: null
+        },
+        questions: {
+          P01: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Recuerda la regla 1 y 2 de seguridad: nunca se ajusta la fuente por primera vez conectada al circuito ni se mide resistencia con energía.',
+              'Verifica primero los voltajes de la fuente en vacío, revisa polaridades sin energía y recién entonces energiza.'
+            ]
+          },
+          P02: {
+            type: 'choice',
+            answer: 'C',
+            hints: [
+              'Para obtener +12 V y −12 V respecto a una referencia común 0 V, las dos fuentes deben quedar conectadas en serie.',
+              'Revisa la Figura 2: el nodo 0 V (GND) se forma uniendo un terminal negativo de un canal con el positivo del otro.'
+            ]
+          },
+          P03: {
+            type: 'number',
+            answer: 24,
+            tolerance: 0.2,
+            units: ['V', 'v', 'volt', 'volts'],
+            hints: [
+              'Calcula la diferencia de potencial entre +12 V y −12 V: (+12) − (−12).',
+              'Como ambos canales están en serie, el voltaje total entre extremos es la suma de ambos canales.'
+            ]
+          },
+          P04: {
+            type: 'multiselect',
+            answer: ['a', 'b', 'd'],
+            unordered: true,
+            hints: [
+              'Hay tres opciones correctas y una incorrecta (peligrosa para el multímetro).',
+              'Nunca midas resistencia (Ω) con la fuente encendida: la tensión externa altera la lectura y puede dañar el instrumento.'
+            ]
+          },
+          P05: {
+            type: 'number',
+            answer: 4,
+            tolerance: 0.15,
+            units: ['%', 'porciento'],
+            hints: [
+              'Aplica Error % = (|Valor medido − Valor teórico| / |Valor teórico|) × 100.',
+              'La diferencia absoluta es |5,76 − 6,00| = 0,24 V. Ahora divide 0,24 por 6,00 y multiplica por 100.'
+            ]
+          },
+          P06a: {
+            type: 'number',
+            answer: 4.2,
+            tolerance: 0.05,
+            units: ['kΩ', 'kohm', 'k', 'kohms'],
+            hints: [
+              'En un circuito serie, la resistencia equivalente es la suma directa R1 + R2 + R3.',
+              'Suma 1,0 kΩ + 2,2 kΩ + 1,0 kΩ y escribe el resultado en kΩ.'
+            ]
+          },
+          P06b: {
+            type: 'number',
+            answer: 2.86,
+            tolerance: 0.08,
+            units: ['mA', 'ma'],
+            hints: [
+              'Aplica Ley de Ohm: I = Vin / Req = 12 V / Req(kΩ), lo que entrega directamente el resultado en mA.',
+              'Divide 12 entre 4,2 y redondea a dos decimales.'
+            ]
+          },
+          P06c: {
+            type: 'number',
+            answer: 9.14,
+            tolerance: 0.12,
+            units: ['V', 'v', 'volt', 'volts'],
+            hints: [
+              'El Nodo A está sobre R2 y R3 en serie respecto a 0 V: V_A = I · (R2 + R3), o bien V_A = 12 V · (3,2 / 4,2).',
+              'También puedes calcular V_A = 12 V − (I · R1). Revisa que V_A sea menor que 12 V y mayor que V_B.'
+            ]
+          },
+          P06d: {
+            type: 'number',
+            answer: 2.86,
+            tolerance: 0.12,
+            units: ['V', 'v', 'volt', 'volts'],
+            hints: [
+              'El Nodo B mide la tensión directamente sobre R3 respecto a 0 V: V_B = I · R3.',
+              'Multiplica la corriente en mA por R3 = 1,0 kΩ (o 12 V × 1,0 / 4,2).'
+            ]
+          },
+          P07: { type: 'manual' },
+          P09_exp1: { type: 'manual' },
+          P09_exp2: { type: 'manual' },
+          P10: { type: 'manual' },
+          P11: { type: 'manual' },
+          P12: { type: 'manual' }
+        },
+        rules: [
+          {
+            id: 'coherencia_nodos',
+            dependsOn: ['P06c', 'P06d'],
+            check({ answers }) {
+              const va = GIIEngine.parseNumber(answers.P06c, { units: ['V', 'v', 'volt', 'volts'] });
+              const vb = GIIEngine.parseNumber(answers.P06d, { units: ['V', 'v', 'volt', 'volts'] });
+              if (Number.isNaN(va) || Number.isNaN(vb)) return { ok: true, message: '' };
+              const ok = va < 12 && vb > 0 && va > vb;
+              return {
+                ok,
+                message: ok ? '' : 'En un divisor serie alimentado con +12 V, el Nodo A debe estar entre V_B y 12 V (0 < V_B < V_A < 12 V). Revisa tus cálculos.'
+              };
+            }
+          }
+        ]
+      });
+
+      // 2. Persistencia de campos adicionales (Identificación, Tablas y Autoevaluación)
+      const form = document.getElementById('giiForm');
+      const saveStateEl = document.getElementById('saveState');
+
+      function getExtraControls() {
+        const qControls = new Set();
+        form.querySelectorAll('[data-gii-question] input[name], [data-gii-question] select[name], [data-gii-question] textarea[name]').forEach(el => qControls.add(el));
+        return [...form.querySelectorAll('input[name], select[name], textarea[name]')].filter(el => !qControls.has(el) && el.type !== 'file');
+      }
+
+      function serializeExtra() {
+        const data = {};
+        const controls = getExtraControls();
+        controls.forEach(el => {
+          if (el.type === 'radio') {
+            if (el.checked) data[el.name] = el.value;
+            else if (!(el.name in data)) data[el.name] = '';
+          } else if (el.type === 'checkbox') {
+            data[el.name] = el.checked;
+          } else {
+            data[el.name] = el.value;
+          }
+        });
+        return data;
+      }
+
+      function hydrateExtra(data = {}) {
+        const controls = getExtraControls();
+        controls.forEach(el => {
+          if (!(el.name in data)) return;
+          if (el.type === 'radio') el.checked = (el.value === data[el.name]);
+          else if (el.type === 'checkbox') el.checked = Boolean(data[el.name]);
+          else el.value = data[el.name] ?? '';
+        });
+      }
+
+      function saveExtraLocal() {
+        try {
+          localStorage.setItem(EXTRA_KEY, JSON.stringify(serializeExtra()));
+          if (saveStateEl) saveStateEl.textContent = 'Guardado localmente (' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) + ')';
+        } catch (err) {
+          if (saveStateEl) saveStateEl.textContent = 'Aviso: almacenamiento local lleno';
+        }
+      }
+
+      function restoreExtraLocal() {
+        try {
+          const raw = localStorage.getItem(EXTRA_KEY);
+          if (raw) hydrateExtra(JSON.parse(raw));
+        } catch (_) {}
+      }
+
+      form.addEventListener('input', saveExtraLocal);
+      form.addEventListener('change', saveExtraLocal);
+      restoreExtraLocal();
+
+      // 3. Almacenamiento real de fotografías en IndexedDB + compresión controlada
+      function openPhotoDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function savePhotoDB(key, payload) {
+        try {
+          const db = await openPhotoDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            if (payload) tx.objectStore(IDB_STORE).put(payload, key);
+            else tx.objectStore(IDB_STORE).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadPhotoDB(key) {
+        try {
+          const db = await openPhotoDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Imagen no válida'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round(h * (maxWidth / w));
+                w = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', quality);
+              resolve({ name: file.name, dataUrl, savedAt: new Date().toISOString() });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderPhoto(key, payload, persisted) {
+        const box = document.getElementById(key + '_box');
+        const status = document.getElementById(key + '_status');
+        if (!box || !status) return;
+        box.innerHTML = '';
+        if (payload && payload.dataUrl) {
+          const img = document.createElement('img');
+          img.src = payload.dataUrl;
+          img.alt = 'Evidencia ' + key + ' (' + (payload.name || 'imagen') + ')';
+          img.title = 'Clic o toque para ampliar';
+          img.addEventListener('click', () => openLightbox(payload.dataUrl));
+          box.appendChild(img);
+          status.style.color = persisted ? '#0F766E' : '#B45309';
+          status.textContent = persisted
+            ? 'Almacenada localmente e incluida en respaldo .json (' + (payload.name || 'imagen') + ')'
+            : 'Cargada solo en esta sesión (IndexedDB no disponible; descarga respaldo .json)';
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'photo-placeholder';
+          ph.textContent = 'Sin fotografía cargada todavía.';
+          box.appendChild(ph);
+          status.style.color = '#64748B';
+          status.textContent = 'Estado: sin archivo seleccionado';
+        }
+      }
+
+      ['foto1', 'foto2'].forEach(key => {
+        const input = document.getElementById(key + '_input');
+        if (!input) return;
+        input.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const payload = await compressImageFile(file);
+            photoMemory[key] = payload;
+            const ok = await savePhotoDB(key, payload);
+            renderPhoto(key, payload, ok);
+            saveExtraLocal();
+          } catch (err) {
+            alert('No fue posible procesar la fotografía: ' + err.message);
+          }
+        });
+      });
+
+      window.removePhoto = async function (key) {
+        if (!photoMemory[key]) return;
+        if (!confirm('¿Seguro que deseas quitar esta fotografía?')) return;
+        photoMemory[key] = null;
+        await savePhotoDB(key, null);
+        const inp = document.getElementById(key + '_input');
+        if (inp) inp.value = '';
+        renderPhoto(key, null, false);
+      };
+
+      // Cargar fotos persistidas al abrir la página
+      (async () => {
+        for (const key of ['foto1', 'foto2']) {
+          const saved = await loadPhotoDB(key);
+          if (saved) {
+            photoMemory[key] = saved;
+            renderPhoto(key, saved, true);
+          }
+        }
+      })();
+
+      // Lightbox
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        lightbox.classList.add('open');
+      }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+      // 4. Botones unificados: Guardar, Respaldo JSON completo, Restaurar, Imprimir PDF y Limpiar
+      document.getElementById('manualSaveBtn').addEventListener('click', () => {
+        motor.saveLocal();
+        saveExtraLocal();
+      });
+
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        const bundle = {
+          format: 'GII-FULL-BACKUP-v1',
+          instrumento_id: GUIDE_ID,
+          version: GUIDE_VERSION,
+          exportedAt: new Date().toISOString(),
+          giiState: motor.exportState(),
+          extraFields: serializeExtra(),
+          photos: {
+            foto1: photoMemory.foto1,
+            foto2: photoMemory.foto2
+          }
+        };
+        const nombreEst = (document.getElementById('est_nombre1').value || 'Estudiante').trim().replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ_-]+/g, '_');
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Respaldo_' + GUIDE_ID + '_' + nombreEst + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        if (saveStateEl) saveStateEl.textContent = 'Respaldo .json descargado';
+      });
+
+      const restoreFile = document.getElementById('restoreFile');
+      document.getElementById('restoreBtn').addEventListener('click', () => restoreFile.click());
+      restoreFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!confirm('Restaurar un respaldo reemplazará tus respuestas y fotografías actuales. ¿Deseas continuar?')) {
+          restoreFile.value = '';
+          return;
+        }
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (parsed.format === 'GII-FULL-BACKUP-v1') {
+            if (parsed.instrumento_id !== GUIDE_ID || parsed.version !== GUIDE_VERSION) {
+              throw new Error('Este respaldo pertenece a otra guía o versión (' + parsed.instrumento_id + ').');
+            }
+            if (parsed.giiState) {
+              motor.state = parsed.giiState;
+              motor.hydrateAnswers(parsed.giiState.answers || {});
+              motor.refresh();
+              motor.saveLocal();
+            }
+            if (parsed.extraFields) {
+              hydrateExtra(parsed.extraFields);
+              saveExtraLocal();
+            }
+            if (parsed.photos) {
+              for (const key of ['foto1', 'foto2']) {
+                photoMemory[key] = parsed.photos[key] || null;
+                const ok = await savePhotoDB(key, photoMemory[key]);
+                renderPhoto(key, photoMemory[key], ok);
+              }
+            }
+            if (saveStateEl) saveStateEl.textContent = 'Respaldo completo restaurado';
+          } else {
+            await motor.restoreBackupFile(file);
+          }
+        } catch (err) {
+          alert('No fue posible restaurar el respaldo: ' + err.message);
+        } finally {
+          restoreFile.value = '';
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', async () => {
+        if (!confirm('Se borrarán todas tus respuestas, tablas y fotografías guardadas en esta guía. ¿Confirmas que deseas limpiar todo?')) return;
+        motor.reset();
+        try { localStorage.removeItem(EXTRA_KEY); } catch (_) {}
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+          else if (el.id === 'est_curso') el.value = '4° D';
+          else el.value = '';
+        });
+        for (const key of ['foto1', 'foto2']) {
+          photoMemory[key] = null;
+          await savePhotoDB(key, null);
+          const inp = document.getElementById(key + '_input');
+          if (inp) inp.value = '';
+          renderPhoto(key, null, false);
+        }
+        if (saveStateEl) saveStateEl.textContent = 'Formulario limpiado';
+      });
+
+      // Preparación completa de impresión (expande todos los inputs/textareas en azul #1D4ED8)
+      window.addEventListener('beforeprint', () => motor.preparePrintValues());
+      window.addEventListener('afterprint', () => motor.removePrintValues());
+      document.getElementById('printBtn').addEventListener('click', () => {
+        motor.preparePrintValues();
+        window.print();
+        setTimeout(() => motor.removePrintValues(), 500);
+      });
+    })();
+  </script>
+</body>
+</html>

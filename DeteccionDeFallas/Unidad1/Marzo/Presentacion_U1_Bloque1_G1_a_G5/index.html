@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentación Teórica · Bloque 1 (G-M6-01 a G-M6-05) · CILAN 2027</title>
+  <style>
+    :root {
+      --navy: #0F2D52;
+      --navy-dark: #091E3A;
+      --blue: #1B4F8A;
+      --blue-bright: #2563EB;
+      --sky: #E8F2FC;
+      --gold: #E6A817;
+      --gold-soft: #FEF3C7;
+      --ink: #0F172A;
+      --muted: #475569;
+      --paper: #FFFFFF;
+      --bg: #0B192C;
+      --border: #CBD5E1;
+      --ok: #0F766E;
+      --ok-bg: #ECFDF5;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Barra superior de presentación */
+    .deck-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: rgba(9, 30, 58, 0.96);
+      border-bottom: 3px solid var(--gold);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 100;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .bar-badge {
+      background: var(--gold);
+      color: #0F172A;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .bar-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #F8FAFC;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .bar-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FDE68A;
+      min-width: 68px;
+      text-align: center;
+    }
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ctrl-btn.gold { background: var(--gold); color: #0F172A; border-color: var(--gold); }
+    .ctrl-btn.gold:hover { background: #F5B82E; }
+
+    /* Barra de progreso inferior */
+    .progress-rail {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      z-index: 100;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38BDF8, var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    /* Panel índice lateral */
+    .toc-drawer {
+      position: fixed;
+      top: 52px;
+      left: 0;
+      bottom: 5px;
+      width: 340px;
+      max-width: 90vw;
+      background: #0F233F;
+      color: #F8FAFC;
+      border-right: 2px solid var(--gold);
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+      z-index: 120;
+      overflow-y: auto;
+      padding: 14px;
+      box-shadow: 8px 0 28px rgba(0, 0, 0, 0.45);
+    }
+    .toc-drawer.open { transform: translateX(0); }
+    .toc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .toc-head h3 { margin: 0; font-size: 15px; color: #FDE68A; }
+    .toc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #E2E8F0;
+      padding: 7px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .toc-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .toc-item.active {
+      background: rgba(230, 168, 23, 0.22);
+      border-color: var(--gold);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .toc-num {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FDE68A;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      min-width: 26px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* Escenario 16:9 */
+    .stage {
+      min-height: 100vh;
+      padding: 66px 24px 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide {
+      display: none;
+      width: min(1240px, 96vw);
+      min-height: min(695px, calc(100vh - 88px));
+      background: var(--paper);
+      border-radius: 14px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      flex-direction: column;
+      position: relative;
+      border: 1px solid #334155;
+    }
+    .slide.active { display: flex; }
+
+    /* Encabezado estándar de diapositiva */
+    .sl-head {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      color: #FFFFFF;
+      padding: 13px 24px;
+      border-bottom: 4px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .sl-head-left { min-width: 0; }
+    .sl-kicker {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #FDE68A;
+      font-weight: 800;
+    }
+    .sl-title {
+      margin: 2px 0 0 0;
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+    .sl-logos {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .mini-logo {
+      background: #FFFFFF;
+      border-radius: 7px;
+      padding: 3px 5px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-logo img { max-height: 36px; max-width: 58px; object-fit: contain; display: block; }
+
+    /* Cuerpo y pie de diapositiva */
+    .sl-body {
+      flex: 1;
+      padding: 18px 26px 14px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sl-foot {
+      padding: 7px 24px;
+      background: #F8FAFC;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .sl-foot strong { color: var(--navy); }
+
+    /* Portada (Slide 1) */
+    .slide.cover {
+      background: linear-gradient(145deg, #091E3A 0%, #0F2D52 55%, #1B4F8A 100%);
+      color: #FFFFFF;
+    }
+    .cover-wrap {
+      flex: 1;
+      padding: 30px 44px 24px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .cover-logo {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .cover-logo img { height: 70px; width: auto; display: block; object-fit: contain; }
+    .cover-school {
+      text-align: center;
+      flex: 1;
+    }
+    .cover-school .line1 {
+      font-size: 14px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 800;
+    }
+    .cover-school .line2 {
+      font-size: 16px;
+      color: #E0F2FE;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .cover-center {
+      text-align: center;
+      margin: 10px 0;
+    }
+    .cover-pill {
+      display: inline-block;
+      background: rgba(230, 168, 23, 0.22);
+      border: 1.5px solid var(--gold);
+      color: #FDE68A;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 5px 16px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .cover-title {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 0 auto 12px auto;
+      max-width: 960px;
+      color: #FFFFFF;
+    }
+    .cover-sub {
+      font-size: 19px;
+      color: #DBEAFE;
+      margin: 0 auto;
+      max-width: 820px;
+      line-height: 1.4;
+    }
+    .cover-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .cover-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-top: 3px solid var(--gold);
+      border-radius: 9px;
+      padding: 10px 10px;
+      text-align: center;
+    }
+    .cover-card .cc-code { font-size: 12px; font-weight: 800; color: #FDE68A; }
+    .cover-card .cc-name { font-size: 13.5px; font-weight: 700; color: #FFFFFF; margin-top: 3px; line-height: 1.25; }
+    .cover-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding-top: 12px;
+      font-size: 13.5px;
+      color: #CBD5E1;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Layouts internos */
+    .cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .cols-2-wide {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .cols-2-left-narrow {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+    .cols-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    /* Tarjetas y cajas */
+    .card {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .card.white { background: #FFFFFF; }
+    .card.sky { background: var(--sky); border-color: #93C5FD; }
+    .card.gold { background: var(--warn-bg); border-color: #F59E0B; }
+    .card.ok { background: var(--ok-bg); border-color: #10B981; }
+    .card.danger { background: var(--danger-bg); border-color: #EF4444; }
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 16.5px;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    .card.danger h3 { color: #991B1B; }
+    .card.gold h3 { color: #92400E; }
+    .card.ok h3 { color: #065F46; }
+
+    p { margin: 5px 0; font-size: 15.5px; line-height: 1.45; }
+    ul, ol { margin: 4px 0 4px 20px; padding: 0; font-size: 15px; line-height: 1.45; }
+    li { margin: 5px 0; }
+
+    .formula-banner {
+      background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+      border: 2px solid #2563EB;
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 6px 0;
+    }
+    .formula-banner small {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .callout-strip {
+      border-radius: 8px;
+      padding: 10px 14px;
+      border-left: 5px solid var(--blue);
+      background: var(--sky);
+      font-size: 14.5px;
+      line-height: 1.42;
+    }
+    .callout-strip.danger { border-left-color: var(--danger); background: var(--danger-bg); color: #7F1D1D; }
+    .callout-strip.warn { border-left-color: var(--warn); background: var(--warn-bg); color: #78350F; }
+    .callout-strip.ok { border-left-color: var(--ok); background: var(--ok-bg); color: #064E3B; }
+
+    /* Caja de esquemático */
+    .fig-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .fig-card img {
+      max-width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      border-radius: 6px;
+      cursor: zoom-in;
+      border: 1px solid #E2E8F0;
+    }
+    .fig-cap {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 7px;
+      font-style: italic;
+    }
+    svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    /* Tablas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #FFFFFF;
+    }
+    th, td {
+      border: 1px solid #94A3B8;
+      padding: 7px 9px;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .tag-blue { background: #DBEAFE; color: #1E40AF; }
+    .tag-green { background: #DCFCE7; color: #166534; }
+    .tag-gold { background: #FEF3C7; color: #92400E; }
+    .tag-red { background: #FEE2E2; color: #991B1B; }
+
+    /* Paso metodológico */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .step-box {
+      background: #F8FAFC;
+      border: 1.5px solid #93C5FD;
+      border-top: 4px solid var(--blue);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .step-num {
+      display: inline-block;
+      background: var(--navy);
+      color: #FDE68A;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+    .step-box h4 { margin: 0 0 4px 0; font-size: 15px; color: var(--navy); }
+    .step-box p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
+
+    /* Quiz oral en sala (Slide 17) */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .quiz-card {
+      background: #F8FAFC;
+      border: 1.5px solid #94A3B8;
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .quiz-q { font-weight: 700; font-size: 14.8px; color: var(--ink); margin: 0; }
+    .quiz-btn {
+      align-self: flex-start;
+      background: var(--blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .quiz-btn:hover { background: var(--navy); }
+    .quiz-ans {
+      display: none;
+      background: #ECFDF5;
+      border-left: 4px solid #0F766E;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: #064E3B;
+      font-weight: 600;
+    }
+    .quiz-card.revealed .quiz-ans { display: block; }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(9, 18, 34, 0.92);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 22px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: none;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    code {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Responsivo pantallas pequeñas (solo pantalla, nunca en impresión) */
+    @media screen and (max-width: 920px) {
+      .cols-2, .cols-2-wide, .cols-2-left-narrow, .cols-3, .cols-4, .steps-grid, .quiz-grid, .cover-cards {
+        grid-template-columns: 1fr;
+      }
+      .cover-title { font-size: 28px; }
+      .sl-title { font-size: 18px; }
+    }
+
+    /* IMPRESIÓN / PDF: TODAS LAS DIAPOSITIVAS VISIBLES, 1 POR HOJA HORIZONTAL */
+    @page {
+      size: letter landscape;
+      margin: 6mm;
+    }
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        height: auto !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .deck-bar, .progress-rail, .toc-drawer, .lightbox, .no-print, .quiz-btn {
+        display: none !important;
+      }
+      .stage {
+        display: block !important;
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+      .slide {
+        display: flex !important;
+        width: 266mm !important;
+        height: 196mm !important;
+        min-height: 196mm !important;
+        max-height: 196mm !important;
+        margin: 0 auto !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        border: 1.2px solid #94A3B8 !important;
+        overflow: hidden !important;
+        break-after: page;
+        page-break-after: always;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+      .sl-head { padding: 9px 18px !important; }
+      .sl-title { font-size: 18pt !important; }
+      .sl-body { padding: 12px 18px 10px 18px !important; gap: 8px !important; }
+      .sl-foot { padding: 5px 18px !important; font-size: 9pt !important; }
+      .card { padding: 10px 12px !important; }
+      .card h3 { font-size: 12.5pt !important; margin-bottom: 5px !important; }
+      p { font-size: 11pt !important; line-height: 1.36 !important; margin: 3px 0 !important; }
+      ul, ol { font-size: 10.6pt !important; line-height: 1.35 !important; }
+      li { margin: 3px 0 !important; }
+      .formula-banner { font-size: 14pt !important; padding: 7px 12px !important; margin: 4px 0 !important; }
+      .formula-banner small { font-size: 9.2pt !important; }
+      .callout-strip { font-size: 10.2pt !important; padding: 7px 11px !important; }
+      .fig-card img { max-height: 76mm !important; }
+      table { font-size: 9.6pt !important; }
+      th, td { padding: 4.5px 6px !important; }
+      .cover-wrap { padding: 20px 30px 16px 30px !important; }
+      .cover-title { font-size: 28pt !important; }
+      .cover-sub { font-size: 14pt !important; }
+      .quiz-ans { display: block !important; font-size: 9.5pt !important; padding: 5px 8px !important; }
+      .quiz-q { font-size: 10.5pt !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE NAVEGACIÓN -->
+  <header class="deck-bar no-print" role="toolbar" aria-label="Controles de presentación">
+    <div class="bar-left">
+      <button type="button" class="ctrl-btn" id="tocBtn" title="Índice de diapositivas (M)">☰ Índice</button>
+      <span class="bar-badge">CILAN · M6</span>
+      <span class="bar-title">Unidad 1 · Bloque Teórico 1: Fundamentos y Amplificadores Operacionales DC (G-M6-01 a G-M6-05)</span>
+    </div>
+    <div class="bar-controls">
+      <button type="button" class="ctrl-btn" id="prevBtn" title="Diapositiva anterior (←)">← Anterior</button>
+      <span class="bar-counter" id="slideCounter">1 / 18</span>
+      <button type="button" class="ctrl-btn gold" id="nextBtn" title="Siguiente diapositiva (→ o Espacio)">Siguiente →</button>
+      <button type="button" class="ctrl-btn" id="fsBtn" title="Pantalla completa (F)">⛶ Pantalla completa</button>
+      <button type="button" class="ctrl-btn" id="printBtn" title="Imprimir o exportar todas las diapositivas a PDF">🖨 Imprimir / PDF</button>
+    </div>
+  </header>
+
+  <!-- ÍNDICE DESPLEGABLE -->
+  <aside class="toc-drawer no-print" id="tocDrawer" aria-label="Índice de diapositivas">
+    <div class="toc-head">
+      <h3>Índice del Bloque Teórico 1</h3>
+      <button type="button" class="ctrl-btn" id="tocCloseBtn">✕</button>
+    </div>
+    <div id="tocList"></div>
+  </aside>
+
+  <!-- ESCENARIO PRINCIPAL -->
+  <main class="stage" id="deckStage">
+
+    <!-- ==================== SLIDE 1: PORTADA ==================== -->
+    <section class="slide cover active" data-title="Portada · Bloque Teórico 1 (G-M6-01 a G-M6-05)">
+      <div class="cover-wrap">
+        <div class="cover-top">
+          <div class="cover-logo">
+            <img src="escudo_cilan.png" alt="Escudo Colegio Industrial Las Nieves">
+          </div>
+          <div class="cover-school">
+            <div class="line1">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+            <div class="line2">Módulo Nº 6: Detección de Fallas Industriales (OA 2 · AE 0 y AE 1)</div>
+          </div>
+          <div class="cover-logo">
+            <img src="logo_electronica.png" alt="Logo Especialidad de Electrónica">
+          </div>
+        </div>
+
+        <div class="cover-center">
+          <span class="cover-pill">CLASE TEÓRICA DE SALA · BLOQUE 1 (GUÍAS G-M6-01 A G-M6-05)</span>
+          <h1 class="cover-title">Fundamentos de Laboratorio y Amplificadores Operacionales DC con LM358</h1>
+          <p class="cover-sub">
+            Alimentación simple y simétrica (±12 V), cálculo de Error %, configuraciones lineales y de conmutación, y método sistemático de detección de fallas en banco.
+          </p>
+
+          <div class="cover-cards">
+            <div class="cover-card">
+              <div class="cc-code">G-M6-01</div>
+              <div class="cc-name">Seguridad, ±12 V y Error %</div>
+            </div>
+            <div class="cover-card">
+              <div class="cc-code">G-M6-02 · Exp. 1</div>
+              <div class="cc-name">Amplificador No Inversor DC</div>
+            </div>
+            <div class="cover-card">
+              <div class="cc-code">G-M6-03 · Exp. 2</div>
+              <div class="cc-name">Amplificador Inversor DC</div>
+            </div>
+            <div class="cover-card">
+              <div class="cc-code">G-M6-04 · Exp. 3</div>
+              <div class="cc-name">Comparador de Voltaje</div>
+            </div>
+            <div class="cover-card">
+              <div class="cc-code">G-M6-05 · Exp. 4</div>
+              <div class="cc-name">Amplificador Restador</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cover-meta">
+          <span><strong>Curso:</strong> 4° Año Electrónica (4° D)</span>
+          <span><strong>Base teórica para:</strong> Guías GII 1 a 5 y Apunte Impreso Unidad 1</span>
+          <span><strong>Año Escolar 2027</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: RUTA Y EJE METODOLÓGICO ==================== -->
+    <section class="slide" data-title="Ruta del Bloque 1 y Eje Metodológico (Pasos 1–8)">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Organización del Módulo Nº 6 · Clases 1 a 5</div>
+          <h2 class="sl-title">Ruta de Trabajo y Eje Metodológico de Detección de Fallas</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="callout-strip">
+          <strong>Propósito del Bloque 1:</strong> antes de pasar a señales alternas (AC), filtros activos y microcontroladores, debemos dominar cómo <strong>predecir, medir, comparar y diagnosticar</strong> circuitos analógicos reales con el operacional <strong>LM358</strong>.
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-box">
+            <span class="step-num">Paso 1</span>
+            <h4>Comprender</h4>
+            <p>Identificar pines del LM358, tipo de fuente (+12 V o ±12 V), lazo y función de cada resistencia.</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">Paso 2</span>
+            <h4>Predecir</h4>
+            <p>Calcular ganancia, V<sub>out</sub>, umbral o diferencia teórica <em>antes</em> de energizar la protoboard.</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">Paso 3</span>
+            <h4>Implementar</h4>
+            <p>Medir componentes sin energía, calibrar la fuente en vacío y armar ordenadamente el circuito.</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">Paso 4</span>
+            <h4>Comprobar</h4>
+            <p>Medir nodos clave (Pin 8, Pin 4, Pin 3, Pin 2 y Pin 1) con punta negra en 0 V (GND).</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">Paso 5</span>
+            <h4>Comparar</h4>
+            <p>Calcular el Error (%) entre teoría y práctica; distinguir tolerancia normal de falla real.</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">Paso 6</span>
+            <h4>Diagnosticar</h4>
+            <p>Formular hipótesis con base en los voltajes medidos (¿saturó? ¿falta −12 V? ¿lazo abierto?).</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">Paso 7</span>
+            <h4>Corregir</h4>
+            <p>Desenergizar, corregir el componente o cableado defectuoso y volver a comprobar.</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">Paso 8</span>
+            <h4>Documentar GII</h4>
+            <p>Registrar tablas, evidencias fotográficas y conclusiones técnicas en la Guía GII y su respaldo <code>.json</code>.</p>
+          </div>
+        </div>
+
+        <div class="callout-strip ok">
+          <strong>Regla de oro en taller:</strong> nunca se energiza un circuito sin haber <strong>predicho</strong> qué voltajes deberían aparecer. Sin predicción previa, el multímetro solo muestra números sin significado diagnóstico.
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>CILAN · Electrónica 4° D</strong> · Módulo Nº 6: Detección de Fallas Industriales</span>
+        <span>Diapositiva 2 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: G-M6-01 SEGURIDAD ==================== -->
+    <section class="slide" data-title="G-M6-01 · Seguridad y Protocolo en Banco de Laboratorio">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-01 · Nivelación y Seguridad</div>
+          <h2 class="sl-title">Protocolo de Seguridad Eléctrica y Buenas Prácticas de Montaje</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2">
+          <div class="card ok">
+            <h3>Lista obligatoria ANTES de presionar ON en la fuente</h3>
+            <ol>
+              <li><strong>Ajuste en vacío:</strong> regular el voltaje (+12 V o ±12 V) con los cables desconectados de la protoboard y confirmarlo con el multímetro.</li>
+              <li><strong>Limitación de corriente:</strong> fijar límite de protección en <strong>~150 mA</strong> para evitar quemar integrados ante un corto accidental.</li>
+              <li><strong>Revisión de pines del LM358:</strong> confirmar muesca/punto del Pin 1, <strong>Pin 8 = +12 V</strong> y <strong>Pin 4 = GND o −12 V</strong> según la guía.</li>
+              <li><strong>Medición óhmica sin energía:</strong> las resistencias (Ω) y continuidad se miden <strong>siempre</strong> con la fuente apagada y el componente aislado.</li>
+              <li><strong>Referencias comunes:</strong> todas las fuentes y la punta negra (COM) del multímetro comparten el mismo nodo <strong>0 V (GND)</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="card danger">
+            <h3>4 errores frecuentes que dañan el circuito o falsifican mediciones</h3>
+            <ul>
+              <li><strong>Invertir alimentación (Pin 8 ↔ Pin 4):</strong> conectar −12 V al Pin 8 o +12 V al Pin 4 destruye instantáneamente el LM358 (calentamiento inmediato).</li>
+              <li><strong>Confundir LM358 con LM741:</strong> en el LM741 la alimentación positiva es Pin 7 y la salida es Pin 6; en el <strong>LM358</strong> es <strong>Pin 8 (+Vcc)</strong> y <strong>Pin 1 (Vout)</strong>.</li>
+              <li><strong>Conectar LED sin resistencia limitadora:</strong> un LED directo a Pin 1 (+10,5 V) se quema de golpe y sobrecarga la salida del operacional.</li>
+              <li><strong>Medir voltajes con las puntas en terminal de corriente (A/mA):</strong> provoca cortocircuito en el nodo y funde el fusible del multímetro.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout-strip warn">
+          <strong>Acción inmediata ante olor a quemado, consumo disparado o integrado caliente:</strong> apaga la fuente (OFF) en el acto, no toques el chip con los dedos y revisa Pin 8, Pin 4 y posibles cortos en los rieles de la protoboard.
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-01</strong> · Seguridad, Alimentación y Error %</span>
+        <span>Diapositiva 3 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: G-M6-01 FUENTE SIMPLE VS SIMÉTRICA ==================== -->
+    <section class="slide" data-title="G-M6-01 · Fuente Simple (+12 V / 0 V) vs Fuente Simétrica (±12 V)">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-01 · Alimentación en Electrónica Analógica</div>
+          <h2 class="sl-title">Alimentación Simple (+12 V / 0 V) vs Fuente Simétrica (±12 V)</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2">
+          <div class="card white">
+            <h3>Fuente Simple (+12 V y 0 V / GND)</h3>
+            <svg viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama fuente simple +12V y 0V">
+              <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+                <rect x="20" y="25" width="135" height="125" rx="10" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="2"/>
+                <text x="87" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">CANAL 1 (B1)</text>
+                <text x="87" y="78" text-anchor="middle" font-size="18" font-weight="900" fill="#1D4ED8">12,0 V DC</text>
+                <circle cx="136" cy="108" r="10" fill="#DC2626"/>
+                <text x="136" y="112" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">+</text>
+                <circle cx="136" cy="136" r="10" fill="#111827"/>
+                <text x="136" y="140" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">−</text>
+                <!-- Cables sin cruzar texto -->
+                <polyline points="146,108 178,108 178,68 205,68" fill="none" stroke="#DC2626" stroke-width="3.5"/>
+                <polyline points="146,136 178,136 178,118 205,118" fill="none" stroke="#111827" stroke-width="3.5"/>
+                <!-- Bloques salida -->
+                <rect x="205" y="52" width="158" height="32" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+                <text x="284" y="73" text-anchor="middle" font-size="13" font-weight="800" fill="#991B1B">+12 V → Pin 8 (+Vcc)</text>
+                <rect x="205" y="102" width="158" height="32" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="1.5"/>
+                <text x="284" y="123" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">0 V (GND) → Pin 4</text>
+              </g>
+            </svg>
+            <ul>
+              <li>La salida V<sub>out</sub> solo puede moverse entre <strong>~0 V y ~+10,5 V</strong>.</li>
+              <li><strong>¿En qué guías se usa?</strong> <strong>G-M6-02</strong> (No Inversor DC) y <strong>G-M6-04</strong> (Comparador con LED).</li>
+            </ul>
+          </div>
+
+          <div class="card white">
+            <h3>Fuente Simétrica (±12 V respecto a 0 V / GND)</h3>
+            <svg viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama fuente simétrica +12V, 0V y -12V">
+              <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+                <rect x="12" y="12" width="122" height="70" rx="8" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="2"/>
+                <text x="64" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F2D52">CH1 (+12 V)</text>
+                <circle cx="118" cy="30" r="8.5" fill="#DC2626"/><text x="118" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFF">+</text>
+                <circle cx="118" cy="64" r="8.5" fill="#111827"/><text x="118" y="68" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFF">−</text>
+
+                <rect x="12" y="102" width="122" height="70" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="2"/>
+                <text x="64" y="142" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">CH2 (−12 V)</text>
+                <circle cx="118" cy="120" r="8.5" fill="#DC2626"/><text x="118" y="124" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFF">+</text>
+                <circle cx="118" cy="154" r="8.5" fill="#047857"/><text x="118" y="158" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFF">−</text>
+
+                <!-- +12V limpio -->
+                <polyline points="127,30 205,30" fill="none" stroke="#DC2626" stroke-width="3.2"/>
+                <!-- Puente central GND limpio -->
+                <polyline points="127,64 166,64 166,120 127,120" fill="none" stroke="#111827" stroke-width="3.2"/>
+                <circle cx="166" cy="92" r="5" fill="#111827"/>
+                <line x1="166" y1="92" x2="205" y2="92" stroke="#111827" stroke-width="3.2"/>
+                <!-- -12V limpio -->
+                <polyline points="127,154 205,154" fill="none" stroke="#047857" stroke-width="3.2"/>
+
+                <rect x="205" y="14" width="165" height="32" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+                <text x="287" y="35" text-anchor="middle" font-size="12.5" font-weight="800" fill="#991B1B">+12 V → Pin 8 (+Vcc)</text>
+                <rect x="205" y="76" width="165" height="32" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="1.5"/>
+                <text x="287" y="97" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F172A">0 V (GND común)</text>
+                <rect x="205" y="138" width="165" height="32" rx="6" fill="#D1FAE5" stroke="#047857" stroke-width="1.5"/>
+                <text x="287" y="159" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">−12 V → Pin 4 (−Vcc)</text>
+              </g>
+            </svg>
+            <ul>
+              <li>Se forma uniendo <strong>(−) de CH1 con (+) de CH2</strong> como referencia <strong>0 V (GND)</strong>. Entre +12 V y −12 V hay 24 V totales.</li>
+              <li><strong>¿En qué guías se usa?</strong> <strong>G-M6-03</strong> (Inversor DC) y <strong>G-M6-05</strong> (Restador).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout-strip danger">
+          <strong>Error crítico al cambiar de guía:</strong> en G-M6-02 y G-M6-04 el Pin 4 va a <strong>0 V (GND)</strong>; en G-M6-03 y G-M6-05 el Pin 4 va a <strong>−12 V</strong>. Revisa SIEMPRE el esquemático antes de conectar la fuente.
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-01</strong> · Alimentación Simple y Simétrica ±12 V</span>
+        <span>Diapositiva 4 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: G-M6-01 ERROR PORCENTUAL ==================== -->
+    <section class="slide" data-title="G-M6-01 · Tolerancia, Error Porcentual y Criterio Técnico">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-01 · Contrastación Teoría vs Práctica</div>
+          <h2 class="sl-title">Tolerancia de Componentes, Error Porcentual e Informe GII</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="formula-banner">
+          Error (%) = ( | V<sub>medido</sub> − V<sub>teórico</sub> | / | V<sub>teórico</sub> | ) × 100
+          <small>Siempre en valor absoluto; compara la desviación experimental respecto a tu cálculo teórico previo</small>
+        </div>
+
+        <div class="cols-2">
+          <div class="card sky">
+            <h3>Ejemplo resuelto de laboratorio (Exp. 1)</h3>
+            <p>En un amplificador no inversor (R1 = 10 kΩ, R<sub>F</sub> = 47 kΩ), para V<sub>in</sub> = 1,00 V se calcula <strong>V<sub>teórico</sub> = 5,70 V</strong>. En protoboard se mide <strong>V<sub>medido</sub> = 5,58 V</strong>:</p>
+            <ul>
+              <li>Diferencia absoluta: <code>|5,58 − 5,70| = 0,12 V</code></li>
+              <li>Razón relativa: <code>0,12 / 5,70 = 0,02105</code></li>
+              <li><strong>Error (%) = 2,11 %</strong> → circuito operando correctamente dentro de tolerancias.</li>
+            </ul>
+            <p style="margin-top:6px;"><em>Tip técnico:</em> si mides primero R1 y R<sub>F</sub> reales con óhmetro y calculas la <strong>ganancia ajustada</strong>, el Error % suele bajar por debajo de 1%.</p>
+          </div>
+
+          <div class="card white">
+            <h3>¿Cómo interpretar el Error % para detectar fallas?</h3>
+            <table>
+              <thead>
+                <tr><th>Rango de Error %</th><th>Interpretación técnica en banco</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center"><span class="tag tag-green">0% – 5%</span></td>
+                  <td><strong>Normal:</strong> atribuible a tolerancia de resistencias (±5%), ajuste fino de fuente y offset del LM358.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><span class="tag tag-gold">5% – 10%</span></td>
+                  <td><strong>Revisar:</strong> comprobar valores reales de resistencias, posible efecto de carga o lectura de V<sub>in</sub>.</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center"><span class="tag tag-red">&gt; 10% o signo opuesto</span></td>
+                  <td><strong>Falla probable o saturación:</strong> revisar resistencia equivocada, cable flojo, falta de −12 V o tope de salida.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-01</strong> · Error Porcentual y Evidencia GII</span>
+        <span>Diapositiva 5 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: ANATOMÍA LM358 Y REGLAS DE ORO ==================== -->
+    <section class="slide" data-title="El Amplificador Operacional LM358: Pines y Reglas de Oro">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Fundamento Transversal · Unidad 1</div>
+          <h2 class="sl-title">Anatomía del LM358 (DIP-8) y las 2 Reglas de Oro en Lazo Cerrado</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2-left-narrow">
+          <div class="fig-card">
+            <svg viewBox="-46 0 452 255" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pinout LM358 DIP-8 completo">
+              <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+                <text x="180" y="20" text-anchor="middle" fill="#0F2D52" font-weight="800" font-size="15">LM358 · Encapsulado DIP-8 (Doble AO)</text>
+                <rect x="115" y="42" width="130" height="168" rx="9" fill="#1E293B" stroke="#0F172A" stroke-width="2.2"/>
+                <path d="M 164 42 A 16 16 0 0 0 196 42" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
+                <circle cx="132" cy="60" r="5" fill="#FDE68A"/>
+                <text x="180" y="126" text-anchor="middle" fill="#FFFFFF" font-weight="900" font-size="18">LM358</text>
+                <text x="180" y="146" text-anchor="middle" fill="#93C5FD" font-size="11.5">Usamos U1:A (Pines 1–3)</text>
+                <text x="180" y="164" text-anchor="middle" fill="#FDE68A" font-size="11">Compatible con TL082</text>
+
+                <!-- Pines 1-4 -->
+                <rect x="97" y="60" width="18" height="15" rx="2" fill="#2563EB"/><text x="106" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">1</text>
+                <text x="90" y="72" text-anchor="end" font-size="12" font-weight="800" fill="#1D4ED8">Vout A (Salida)</text>
+
+                <rect x="97" y="99" width="18" height="15" rx="2" fill="#0F766E"/><text x="106" y="111" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">2</text>
+                <text x="90" y="111" text-anchor="end" font-size="12" font-weight="800" fill="#0F766E">IN− A (Inversora)</text>
+
+                <rect x="97" y="138" width="18" height="15" rx="2" fill="#B45309"/><text x="106" y="150" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">3</text>
+                <text x="90" y="150" text-anchor="end" font-size="12" font-weight="800" fill="#B45309">IN+ A (No Inversora)</text>
+
+                <rect x="97" y="177" width="18" height="15" rx="2" fill="#111827"/><text x="106" y="189" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">4</text>
+                <text x="90" y="189" text-anchor="end" font-size="12" font-weight="800" fill="#111827">GND o −Vcc (−12 V)</text>
+
+                <!-- Pines 8-5 -->
+                <rect x="245" y="60" width="18" height="15" rx="2" fill="#DC2626"/><text x="254" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">8</text>
+                <text x="270" y="72" text-anchor="start" font-size="12" font-weight="800" fill="#DC2626">+Vcc (+12 V)</text>
+
+                <rect x="245" y="99" width="18" height="15" rx="2" fill="#E2E8F0" stroke="#94A3B8"/><text x="254" y="111" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">7</text>
+                <text x="270" y="111" text-anchor="start" font-size="11" fill="#64748B">Vout B (2° AO)</text>
+
+                <rect x="245" y="138" width="18" height="15" rx="2" fill="#E2E8F0" stroke="#94A3B8"/><text x="254" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">6</text>
+                <text x="270" y="150" text-anchor="start" font-size="11" fill="#64748B">IN− B (2° AO)</text>
+
+                <rect x="245" y="177" width="18" height="15" rx="2" fill="#E2E8F0" stroke="#94A3B8"/><text x="254" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">5</text>
+                <text x="270" y="189" text-anchor="start" font-size="11" fill="#64748B">IN+ B (2° AO)</text>
+
+                <text x="180" y="236" text-anchor="middle" fill="#B91C1C" font-weight="800" font-size="11.5">¡NO es un LM741! En LM358 la salida es Pin 1 y +Vcc es Pin 8</text>
+              </g>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card sky">
+              <h3>Reglas de Oro en Lazo Cerrado (con R<sub>F</sub> en Pin 1 → Pin 2)</h3>
+              <ol>
+                <li><strong>Corriente de entrada nula (<code>I<sub>+</sub> ≈ I<sub>−</sub> ≈ 0</code>):</strong> por su altísima impedancia de entrada, casi no entra corriente a Pin 2 ni a Pin 3. Toda la corriente fluye por las resistencias externas.</li>
+                <li><strong>Cortocircuito virtual (<code>V<sub>+</sub> ≈ V<sub>−</sub></code>):</strong> mientras el operacional <strong>no esté saturado</strong>, la realimentación negativa obliga a que Pin 2 iguale a Pin 3.</li>
+              </ol>
+            </div>
+
+            <div class="card gold">
+              <h3>¿Cuándo se ROMPE la igualdad <code>V<sub>+</sub> ≈ V<sub>−</sub></code>?</h3>
+              <ul>
+                <li><strong>En lazo abierto (Comparador, Exp. 3):</strong> no hay R<sub>F</sub>, por lo que V<sub>+</sub> y V<sub>−</sub> son independientes.</li>
+                <li><strong>Al llegar a saturación:</strong> el LM358 no puede superar ~<code>+Vcc − 1,5 V</code> (~+10,5 V) ni bajar de su riel inferior (<code>0 V</code> o <code>−12 V</code>).</li>
+                <li><strong>Ante una falla física:</strong> R<sub>F</sub> abierta, alimentación ausente o Pin 2 en corto. ¡Por eso medir Pin 3 vs Pin 2 es el mejor indicador de diagnóstico!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Fundamento LM358</strong> · Base de las Experiencias 1 a 4</span>
+        <span>Diapositiva 6 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: G-M6-02 EXP 1 NO INVERSOR ==================== -->
+    <section class="slide" data-title="G-M6-02 (Exp. 1) · Amplificador No Inversor DC">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-02 · Experiencia 1 (Alimentación Simple +12 V / 0 V)</div>
+          <h2 class="sl-title">Amplificador No Inversor DC: Conservación de Polaridad y Ganancia</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2-wide">
+          <div class="fig-card">
+            <img src="esquematico_exp1.png" alt="Esquemático Experiencia 1 Amplificador No Inversor DC LM358">
+            <div class="fig-cap">Figura Exp. 1 (Proteus): LM358 con B1 = +12 V (Pin 8), Pin 4 = GND, B2 = V<sub>in</sub> → R2 (10 kΩ) → Pin 3 (+), R1 = 10 kΩ, R<sub>F</sub> = 47 kΩ y R<sub>L</sub> = 10 kΩ. Clic para ampliar.</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="formula-banner">
+              A<sub>v</sub> = 1 + ( R<sub>F</sub> / R1 ) = 1 + (47k / 10k) = +5,7
+              <small>Ganancia siempre positiva y mayor o igual a 1 (nunca atenúa)</small>
+            </div>
+            <div class="card white">
+              <h3>¿Cómo funciona paso a paso?</h3>
+              <ul>
+                <li>La señal V<sub>in</sub> entra por el <strong>Pin 3 (+)</strong> → la salida conserva exactamente la <strong>misma polaridad</strong>.</li>
+                <li>R<sub>F</sub> y R1 forman un divisor de tensión desde Pin 1 hacia Pin 2: <code>V<sub>−</sub> = V<sub>out</sub> · R1 / (R1 + R<sub>F</sub>)</code>.</li>
+                <li>Como la realimentación fuerza <code>V<sub>−</sub> ≈ V<sub>+</sub> = V<sub>in</sub></code>, resulta <code>V<sub>out</sub> = [1 + (R<sub>F</sub> / R1)] · V<sub>in</sub></code>.</li>
+                <li><strong>Cálculos clave de la guía:</strong>
+                  <br>• V<sub>in</sub> = 0,50 V ⇒ <strong>2,85 V</strong> &nbsp;|&nbsp; • V<sub>in</sub> = 1,00 V ⇒ <strong>5,70 V</strong> &nbsp;|&nbsp; • V<sub>in</sub> = 1,50 V ⇒ <strong>8,55 V</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-02 · Experiencia 1</strong> · Amplificador No Inversor DC</span>
+        <span>Diapositiva 7 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: G-M6-02 SATURACIÓN Y DIAGNÓSTICO ==================== -->
+    <section class="slide" data-title="G-M6-02 (Exp. 1) · Saturación Positiva y Diagnóstico">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-02 · Experiencia 1 · Análisis y Fallas</div>
+          <h2 class="sl-title">Región Lineal vs Saturación Positiva del LM358 y Falla Típica</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2">
+          <div class="fig-card">
+            <svg viewBox="0 0 430 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Curva de transferencia Vout vs Vin del amplificador no inversor LM358">
+              <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+                <text x="225" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F2D52">Curva Vout vs Vin (Av = +5,7 · Vcc = +12 V)</text>
+                <!-- Zona lineal / saturación -->
+                <rect x="55" y="32" width="242" height="198" fill="#EFF6FF"/>
+                <rect x="297" y="32" width="113" height="198" fill="#FEF2F2"/>
+                <text x="175" y="50" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E40AF">REGIÓN LINEAL (V+ ≈ V−)</text>
+                <text x="353" y="50" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B91C1C">SATURACIÓN</text>
+                <!-- Ejes -->
+                <line x1="55" y1="230" x2="412" y2="230" stroke="#0F172A" stroke-width="2"/>
+                <line x1="55" y1="30" x2="55" y2="230" stroke="#0F172A" stroke-width="2"/>
+                <!-- Línea +12V -->
+                <line x1="55" y1="68" x2="410" y2="68" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,4"/>
+                <text x="60" y="63" font-size="10.5" font-weight="700" fill="#475569">+Vcc = +12,0 V (fuente)</text>
+                <!-- Línea ideal punteada -->
+                <line x1="55" y1="230" x2="380" y2="38" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6,4"/>
+                <!-- Curva real LM358 -->
+                <polyline points="55,230 120,192 185,153 250,115 297,88 380,88" fill="none" stroke="#1D4ED8" stroke-width="3.5"/>
+                <!-- Puntos -->
+                <circle cx="120" cy="192" r="4.5" fill="#1D4ED8"/><text x="124" y="205" font-size="10" fill="#1E3A8A">2,85 V</text>
+                <circle cx="185" cy="153" r="4.5" fill="#1D4ED8"/><text x="190" y="165" font-size="10" fill="#1E3A8A">5,70 V</text>
+                <circle cx="250" cy="115" r="4.5" fill="#1D4ED8"/><text x="253" y="128" font-size="10" fill="#1E3A8A">8,55 V</text>
+                <circle cx="315" cy="88" r="5" fill="#DC2626"/>
+                <circle cx="380" cy="88" r="5" fill="#DC2626"/>
+                <text x="348" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#B91C1C">Techo ~10,5 V</text>
+                <!-- Marcas X -->
+                <text x="120" y="246" text-anchor="middle" font-size="10.5" fill="#334155">0,5 V</text>
+                <text x="185" y="246" text-anchor="middle" font-size="10.5" fill="#334155">1,0 V</text>
+                <text x="250" y="246" text-anchor="middle" font-size="10.5" fill="#334155">1,5 V</text>
+                <text x="315" y="246" text-anchor="middle" font-size="10.5" fill="#B91C1C" font-weight="700">2,0 V</text>
+                <text x="380" y="246" text-anchor="middle" font-size="10.5" fill="#B91C1C" font-weight="700">2,5 V</text>
+                <text x="235" y="266" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F2D52">Voltaje de entrada Vin (V)</text>
+                <text x="22" y="135" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F2D52" transform="rotate(-90 22 135)">Vout (V)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card gold">
+              <h3>¿Por qué satura en ~10,5 V y no en 14,25 V?</h3>
+              <ul>
+                <li>Ningún amplificador puede entregar más voltaje que su propia fuente (+12 V).</li>
+                <li>Además, el LM358 <strong>no es rail-to-rail positivo</strong>: pierde ~1,5 V internos en su etapa de salida → techo real en <strong>~10,5 V</strong>.</li>
+                <li>Al saturar con V<sub>in</sub> = 2,0 V o 2,5 V, el divisor solo devuelve <code>V<sub>−</sub> ≈ 10,5 × (10/57) ≈ 1,84 V</code> → <strong>se pierde V<sub>+</sub> ≈ V<sub>−</sub></strong>.</li>
+              </ul>
+            </div>
+
+            <div class="card danger">
+              <h3>Caso diagnóstico clave (G-M6-02 · P11)</h3>
+              <p><strong>Síntoma:</strong> V<sub>in</sub> = 1,00 V, Pin 3 (+) = 1,00 V, <strong>Pin 2 (−) = 0,00 V</strong> y <strong>Pin 1 (V<sub>out</sub>) = +10,6 V</strong>.</p>
+              <p><strong>Causa raíz:</strong> <strong>R<sub>F</sub> abierta / desconectada</strong> (o Pin 2 en corto a GND). Al abrirse el lazo, el AO opera como comparador en saturación positiva.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-02 · Experiencia 1</strong> · Curva de Transferencia y Diagnóstico</span>
+        <span>Diapositiva 8 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: G-M6-03 EXP 2 INVERSOR ==================== -->
+    <section class="slide" data-title="G-M6-03 (Exp. 2) · Amplificador Inversor DC y Tierra Virtual">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-03 · Experiencia 2 (Fuente Simétrica ±12 V)</div>
+          <h2 class="sl-title">Amplificador Inversor DC: Tierra Virtual e Inversión de Polaridad</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2-wide">
+          <div class="fig-card">
+            <img src="esquematico_exp2.png" alt="Esquemático Experiencia 2 Amplificador Inversor DC LM358 ±12V">
+            <div class="fig-cap">Figura Exp. 2 (Proteus): LM358 con B1 = +12 V (Pin 8), B3 = −12 V (Pin 4), Pin 3 (+) a GND, R1 = 10 kΩ, R<sub>F</sub> = 47 kΩ y R<sub>L</sub> = 10 kΩ. Clic para ampliar.</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="formula-banner">
+              A<sub>v</sub> = − ( R<sub>F</sub> / R1 ) = − (47k / 10k) = −4,7
+              <small>Sin el término +1 y con signo negativo (invierte polaridad)</small>
+            </div>
+            <div class="card white">
+              <h3>Física del signo negativo y tierra virtual</h3>
+              <ul>
+                <li><strong>Tierra virtual (Pin 2 ≈ 0,00 V):</strong> Pin 3 (+) va a 0 V y la realimentación fuerza V<sub>−</sub> ≈ V<sub>+</sub> = 0 V. <em>¡Nunca pongas un cable físico de Pin 2 a GND!</em></li>
+                <li><strong>Corriente por R1 y R<sub>F</sub>:</strong> con V<sub>in</sub> positivo circula <code>I = V<sub>in</sub> / R1</code> hacia Pin 2. Como no entra corriente al Pin 2, toda sigue por R<sub>F</sub> obligando a Pin 1 a ser negativo: <code>V<sub>out</sub> = −I · R<sub>F</sub></code>.</li>
+                <li><strong>Cálculos clave de la guía:</strong>
+                  <br>+0,50 V ⇒ <strong>−2,35 V</strong> &nbsp;|&nbsp; +1,00 V ⇒ <strong>−4,70 V</strong> &nbsp;|&nbsp; +1,50 V ⇒ <strong>−7,05 V</strong> &nbsp;|&nbsp; +2,00 V ⇒ <strong>−9,40 V</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-03 · Experiencia 2</strong> · Amplificador Inversor DC (±12 V)</span>
+        <span>Diapositiva 9 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: G-M6-03 CONTRASTE Y FALLA ==================== -->
+    <section class="slide" data-title="G-M6-03 (Exp. 2) · No Inversor vs Inversor y Diagnóstico">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-03 · Experiencia 2 · Comparación y Diagnóstico</div>
+          <h2 class="sl-title">No Inversor vs Inversor (Mismas Resistencias) y Falla por Falta de −12 V</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Criterio Técnico</th>
+              <th>Exp. 1 · No Inversor (G-M6-02)</th>
+              <th>Exp. 2 · Inversor (G-M6-03)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Entrada de señal V<sub>in</sub></strong></td>
+              <td>Pin 3 (+) · Conserva polaridad</td>
+              <td>Pin 2 (−) vía R1 (Pin 3 en 0 V) · Invierte polaridad</td>
+            </tr>
+            <tr>
+              <td><strong>Fórmula y valor (10 kΩ / 47 kΩ)</strong></td>
+              <td><code>A<sub>v</sub> = 1 + R<sub>F</sub>/R1 = +5,7</code></td>
+              <td><code>A<sub>v</sub> = −R<sub>F</sub>/R1 = −4,7</code></td>
+            </tr>
+            <tr>
+              <td><strong>¿Puede atenuar (|A<sub>v</sub>| &lt; 1)?</strong></td>
+              <td>No (mínimo A<sub>v</sub> = +1)</td>
+              <td><strong>Sí</strong>, cuando R<sub>F</sub> &lt; R1</td>
+            </tr>
+            <tr>
+              <td><strong>Alimentación en Pin 4</strong></td>
+              <td>Simple: Pin 4 = 0 V (GND)</td>
+              <td><strong>Simétrica ±12 V:</strong> Pin 4 = −12 V obligatorio</td>
+            </tr>
+            <tr>
+              <td><strong>Saturación con entrada alta</strong></td>
+              <td>Techo positivo ~+10,5 V (en 2,0–2,5 V)</td>
+              <td>Tope negativo ~−11,5 V en LM358 (en V<sub>in</sub> = +3,00 V)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="cols-2">
+          <div class="card gold">
+            <h3>¿Qué pasa en V<sub>in</sub> = +3,00 V (saturación negativa)?</h3>
+            <p>La fórmula ideal daría <code>−14,10 V</code>, pero choca contra <code>−12 V</code> (≈ −11,3 a −11,9 V en LM358). Al saturar, Pin 2 ya no logra mantenerse en 0 V y sube a un valor positivo (~+0,46 V): <strong>se pierde la tierra virtual</strong>.</p>
+          </div>
+          <div class="card danger">
+            <h3>Caso diagnóstico clave (G-M6-03 · P11)</h3>
+            <p><strong>Síntoma:</strong> V<sub>in</sub> = +1,00 V, Pin 8 = +12 V, <strong>Pin 4 = 0,00 V</strong>, <strong>Pin 2 = +0,82 V</strong> y <strong>V<sub>out</sub> = +0,03 V</strong>.</p>
+            <p><strong>Causa raíz:</strong> falta <strong>−12 V en Pin 4</strong>. V<sub>out</sub> queda trabada en ~0 V y el divisor R1–R<sub>F</sub> deja Pin 2 en <code>1,00 × 47/57 ≈ +0,82 V</code>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-03 · Experiencia 2</strong> · Contraste y Diagnóstico</span>
+        <span>Diapositiva 10 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: G-M6-04 EXP 3 COMPARADOR ==================== -->
+    <section class="slide" data-title="G-M6-04 (Exp. 3) · Comparador de Voltaje en Lazo Abierto">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-04 · Experiencia 3 (Alimentación Simple +12 V / 0 V · Sin RF)</div>
+          <h2 class="sl-title">Comparador de Voltaje: Lazo Abierto, Divisor de Umbral y LED</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2-wide">
+          <div class="fig-card">
+            <img src="esquematico_exp3.png" alt="Esquemático Experiencia 3 Comparador de Voltaje LM358">
+            <div class="fig-cap">Figura Exp. 3 (Proteus): LM358 sin R<sub>F</sub>, B1 = +12 V (Pin 8), Pin 4 = GND, divisor R1 = 10 kΩ / R2 = 22 kΩ en Pin 2 (−), potenciómetro RV1 en Pin 3 (+), LED D1 + R3 = 1 kΩ en Pin 1. Clic para ampliar.</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:9px;">
+            <div class="formula-banner">
+              V<sub>umbral</sub> (Pin 2) = 12 V · 22k / (10k + 22k) = 8,25 V
+              <small>Corresponde al 68,75% del giro del potenciómetro RV1</small>
+            </div>
+            <div class="card white">
+              <h3>Regla binaria de conmutación (Interruptor)</h3>
+              <ul>
+                <li><strong>Sin R<sub>F</sub> (lazo abierto):</strong> ganancia interna ~100 000 V/V → <strong>NO se cumple V<sub>+</sub> ≈ V<sub>−</sub></strong>.</li>
+                <li><strong>Si V<sub>+</sub> &gt; 8,25 V:</strong> salida salta a <strong>ALTO (~+10,5 V)</strong> → <strong>LED D1 ON</strong>.</li>
+                <li><strong>Si V<sub>+</sub> &lt; 8,25 V:</strong> salida cae a <strong>BAJO (~0,0 V)</strong> → <strong>LED D1 OFF</strong> (no baja a −12 V porque Pin 4 está en 0 V).</li>
+                <li><strong>Nota de lectura de la figura:</strong> en Proteus el rótulo <code>Vref</code> quedó sobre RV1 (Pin 3, variable); el <strong>umbral fijo (8,25 V)</strong> está en Pin 2.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-04 · Experiencia 3</strong> · Comparador de Voltaje con LM358</span>
+        <span>Diapositiva 11 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: G-M6-04 CURVA, LED Y FALLAS ==================== -->
+    <section class="slide" data-title="G-M6-04 (Exp. 3) · Curva Escalón, Protección del LED y Fallas">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-04 · Experiencia 3 · Análisis y Diagnóstico</div>
+          <h2 class="sl-title">Transición Brusca en el Umbral, Corriente de LED y Doble Falla Típica</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2">
+          <div class="fig-card">
+            <svg viewBox="0 0 430 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Curva escalón de conmutación del comparador LM358">
+              <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+                <text x="225" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F2D52">Característica de Conmutación (Vout vs V+)</text>
+                <rect x="55" y="34" width="232" height="190" fill="#F1F5F9"/>
+                <rect x="287" y="34" width="123" height="190" fill="#ECFDF5"/>
+                <text x="171" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">V+ &lt; 8,25 V → LED OFF</text>
+                <text x="350" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065F46">V+ &gt; 8,25 V → LED ON</text>
+                <!-- Ejes -->
+                <line x1="55" y1="224" x2="412" y2="224" stroke="#0F172A" stroke-width="2"/>
+                <line x1="55" y1="32" x2="55" y2="224" stroke="#0F172A" stroke-width="2"/>
+                <!-- Umbral vertical -->
+                <line x1="287" y1="34" x2="287" y2="224" stroke="#B45309" stroke-width="2" stroke-dasharray="6,4"/>
+                <!-- Escalón -->
+                <polyline points="55,221 287,221 287,82 405,82" fill="none" stroke="#1D4ED8" stroke-width="3.8"/>
+                <!-- Punto 38% -->
+                <circle cx="184" cy="221" r="5" fill="#475569"/>
+                <text x="184" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">38% = 4,56 V (Fig. 1)</text>
+                <!-- Etiquetas salida -->
+                <text x="348" y="75" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">ALTO ≈ +10,5 V</text>
+                <text x="95" y="214" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">BAJO ≈ 0 V</text>
+                <!-- Marcas X -->
+                <text x="55" y="241" text-anchor="middle" font-size="10.5">0 V</text>
+                <text x="184" y="241" text-anchor="middle" font-size="10.5">4,56 V</text>
+                <text x="287" y="241" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">8,25 V (68,75%)</text>
+                <text x="405" y="241" text-anchor="middle" font-size="10.5">12 V</text>
+                <text x="235" y="261" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F2D52">Voltaje del cursor RV1 en Pin 3 (V+)</text>
+                <text x="22" y="130" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F2D52" transform="rotate(-90 22 130)">Vout Pin 1 (V)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card sky">
+              <h3>Protección del LED y Comparador Inversor</h3>
+              <ul>
+                <li><strong>Corriente por D1 (azul, V<sub>F</sub> ≈ 3,0 V):</strong> <code>I<sub>LED</sub> = (10,5 − 3,0) / 1 kΩ = 7,5 mA</code> (segura para el LED y para el LM358).</li>
+                <li><strong>Si intercambias Pin 3 y Pin 2:</strong> pasa a <strong>comparador inversor</strong> (LED enciende cuando RV1 está <em>por debajo</em> de 8,25 V).</li>
+              </ul>
+            </div>
+
+            <div class="card danger">
+              <h3>Caso de doble falla típica (G-M6-04 · P11)</h3>
+              <p><strong>Síntoma:</strong> Pin 8 = +12 V, Pin 4 = 0 V, <strong>Pin 2 = 3,75 V</strong>, Pin 3 = 6,00 V, <strong>V<sub>out</sub> = +10,5 V</strong> pero <strong>LED D1 apagado</strong>.</p>
+              <ol>
+                <li><strong>Falla 1:</strong> R1 (10 kΩ) y R2 (22 kΩ) quedaron <strong>intercambiadas</strong> → <code>12 × 10 / 32 = 3,75 V</code>.</li>
+                <li><strong>Falla 2:</strong> con +10,5 V en Pin 1 el LED está <strong>invertido</strong>, quemado o con R3 abierta a GND.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-04 · Experiencia 3</strong> · Umbral, LED y Diagnóstico</span>
+        <span>Diapositiva 12 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13: G-M6-05 EXP 4 RESTADOR ==================== -->
+    <section class="slide" data-title="G-M6-05 (Exp. 4) · Amplificador Restador / Diferencial">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-05 · Experiencia 4 (Fuente Simétrica ±12 V)</div>
+          <h2 class="sl-title">Amplificador Restador / Diferencial: Resta con Signo y Proporcionalidad</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2-wide">
+          <div class="fig-card">
+            <img src="esquematico_exp4.png" alt="Esquemático Experiencia 4 Amplificador Restador LM358 ±12V">
+            <div class="fig-cap">Figura Exp. 4 (Proteus): LM358 con ±12 V, puente R1=R2=R3=R4=10 kΩ, divisor V1 (10k/1,2k) en Pin 3 (+) y divisor V2 (10k/4,7k — "4.7kk" es typo de 4,7 kΩ) en Pin 2 (−). Clic para ampliar.</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="formula-banner">
+              Si R2/R1 = R4/R3 = 1 &nbsp;⇒&nbsp; V<sub>out</sub> = V<sub>rama (+)</sub> − V<sub>rama (−)</sub> = V1 − V2
+              <small>En la Figura 1, V1 entra a la rama (+) y V2 entra a la rama (−)</small>
+            </div>
+            <div class="card white">
+              <h3>Claves del montaje diferencial</h3>
+              <ul>
+                <li><strong>Signo bidireccional:</strong> si V1 &gt; V2 ⇒ V<sub>out</sub> es <strong>positiva</strong>; si V1 &lt; V2 ⇒ V<sub>out</sub> es <strong>negativa</strong>. Por eso vuelve a ser obligatoria la fuente <strong>±12 V</strong>.</li>
+                <li><strong>Divisores en vacío de la Figura 1:</strong>
+                  <br>• V1<sub>vacío</sub> = <code>12 × 1,2 / 11,2 = 1,29 V</code>
+                  <br>• V2<sub>vacío</sub> = <code>12 × 4,7 / 14,7 = 3,84 V</code></li>
+                <li><strong>Predicción en Fig. 1 original:</strong> como V1 &lt; V2, la salida en Pin 1 será <strong>negativa</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-05 · Experiencia 4</strong> · Amplificador Restador / Diferencial</span>
+        <span>Diapositiva 13 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 14: G-M6-05 MODO COMÚN, CARGA Y DESBALANCE ==================== -->
+    <section class="slide" data-title="G-M6-05 (Exp. 4) · Modo Común, Efecto de Carga y Desbalance">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Guía G-M6-05 · Experiencia 4 · Fenómenos Reales de Laboratorio</div>
+          <h2 class="sl-title">Modo Común, Efecto de Carga de Divisores y Falla por Desbalance</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-3">
+          <div class="card ok">
+            <h3>1. Rechazo en Modo Común</h3>
+            <p>Si aplicamos el <strong>mismo voltaje</strong> a ambas entradas (<code>V1 = V2</code>) con R1 = R2 = R3 = R4 = 10 kΩ:</p>
+            <div class="formula-banner" style="font-size:17px;">V<sub>out</sub> ≈ 0,00 V</div>
+            <p>En industria esto elimina el <strong>ruido electromagnético</strong> que entra por igual en los dos cables de un sensor o puente de Wheatstone.</p>
+          </div>
+
+          <div class="card sky">
+            <h3>2. Efecto de Carga (Divisores)</h3>
+            <p>Al conectar los divisores pasivos a R1 y R3, estos absorben corriente y los voltajes bajan respecto al vacío:</p>
+            <ul>
+              <li>V1: 1,29 V → <strong>≈ 1,22 V</strong></li>
+              <li>V2: 3,84 V → <strong>≈ 3,06 V</strong></li>
+              <li><strong>Resultado exacto:</strong> <code>1,22 − 3,06 = −1,84 V</code> (la fórmula cumple al milivolt sobre los nodos medidos en carga).</li>
+            </ul>
+          </div>
+
+          <div class="card danger">
+            <h3>3. Desbalance (Caso P11)</h3>
+            <p><strong>Prueba:</strong> +3,00 V en ambas entradas (modo común). Se mide Pin 3 = +1,50 V, Pin 2 = +1,50 V (lineal), pero <strong>V<sub>out</sub> = −1,80 V</strong>.</p>
+            <ul>
+              <li>Corriente en R3: <code>(3,00 − 1,50) / 10k = 0,15 mA</code>.</li>
+              <li><code>R4 = (1,50 − (−1,80)) / 0,15 mA = 22 kΩ</code>.</li>
+              <li><strong>Falla:</strong> R4 fuera de valor (22 kΩ en vez de 10 kΩ) rompe <code>R2/R1 = R4/R3</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout-strip">
+          <strong>Lección práctica para la Prueba 5 de la G-M6-05:</strong> seleccionar cuatro resistencias de 10 kΩ medidas y emparejadas mejora notablemente el rechazo en modo común; cambiar una sola (R4 = 22 kΩ) destruye la precisión del restador.
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Guía G-M6-05 · Experiencia 4</strong> · Modo Común, Efecto de Carga y Desbalance</span>
+        <span>Diapositiva 14 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 15: CUADRO MAESTRO COMPARATIVO ==================== -->
+    <section class="slide" data-title="Cuadro Maestro Comparativo de las 4 Configuraciones LM358">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Síntesis Comparativa · Base del Apunte Impreso</div>
+          <h2 class="sl-title">Cuadro Maestro: Las 4 Configuraciones Analógicas DC del Bloque 1</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Guía / Exp.</th>
+              <th>Configuración</th>
+              <th>Fuente (Pin 8 / Pin 4)</th>
+              <th>Lazo y V<sub>+</sub> vs V<sub>−</sub></th>
+              <th>Ecuación Clave</th>
+              <th>Valores Lab.</th>
+              <th>Aplicación Industrial</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center"><span class="tag tag-blue">G-M6-02</span><br>Exp. 1</td>
+              <td><strong>No Inversor DC</strong></td>
+              <td style="text-align:center">Simple<br>+12 V / 0 V</td>
+              <td style="text-align:center">Cerrado (R<sub>F</sub>)<br><strong>V<sub>+</sub> ≈ V<sub>−</sub></strong></td>
+              <td><code>V<sub>out</sub> = (1 + R<sub>F</sub>/R1)·V<sub>in</sub></code></td>
+              <td>A<sub>v</sub> = <strong>+5,7</strong><br>Techo ~+10,5 V</td>
+              <td>Acondicionamiento de sensores (LM35, galgas) sin invertir signo.</td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="tag tag-green">G-M6-03</span><br>Exp. 2</td>
+              <td><strong>Inversor DC</strong></td>
+              <td style="text-align:center"><strong>Simétrica</strong><br>+12 V / −12 V</td>
+              <td style="text-align:center">Cerrado (R<sub>F</sub>)<br><strong>V<sub>−</sub> ≈ 0 V</strong> (tierra virtual)</td>
+              <td><code>V<sub>out</sub> = −(R<sub>F</sub>/R1)·V<sub>in</sub></code></td>
+              <td>A<sub>v</sub> = <strong>−4,7</strong><br>Tope ~−11,5 V</td>
+              <td>Inversión de polaridad, atenuación (R<sub>F</sub>&lt;R1) y base de sumadores.</td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="tag tag-gold">G-M6-04</span><br>Exp. 3</td>
+              <td><strong>Comparador</strong></td>
+              <td style="text-align:center">Simple<br>+12 V / 0 V</td>
+              <td style="text-align:center"><strong>Abierto (sin R<sub>F</sub>)</strong><br><strong>V<sub>+</sub> ≠ V<sub>−</sub></strong></td>
+              <td><code>V<sub>+</sub> &gt; V<sub>−</sub> ⇒ ALTO</code><br><code>V<sub>+</sub> &lt; V<sub>−</sub> ⇒ BAJO</code></td>
+              <td>Umbral = <strong>8,25 V</strong><br>LED D1 + 1 kΩ</td>
+              <td>Alarmas de sobretemperatura, nivel de estanque, control ON/OFF.</td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="tag tag-red">G-M6-05</span><br>Exp. 4</td>
+              <td><strong>Restador / Diferencial</strong></td>
+              <td style="text-align:center"><strong>Simétrica</strong><br>+12 V / −12 V</td>
+              <td style="text-align:center">Cerrado (R4)<br><strong>V<sub>+</sub> ≈ V<sub>−</sub></strong></td>
+              <td><code>V<sub>out</sub> = V(+) − V(−)</code><br>si <code>R2/R1 = R4/R3</code></td>
+              <td>R1–R4 = 10 kΩ<br>V1=V2 ⇒ <strong>0 V</strong></td>
+              <td>Puente de Wheatstone, shunt de corriente y rechazo de ruido común.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout-strip ok">
+          <strong>Cómo estudiar este cuadro:</strong> si memorizas qué pin recibe la alimentación (<strong>Pin 8 y Pin 4</strong>), si existe o no <strong>lazo cerrado</strong> (<code>V<sub>+</sub> ≈ V<sub>−</sub></code>) y el <strong>tipo de fuente</strong> (simple vs ±12 V), podrás analizar y reparar cualquier circuito analógico de la Unidad 1.
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Resumen Maestro · Bloque 1</strong> · G-M6-02 a G-M6-05</span>
+        <span>Diapositiva 15 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 16: MÉTODO DE DETECCIÓN DE FALLAS ==================== -->
+    <section class="slide" data-title="Método Sistemático de Detección de Fallas con LM358 (4 Pasos)">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Competencia Central del Módulo Nº 6 (OA 2 · AE 1)</div>
+          <h2 class="sl-title">Protocolo de 4 Pasos para Diagnosticar un Circuito con LM358 en Terreno</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="fig-card" style="padding:14px;">
+          <svg viewBox="0 0 980 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flujograma de 4 pasos de detección de fallas con LM358">
+            <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+              <!-- Paso 1 -->
+              <rect x="10" y="18" width="218" height="228" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.2"/>
+              <rect x="10" y="18" width="218" height="36" rx="10" fill="#DC2626"/>
+              <text x="119" y="41" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="14">1. ALIMENTACIÓN</text>
+              <text x="119" y="76" text-anchor="middle" fill="#991B1B" font-weight="800" font-size="13">Medir Pin 8 y Pin 4</text>
+              <text x="119" y="96" text-anchor="middle" fill="#1F2937" font-size="12">(punta negra en 0 V / GND)</text>
+              <line x1="28" y1="112" x2="210" y2="112" stroke="#FCA5A5"/>
+              <text x="24" y="133" fill="#1F2937" font-size="11.8">• Simple: +12 V y 0 V</text>
+              <text x="24" y="153" fill="#1F2937" font-size="11.8">• Simétrica: +12 V y −12 V</text>
+              <text x="24" y="177" fill="#991B1B" font-weight="700" font-size="11.5">Si falta un riel:</text>
+              <text x="24" y="195" fill="#7F1D1D" font-size="11.5">No medir nada más aún;</text>
+              <text x="24" y="212" fill="#7F1D1D" font-size="11.5">corregir fuente/cables.</text>
+
+              <!-- Flecha 1->2 -->
+              <polygon points="232,126 250,126 250,118 263,132 250,146 250,138 232,138" fill="#0F2D52"/>
+
+              <!-- Paso 2 -->
+              <rect x="267" y="18" width="218" height="228" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
+              <rect x="267" y="18" width="218" height="36" rx="10" fill="#1D4ED8"/>
+              <text x="376" y="41" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="14">2. ENTRADAS (3 vs 2)</text>
+              <text x="376" y="76" text-anchor="middle" fill="#1E3A8A" font-weight="800" font-size="13">Comparar V+ y V−</text>
+              <text x="376" y="96" text-anchor="middle" fill="#1F2937" font-size="12">(Pin 3 vs Pin 2)</text>
+              <line x1="285" y1="112" x2="467" y2="112" stroke="#93C5FD"/>
+              <text x="281" y="133" fill="#1F2937" font-size="11.8">• Lineal sano: V+ ≈ V−</text>
+              <text x="281" y="153" fill="#1F2937" font-size="11.8">• Inversor: Pin 2 ≈ 0,00 V</text>
+              <text x="281" y="177" fill="#1E40AF" font-weight="700" font-size="11.5">Si V+ ≠ V− en lazo cerrado:</text>
+              <text x="281" y="195" fill="#1E3A8A" font-size="11.5">Saturación, RF abierta,</text>
+              <text x="281" y="212" fill="#1E3A8A" font-size="11.5">o falta de −12 V en Pin 4.</text>
+
+              <!-- Flecha 2->3 -->
+              <polygon points="489,126 507,126 507,118 520,132 507,146 507,138 489,138" fill="#0F2D52"/>
+
+              <!-- Paso 3 -->
+              <rect x="524" y="18" width="218" height="228" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>
+              <rect x="524" y="18" width="218" height="36" rx="10" fill="#D97706"/>
+              <text x="633" y="41" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="14">3. SALIDA (PIN 1)</text>
+              <text x="633" y="76" text-anchor="middle" fill="#92400E" font-weight="800" font-size="13">Contrastar Vout y Error %</text>
+              <text x="633" y="96" text-anchor="middle" fill="#1F2937" font-size="12">(magnitud y signo)</text>
+              <line x1="542" y1="112" x2="724" y2="112" stroke="#FCD34D"/>
+              <text x="538" y="133" fill="#1F2937" font-size="11.8">• ¿Signo correcto (+ / −)?</text>
+              <text x="538" y="153" fill="#1F2937" font-size="11.8">• ¿Error % &lt; 5%?</text>
+              <text x="538" y="177" fill="#92400E" font-weight="700" font-size="11.5">Si Pin 1 OK pero carga no:</text>
+              <text x="538" y="195" fill="#78350F" font-size="11.5">Revisar etapa externa</text>
+              <text x="538" y="212" fill="#78350F" font-size="11.5">(LED invertido, R3 o RL).</text>
+
+              <!-- Flecha 3->4 -->
+              <polygon points="746,126 764,126 764,118 777,132 764,146 764,138 746,138" fill="#0F2D52"/>
+
+              <!-- Paso 4 -->
+              <rect x="781" y="18" width="189" height="228" rx="12" fill="#ECFDF5" stroke="#0F766E" stroke-width="2.2"/>
+              <rect x="781" y="18" width="189" height="36" rx="10" fill="#0F766E"/>
+              <text x="875" y="41" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="14">4. APAGAR Y MEDIR Ω</text>
+              <text x="875" y="76" text-anchor="middle" fill="#065F46" font-weight="800" font-size="13">Comprobar y Corregir</text>
+              <text x="875" y="96" text-anchor="middle" fill="#1F2937" font-size="12">(fuente en OFF)</text>
+              <line x1="798" y1="112" x2="953" y2="112" stroke="#6EE7B7"/>
+              <text x="795" y="133" fill="#1F2937" font-size="11.8">• Medir R1, RF, R2–R4</text>
+              <text x="795" y="153" fill="#1F2937" font-size="11.8">• Probar LED (modo diodo)</text>
+              <text x="795" y="177" fill="#065F46" font-weight="700" font-size="11.5">Cierre obligatorio:</text>
+              <text x="795" y="195" fill="#064E3B" font-size="11.5">Re-energizar y verificar</text>
+              <text x="795" y="212" fill="#064E3B" font-size="11.5">que la falla desapareció.</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="callout-strip warn">
+          <strong>Principio técnico de diagnóstico:</strong> nunca cambies componentes "al azar" (prueba y error sin medir). Cuatro lecturas ordenadas con el multímetro (Pin 8, Pin 4, Pin 3/2 y Pin 1) localizan más del 90% de las fallas en menos de 2 minutos.
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Método Diagnóstico</strong> · Aplicable en todas las guías del Módulo Nº 6</span>
+        <span>Diapositiva 16 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 17: VERIFICACIÓN ORAL EN SALA ==================== -->
+    <section class="slide" data-title="Verificación Oral Interactiva en Sala (4 Desafíos)">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Actividad de Cierre en Sala · Participación del Curso</div>
+          <h2 class="sl-title">Desafíos Rápidos de Comprensión (Debate antes del Taller)</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <p class="quiz-q">1. (Exp. 1) Si en el no inversor (A<sub>v</sub> = +5,7, +12 V) aplicas V<sub>in</sub> = 2,50 V, ¿llega la salida a 14,25 V?</p>
+            <button type="button" class="quiz-btn" onclick="toggleQuiz(this)">Mostrar respuesta</button>
+            <div class="quiz-ans">No. El LM358 no puede superar su fuente (+12 V) y satura cerca de ~10,5 V; además se rompe la igualdad V<sub>+</sub> ≈ V<sub>−</sub>.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="quiz-q">2. (Exp. 2) En el inversor (Pin 3 a GND), ¿debo colocar un cable desde Pin 2 a GND para asegurar la tierra virtual?</p>
+            <button type="button" class="quiz-btn" onclick="toggleQuiz(this)">Mostrar respuesta</button>
+            <div class="quiz-ans">¡Jamás! La tierra virtual (≈ 0 V en Pin 2) la produce la realimentación negativa por R<sub>F</sub>; cablear Pin 2 a GND anula el circuito.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="quiz-q">3. (Exp. 3) En el comparador con +12 V / 0 V y umbral 8,25 V, si RV1 está en 5,00 V, ¿sale −12 V por Pin 1?</p>
+            <button type="button" class="quiz-btn" onclick="toggleQuiz(this)">Mostrar respuesta</button>
+            <div class="quiz-ans">No. Como Pin 4 está conectado a 0 V (fuente simple), la salida satura en el riel inferior (~0,0 V, estado BAJO) y el LED D1 queda apagado.</div>
+          </div>
+
+          <div class="quiz-card">
+            <p class="quiz-q">4. (Exp. 4) En el restador con +3,00 V iguales en ambas entradas (modo común), ¿qué indica medir V<sub>out</sub> = −1,80 V?</p>
+            <button type="button" class="quiz-btn" onclick="toggleQuiz(this)">Mostrar respuesta</button>
+            <div class="quiz-ans">Desbalance resistivo (se rompió R2/R1 = R4/R3): en este caso puntual, R4 = 22 kΩ en lugar de 10 kΩ destruye el rechazo en modo común.</div>
+          </div>
+        </div>
+
+        <div class="callout-strip">
+          <strong>Dinámica docente:</strong> proyecta las preguntas sin revelar las tarjetas, pide justificación física al curso ("¿qué medirías en Pin 2 y Pin 4?") y luego haz clic en <em>Mostrar respuesta</em> para cerrar cada caso.
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Verificación Oral</strong> · Repaso integrador G-M6-01 a G-M6-05</span>
+        <span>Diapositiva 17 de 18</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 18: CIERRE Y PUENTE ==================== -->
+    <section class="slide" data-title="Cierre del Bloque 1 y Puente al Apunte Impreso y Taller">
+      <div class="sl-head">
+        <div class="sl-head-left">
+          <div class="sl-kicker">Cierre Teórico · Próximos Pasos</div>
+          <h2 class="sl-title">Lo que Debes Dominar Antes del Taller y Próximo Apunte Impreso</h2>
+        </div>
+        <div class="sl-logos">
+          <div class="mini-logo"><img src="escudo_cilan.png" alt="CILAN"></div>
+          <div class="mini-logo"><img src="logo_electronica.png" alt="Electrónica"></div>
+        </div>
+      </div>
+      <div class="sl-body">
+        <div class="cols-2">
+          <div class="card ok">
+            <h3>5 aprendizajes clave del Bloque 1</h3>
+            <ol>
+              <li>Armar y comprobar con seguridad <strong>fuente simple (+12 V / 0 V)</strong> y <strong>fuente simétrica (±12 V)</strong> en vacío.</li>
+              <li>Identificar sin error los pines del <strong>LM358</strong> (Pin 8 = +Vcc, Pin 4 = GND/−Vcc, Pin 1 = V<sub>out</sub>, Pin 2 = −, Pin 3 = +).</li>
+              <li>Diferenciar <strong>lazo cerrado</strong> (<code>V<sub>+</sub> ≈ V<sub>−</sub></code> en No Inversor, Inversor y Restador) de <strong>lazo abierto</strong> (<code>V<sub>+</sub> ≠ V<sub>−</sub></code> en Comparador).</li>
+              <li>Calcular <strong>ganancias, umbrales, restas y Error %</strong> antes de medir para detectar saturación y efecto de carga.</li>
+              <li>Aplicar el <strong>protocolo diagnóstico de 4 pasos</strong> y documentar evidencias verificables en el Informe GII.</li>
+            </ol>
+          </div>
+
+          <div class="card sky">
+            <h3>Continuidad de la Unidad 1 (Módulo Nº 6)</h3>
+            <ul>
+              <li><strong>Material de apoyo inmediato:</strong> recibirás el <strong>Apunte Teórico Impreso del Bloque 1</strong> con todos los esquemáticos, fórmulas, tablas de referencia y ejemplos resueltos de esta presentación.</li>
+              <li><strong>Trabajo práctico en laboratorio:</strong> ejecución y entrega de las Guías GII <strong>G-M6-01</strong> a <strong>G-M6-05</strong> con respaldo <code>.json</code> y entrega PDF.</li>
+              <li><strong>Lo que viene después (Bloque 2):</strong> Amplificador Sumador Inversor (Exp. 5), señales alternas AC con generador de funciones y osciloscopio (Exp. 6 y 7), Filtros Activos (Exp. 8 y 9) y Circuito Combinado de 3 etapas (Exp. 10).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout-strip">
+          <strong>Recordatorio de taller:</strong> trae tu apunte impreso y calculadora científica a las sesiones de laboratorio. Una buena predicción en papel ahorra tiempo de montaje y evita daños en los componentes.
+        </div>
+      </div>
+      <div class="sl-foot">
+        <span><strong>Colegio Industrial Las Nieves (CILAN)</strong> · Especialidad de Electrónica · Año 2027</span>
+        <span>Diapositiva 18 de 18</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA DE PROGRESO -->
+  <div class="progress-rail no-print"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de esquemático">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar">×</button>
+    <img id="lightboxImg" src="" alt="Esquemático ampliado">
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const counterEl = document.getElementById('slideCounter');
+      const progressFill = document.getElementById('progressFill');
+      const tocDrawer = document.getElementById('tocDrawer');
+      const tocList = document.getElementById('tocList');
+
+      // Construir índice interactivo
+      slides.forEach((sl, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toc-item';
+        btn.innerHTML = '<span class="toc-num">' + (idx + 1) + '</span><span>' + (sl.dataset.title || ('Diapositiva ' + (idx + 1))) + '</span>';
+        btn.addEventListener('click', () => {
+          goTo(idx);
+          tocDrawer.classList.remove('open');
+        });
+        tocList.appendChild(btn);
+      });
+
+      const tocItems = Array.from(tocList.querySelectorAll('.toc-item'));
+
+      function goTo(index) {
+        if (index < 0) index = 0;
+        if (index >= total) index = total - 1;
+        slides[current].classList.remove('active');
+        tocItems[current].classList.remove('active');
+        current = index;
+        slides[current].classList.add('active');
+        tocItems[current].classList.add('active');
+        counterEl.textContent = (current + 1) + ' / ' + total;
+        progressFill.style.width = (((current + 1) / total) * 100).toFixed(1) + '%';
+        if (history.replaceState) {
+          history.replaceState(null, '', '#s' + (current + 1));
+        }
+      }
+
+      // Leer hash inicial si existe
+      const hashMatch = window.location.hash.match(/^#s(\d+)$/);
+      if (hashMatch) {
+        goTo(parseInt(hashMatch[1], 10) - 1);
+      } else {
+        goTo(0);
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', () => goTo(current - 1));
+      document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
+      document.getElementById('tocBtn').addEventListener('click', () => tocDrawer.classList.toggle('open'));
+      document.getElementById('tocCloseBtn').addEventListener('click', () => tocDrawer.classList.remove('open'));
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+      document.getElementById('fsBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      });
+
+      // Lightbox para esquemáticos
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        lightbox.classList.add('open');
+      }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+      document.querySelectorAll('.fig-card img').forEach(img => {
+        img.addEventListener('click', () => openLightbox(img.src));
+      });
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+      // Quiz oral en sala
+      window.toggleQuiz = function (btn) {
+        const card = btn.closest('.quiz-card');
+        if (!card) return;
+        const open = card.classList.toggle('revealed');
+        btn.textContent = open ? 'Ocultar respuesta' : 'Mostrar respuesta';
+      };
+
+      // Atajos de teclado
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          tocDrawer.classList.remove('open');
+          return;
+        }
+        if (lightbox.classList.contains('open')) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goTo(total - 1);
+        } else if (e.key === 'f' || e.key === 'F') {
+          document.getElementById('fsBtn').click();
+        } else if (e.key === 'm' || e.key === 'M') {
+          tocDrawer.classList.toggle('open');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "estandar_version": "1.0",
+  "archivo_privado_docente": true,
+  "advertencia": "ARCHIVO DE USO EXCLUSIVO DOCENTE. No publicar en GitHub Pages ni distribuir junto al material del estudiante.",
+  "instrumento_id": "G-M6-04",
+  "version": "1.0",
+  "titulo": "Pauta Privada Docente · Guía G-M6-04 (Experiencia 3: Comparador de Voltaje con LM358)",
+  "soluciones_objetivas": {
+    "P01": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "Al no haber resistencia de realimentación (RF) entre Pin 1 y Pin 2, el LM358 opera en lazo abierto con ganancia ~100 000 V/V: V+ y V− no se igualan y la salida conmuta bruscamente a saturación ALTA o BAJA."
+    },
+    "P02": {
+      "tipo": "choice",
+      "respuesta_correcta": "A",
+      "fundamento": "Como V+ (5,00 V) < V− (8,25 V) y Pin 4 está en 0 V (fuente simple), la salida satura contra el riel inferior (~0,0 V, estado BAJO) y el LED D1 permanece apagado."
+    },
+    "P03": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "Si el umbral fijo (8,25 V) va a Pin 3 (+) y RV1 va a Pin 2 (−), se forma un comparador inversor: la salida está en ALTO (LED encendido) cuando RV1 < 8,25 V y pasa a BAJO cuando RV1 > 8,25 V."
+    },
+    "P04": {
+      "tipo": "multiselect",
+      "respuestas_correctas": ["a", "b", "c"],
+      "opcion_incorrecta": "d",
+      "fundamento": "Con fuente simple (+12 V y 0 V en Pin 4), es físicamente imposible que la salida entregue −12 V negativos."
+    },
+    "P05a": {
+      "tipo": "number",
+      "respuesta_correcta": 8.25,
+      "unidad": "V",
+      "tolerancia": 0.08,
+      "desarrollo": "V− = Vcc × R2 / (R1 + R2) = 12 V × 22 kΩ / (10 kΩ + 22 kΩ) = 12 × 22 / 32 = 8,25 V."
+    },
+    "P05b": {
+      "tipo": "number",
+      "respuesta_correcta": 4.56,
+      "unidad": "V",
+      "tolerancia": 0.08,
+      "desarrollo": "V+ = 0,38 × 12 V = 4,56 V (menor que 8,25 V; por eso en la Figura 1 el LED D1 aparece apagado)."
+    },
+    "P05c": {
+      "tipo": "number",
+      "respuesta_correcta": 68.75,
+      "unidad": "%",
+      "tolerancia": 0.5,
+      "desarrollo": "%RV1 = (8,25 V / 12 V) × 100 = 68,75%."
+    },
+    "P05d": {
+      "tipo": "number",
+      "respuesta_correcta": 7.5,
+      "unidad": "mA",
+      "tolerancia": 0.3,
+      "desarrollo": "I_LED = (Vout − VF) / R3 = (10,5 V − 3,0 V) / 1 kΩ = 7,5 mA."
+    }
+  },
+  "orientaciones_respuestas_abiertas": {
+    "P06": {
+      "respuesta_esperada": "a) Al 38%, V+ = 4,56 V < V− = 8,25 V, por lo que el LED D1 estará APAGADO y en Pin 1 se medirá Vout ≈ 0,00 a 0,05 V (estado BAJO). b) Al girar RV1 de 8,00 V a 8,50 V, el cambio es BRUSCO (salto casi instantáneo de ~0 V a ~+10,5 V al cruzar ~8,25 V), porque la altísima ganancia en lazo abierto del LM358 (~100 000 V/V) satura la salida con apenas décimas de milivolt de diferencia entre Pin 3 y Pin 2."
+    },
+    "P07": {
+      "referencia_tabla_1": "R1 ≈ 9,5–10,5 kΩ; R2 ≈ 20,9–23,1 kΩ; R3 ≈ 0,95–1,05 kΩ; RL ≈ 9,5–10,5 kΩ; +Vcc ≈ 12,0 V; V− medido en Pin 2 suele ubicarse entre 7,9 y 8,6 V según tolerancias de R1/R2 (muy cercano al valor ajustado calculado con R1_real y R2_real).",
+      "referencia_tabla_2": "En 2,00 V, 5,00 V, 7,50 V y 8,00 V: (V+ − V−) < 0, Vout ≈ 0,00–0,05 V, LED OFF (BAJO). En el umbral real (OFF→ON): V+ ≈ V− (≈ 8,25 V ± tolerancia de R1/R2) y Vout salta a ~+10,5 V. En 8,50 V y 10,00 V: (V+ − V−) > 0, Vout ≈ +10,3 a +10,7 V, LED ON (ALTO)."
+    },
+    "P08": {
+      "criterio_clave": "Verificar en Foto 1 que NO haya resistencia entre Pin 1 y Pin 2, que Pin 4 esté en GND (0 V) y que R3 = 1 kΩ esté en serie con D1. En Foto 2, verificar LED encendido y coherencia entre la pantalla del multímetro y los datos de Tabla 2."
+    },
+    "P09": {
+      "ideas_esperadas": "El umbral real coincide con V− medido (Error % respecto a 8,25 V normalmente < 5%, y respecto al umbral ajustado < 1–2% debido al voltaje de offset del LM358 y resolución del potenciómetro). El circuito actúa como interruptor binario (dos estados estables: ~0 V y ~+10,5 V) y no como amplificador lineal proporcional."
+    },
+    "P10": {
+      "ideas_esperadas": "En Tabla 2 la columna (V+ − V−) toma valores grandes positivos y negativos (desde −6 V hasta +2 V) porque sin RF en lazo cerrado la salida no puede corregir ni igualar las entradas. En estado BAJO Vout ≈ 0 V porque Pin 4 está conectado a GND (sin riel −12 V). En estado ALTO el LM358 no es rail-to-rail positivo y pierde ~1,5 V en su etapa de salida Darlington, quedando cerca de +10,5 V."
+    },
+    "P11": {
+      "analisis_caso_propuesto": "Existen dos fallas independientes: 1) Pin 2 = 3,75 V en vez de 8,25 V: el equipo intercambió R1 (10 kΩ) y R2 (22 kΩ) en el divisor resistivo (puso 22 kΩ hacia +12 V y 10 kΩ hacia GND: 12 × 10 / (22 + 10) = 3,75 V). Por eso con V+ = 6,00 V (> 3,75 V) el operacional conmutó correctamente a ALTO (+10,5 V). 2) LED D1 apagado pese a Vout = +10,5 V: falla en la rama de salida indicadora — las causas más probables son LED D1 conectado con polaridad invertida (cátodo en Pin 1 y ánodo hacia R3), LED quemado/abierto, o R3/cable de GND desconectado. Pruebas y corrección: desenergizar, medir óhmicamente R1/R2 en sus posiciones e intercambiarlas (10 kΩ arriba, 22 kΩ abajo) para recuperar V− ≈ 8,25 V; probar D1 con modo diodo del multímetro y verificar continuidad de R3 a GND, corregir la polaridad/conexión del LED y comprobar que ahora conmuta en ~8,25 V encendiendo D1."
+    },
+    "P12": {
+      "ejemplo_industrial_esperado": "La conclusión debe sintetizar la operación en lazo abierto, el umbral fijado por R1–R2 y la salida binaria de dos niveles. Ejemplo industrial válido (cualquiera bien fundamentado): alarma de sobretemperatura (Pin 3 = señal amplificada de sensor LM35/NTC; Pin 2 = divisor fijo equivalente a 60 °C; Pin 1 = activa LED/buzzer/relé de ventilador vía transistor), detector de nivel alto en estanque, o detector de batería baja (en configuración inversora)."
+    }
+  }
+}

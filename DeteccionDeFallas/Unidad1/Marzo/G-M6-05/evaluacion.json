@@ -1,0 +1,343 @@
+{
+  "estandar_version": "1.0",
+  "instrumento_id": "G-M6-05",
+  "version": "1.0",
+  "titulo": "Guía G-M6-05 · Experiencia 4: Amplificador Restador / Diferencial (LM358 · ±12 V)",
+  "tipo": "guia_laboratorio_gii",
+  "institucion": "Colegio Industrial Las Nieves (CILAN)",
+  "area": "Especialidad de Electrónica · Módulo Nº 6: Detección de Fallas Industriales (OA 2 · AE 1 · CE 1.1, CE 1.3)",
+  "puntaje_maximo": 46,
+  "fuentes": {
+    "guia": "index.html",
+    "formulario": "index.html"
+  },
+  "dimensiones": [
+    {
+      "id": "DIM_CON",
+      "nombre": "Comprensión conceptual"
+    },
+    {
+      "id": "DIM_APL",
+      "nombre": "Aplicación y ejecución técnica"
+    },
+    {
+      "id": "DIM_ANA",
+      "nombre": "Análisis, interpretación y resolución de problemas"
+    },
+    {
+      "id": "DIM_COM",
+      "nombre": "Comunicación técnica y fundamentación"
+    },
+    {
+      "id": "DIM_PRO",
+      "nombre": "Proceso de trabajo y evidencias"
+    }
+  ],
+  "indicadores": [
+    {
+      "id": "IND_01",
+      "descripcion": "Identifica la polaridad de las ramas no inversora (+) e inversora (−) del restador y la necesidad de alimentación simétrica ±12 V.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_02",
+      "descripcion": "Reconoce la condición de proporcionalidad R2/R1 = R4/R3, el rechazo en modo común y el efecto de carga de divisores resistivos.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_03",
+      "descripcion": "Calcula salidas diferenciales con signo (+ y −) y voltajes en vacío de los divisores pasivos de entrada.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_04",
+      "descripcion": "Predice y analiza el signo diferencial, el rechazo en modo común (Vout ≈ 0 V) y la pérdida de balance al alterar una resistencia.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_05",
+      "descripcion": "Monta el amplificador restador con ±12 V, mide las resistencias del puente y ejecuta las cinco pruebas diferenciales registrando Error %.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_06",
+      "descripcion": "Presenta fotografías verificables del montaje diferencial (±12 V, R1–R4 y divisores) y de la lectura de Vout en Pin 1 con explicación técnica.",
+      "dimension_id": "DIM_PRO"
+    },
+    {
+      "id": "IND_07",
+      "descripcion": "Explica el efecto de carga sobre divisores pasivos y diagnostica fallas de desbalance resistivo en un amplificador diferencial.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_08",
+      "descripcion": "Redacta conclusiones técnicas del Informe GII vinculando el amplificador diferencial con aplicaciones industriales de instrumentación.",
+      "dimension_id": "DIM_COM"
+    }
+  ],
+  "items": [
+    {
+      "id": "P01",
+      "enunciado": "Ecuación de salida Vout en el restador balanceado de la Figura 1 (V1 en rama + Pin 3, V2 en rama − Pin 2).",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P01-C1",
+          "descripcion": "Identifica correctamente que la entrada por rama (+) suma y la entrada por rama (−) resta (Vout = V1 − V2).",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P01 (contenedor data-gii-question=P01)",
+          "orientacion_correccion": "2 pts: selecciona la alternativa correcta verificada en GIIEngine y validada por docente. 0 pts: invierte el signo o no responde."
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "enunciado": "Necesidad de fuente simétrica ±12 V (Pin 8 = +12 V y Pin 4 = −12 V) en el amplificador restador.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P02-C1",
+          "descripcion": "Reconoce que la salida diferencial puede ser tanto positiva como negativa según qué entrada sea mayor, exigiendo riel negativo −12 V en Pin 4.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P02 (contenedor data-gii-question=P02)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa errónea o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "enunciado": "Condición de proporcionalidad entre R1, R2, R3 y R4 para una resta exacta y rechazo en modo común.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P03-C1",
+          "descripcion": "Identifica la condición exacta de balance resistivo R2 / R1 = R4 / R3.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P03 (contenedor data-gii-question=P03)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "enunciado": "Selección múltiple de afirmaciones técnicas correctas sobre realimentación lineal, modo común, efecto de carga y desbalance.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P04-C1",
+          "descripcion": "Marca todas las afirmaciones válidas descartando la afirmación incorrecta sobre duplicar únicamente R4.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Checkboxes name=P04 (contenedor data-gii-question=P04)",
+          "orientacion_correccion": "2 pts: conjunto exacto verificado. 1 pt (ajuste docente): marca dos afirmaciones válidas sin incluir la opción incorrecta. 0 pts: incluye opción incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "enunciado": "Cálculos teóricos del restador unitario (Vout con V1=3 V/V2=1 V y con V1=1 V/V2=3 V) y divisores de entrada en vacío (R5–R6 y R7–R8).",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P05-C1",
+          "descripcion": "Calcula correctamente Vout positivo para V1 = 3,00 V (+) y V2 = 1,00 V (−).",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05a name=P05a (contenedor data-gii-question=P05a)",
+          "orientacion_correccion": "2 pts: resultado numérico correcto en volts dentro de tolerancia. 0 pts: error de signo, cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C2",
+          "descripcion": "Calcula correctamente Vout negativo para V1 = 1,00 V (+) y V2 = 3,00 V (−) incluyendo el signo.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05b name=P05b (contenedor data-gii-question=P05b)",
+          "orientacion_correccion": "2 pts: resultado negativo correcto en volts dentro de tolerancia. 0 pts: omite el signo menos o error de cálculo."
+        },
+        {
+          "id": "P05-C3",
+          "descripcion": "Calcula correctamente V1 en vacío del divisor superior R5 = 10 kΩ y R6 = 1,2 kΩ desde +12 V.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05c name=P05c (contenedor data-gii-question=P05c)",
+          "orientacion_correccion": "2 pts: valor correcto en volts dentro de tolerancia. 0 pts: error en el divisor o sin respuesta."
+        },
+        {
+          "id": "P05-C4",
+          "descripcion": "Calcula correctamente V2 en vacío del divisor inferior R7 = 10 kΩ y R8 = 4,7 kΩ desde +12 V.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05d name=P05d (contenedor data-gii-question=P05d)",
+          "orientacion_correccion": "2 pts: valor correcto en volts dentro de tolerancia y mayor que P05c. 0 pts: error en el divisor o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "enunciado": "Predicción del signo en Figura 1 original, inversión al intercambiar V1/V2 y salida nula en modo común (ambas entradas en V2).",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P06-C1",
+          "descripcion": "Predice salida negativa en Fig. 1 porque V2 > V1, salida positiva al intercambiar entradas y ~0 V en modo común.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 2,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P06 name=P06 (contenedor data-gii-question=P06)",
+          "orientacion_correccion": "2 pts: responde correctamente ambas partes con justificación de signos (V1 < V2) y cancelación en modo común. 1 pt: responde solo una parte o sin justificar. 0 pts: predicciones erróneas o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "enunciado": "Registro experimental completo (Tabla 1: R1–R4 y ±12 V; Tabla 2: 5 pruebas diferenciales incluyendo modo común y desbalance con R4 = 22 kΩ).",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P07-C1",
+          "descripcion": "Registra mediciones reales sin energía de R1, R2, R3 y R4 con sus razones R2/R1 y R4/R3, más ambos rieles de alimentación +Vcc y −Vcc.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla id=tabla_componentes (campos t1_r1_*, t1_r2_*, t1_r3_*, t1_r4_*, t1_vpos_*, t1_vneg_*)",
+          "orientacion_correccion": "3 pts: seis filas completas, resistencias dentro de ±5%, signos correctos en ±Vcc y razones R2/R1 y R4/R3 anotadas. 2 pts: 1 fila incompleta o falta razón. 1 pt: registro parcial. 0 pts: vacío."
+        },
+        {
+          "id": "P07-C2",
+          "descripcion": "Registra las cinco pruebas de la Tabla 2 (original negativa, invertida positiva, modo común ≈ 0 V, rama − a GND y desbalance con R4 = 22 kΩ) con V(+), V(−), Vout y Error %.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 5,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla id=tabla_pruebas (campos t2_p1_*, t2_p2_*, t2_p3_*, t2_p4_*, t2_p5_*)",
+          "orientacion_correccion": "5 pts: cinco filas completas y físicamente consistentes (Prueba 1 negativa, Prueba 2 positiva, Prueba 3 ≈ 0 V, Prueba 4 ≈ +V1, Prueba 5 ≠ 0 V con signo negativo al subir R4 a 22 kΩ). 3 pts: 1 fila incompleta o errores menores de Error %. 1–2 pts: faltan varias pruebas o signos. 0 pts: sin mediciones reales."
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "enunciado": "Evidencias fotográficas del montaje diferencial con ±12 V y de la medición de Vout en Pin 1, con explicación técnica.",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P08-C1",
+          "descripcion": "Adjunta Fotografía 1 clara del montaje en protoboard (LM358, ±12 V, R1–R4 y divisores V1/V2) con explicación técnica pertinente.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": [
+            "Imagen en contenedor id=foto1_box (input id=foto1_input)",
+            "Textarea id=P08_exp1 name=P08_exp1"
+          ],
+          "orientacion_correccion": "3 pts: montaje nítido, ramas +/− y divisores identificables y explicación técnica clara. 2 pts: foto válida con explicación breve. 1 pt: solo foto. 0 pts: sin evidencia."
+        },
+        {
+          "id": "P08-C2",
+          "descripcion": "Adjunta Fotografía 2 legible del multímetro midiendo Vout en Pin 1 (Prueba 1 o 2) con explicación que contrasta el valor leído y el teórico.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": [
+            "Imagen en contenedor id=foto2_box (input id=foto2_input)",
+            "Textarea id=P08_exp2 name=P08_exp2"
+          ],
+          "orientacion_correccion": "3 pts: pantalla legible con signo claro, coherente con Tabla 2 y explicación técnica sólida. 2 pts: foto legible con explicación superficial. 1 pt: solo foto. 0 pts: sin evidencia."
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "enunciado": "Contraste de la resta experimental en Pruebas 1 a 4 (Error %) y explicación del efecto de carga sobre los divisores R5–R6 y R7–R8.",
+      "puntaje_maximo": 3,
+      "criterios": [
+        {
+          "id": "P09-C1",
+          "descripcion": "Compara Vout medido vs V(+) − V(−) citando datos propios y explica físicamente la caída de tensión en los divisores por efecto de carga.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P09 name=P09 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: cita datos y Error % de Pruebas 1–4 y explica claramente que R1/R3 demandan corriente de los divisores pasivos reduciendo V1 y V2 respecto al vacío. 2 pts: falta citar datos o explicación parcial del efecto de carga. 1 pt: respuesta general sin respaldo. 0 pts: vacía o errónea."
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "enunciado": "Comparación entre Prueba 3 (modo común balanceado) y Prueba 5 (desbalance con R4 = 22 kΩ) y rol de la proporción R2/R1 = R4/R3.",
+      "puntaje_maximo": 3,
+      "criterios": [
+        {
+          "id": "P10-C1",
+          "descripcion": "Contrasta el rechazo en modo común logrado en Prueba 3 con el error observado en Prueba 5 y fundamenta por qué el desbalance rompe la cancelación.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "3 pts: cita ambos valores de Tabla 2 y explica que al subir R4 a 22 kΩ la ganancia inversora cambia a −2,2 mientras la rama no inversora cambia de forma desigual, perdiendo el rechazo común. 2 pts: describe el cambio sin fundamento cuantitativo/técnico. 1 pt: muy breve. 0 pts: sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "enunciado": "Diagnóstico y corrección de falla real o del caso propuesto (modo común +3,00 V con Pin 3 = +1,50 V, Pin 2 = +1,50 V y Vout = −1,80 V).",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P11-C1",
+          "descripcion": "Identifica operación lineal (V+ ≈ V−), calcula/localiza la resistencia desbalanceada (R4 ≈ 22 kΩ en el caso propuesto) y detalla verificación sin energía y corrección.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P11 name=P11 (contenedor data-gii-question=P11)",
+          "orientacion_correccion": "4 pts: confirma región lineal (Pin 3 = Pin 2 = +1,50 V), determina que R4 está fuera de valor (~22 kΩ mediante I = 0,15 mA y caída de 3,30 V en R4), indica medición óhmica sin energía y reemplazo por 10 kΩ verificando Vout ≈ 0,00 V. 2–3 pts: identifica desbalance en R4 pero omite cálculo o prueba. 1 pt: respuesta vaga. 0 pts: sin diagnóstico técnico."
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "enunciado": "Conclusión técnica del Informe GII y explicación de una aplicación industrial de medición diferencial con rechazo de ruido común.",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P12-C1",
+          "descripcion": "Sintetiza los resultados experimentales del restador y explica una aplicación industrial pertinente donde importa medir una diferencia rechazando modo común.",
+          "indicador_id": "IND_08",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Textarea id=P12 name=P12 (contenedor data-gii-question=P12)",
+          "orientacion_correccion": "4 pts: integra hallazgos propios (signo, balance, modo común, efecto de carga) + aplicación industrial concreta bien explicada (ej.: puente de Wheatstone/celda de carga, shunt de corriente o termocupla en ambiente ruidoso). 2–3 pts: síntesis o aplicación incompleta. 1 pt: genérico. 0 pts: sin respuesta."
+        }
+      ]
+    }
+  ],
+  "politica_correccion": {
+    "validacion_docente_obligatoria": true,
+    "resultado_ia_es_propuesta": true,
+    "estados_no_puntuados": [
+      "no_entregado",
+      "no_observado",
+      "no_aplicable"
+    ],
+    "autoevaluacion_no_puntuada": {
+      "campos": [
+        "auto_1",
+        "auto_2",
+        "auto_3",
+        "auto_4",
+        "auto_comentario"
+      ],
+      "nota": "Registro exclusivamente formativo; no asigna ni descuenta puntaje."
+    },
+    "nota": "Instrumento GII mixto (16 puntos autocorregibles formativos en P01–P05 + 30 puntos de revisión docente en P06–P12 = 46 puntos máximos). El porcentaje de logro es 100 × puntos obtenidos / puntos máximos aplicables. No convertir automáticamente a nota escolar sin la escala definida por el docente. Verificado contra el contrato estructural de evaluacion.json del proyecto; no ensayado aún en ejecutable del Corrector GII."
+  }
+}

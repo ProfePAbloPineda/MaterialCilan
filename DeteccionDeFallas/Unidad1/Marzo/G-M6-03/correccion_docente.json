@@ -1,0 +1,83 @@
+{
+  "estandar_version": "1.0",
+  "archivo_privado_docente": true,
+  "advertencia": "ARCHIVO DE USO EXCLUSIVO DOCENTE. No publicar en GitHub Pages ni distribuir junto al material del estudiante.",
+  "instrumento_id": "G-M6-03",
+  "version": "1.0",
+  "titulo": "Pauta Privada Docente · Guía G-M6-03 (Experiencia 2: Amplificador Inversor DC · LM358 · ±12 V)",
+  "soluciones_objetivas": {
+    "P01": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "Para que un amplificador inversor entregue tensiones negativas frente a entradas positivas respecto a 0 V, el riel negativo Pin 4 debe alimentarse con −12 V (B3). Si queda en 0 V, la salida no puede bajar de ~0 V."
+    },
+    "P02": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "En la configuración inversora, Pin 3 (+) se cablea directamente a 0 V (GND) y la realimentación negativa mantiene Pin 2 (−) aproximadamente en 0,00 V (tierra virtual) sin conectarlo físicamente a GND."
+    },
+    "P03": {
+      "tipo": "choice",
+      "respuesta_correcta": "A",
+      "fundamento": "Con R1 = 10 kΩ y RF = 47 kΩ, el no inversor tiene Av = 1 + (47/10) = +5,7, mientras que el inversor tiene Av = −(47/10) = −4,7 (sin el término +1 y con inversión de signo)."
+    },
+    "P04": {
+      "tipo": "multiselect",
+      "respuestas_correctas": ["a", "b", "c"],
+      "opcion_incorrecta": "d",
+      "fundamento": "Nunca se debe colocar un cable físico desde Pin 2 a GND: eso anularía la realimentación negativa y dejaría la entrada inversora cortocircuitada a tierra."
+    },
+    "P05a": {
+      "tipo": "number",
+      "respuesta_correcta": -4.7,
+      "unidad": "V/V",
+      "tolerancia": 0.05,
+      "desarrollo": "Av = −(RF / R1) = −(47 kΩ / 10 kΩ) = −4,7."
+    },
+    "P05b": {
+      "tipo": "number",
+      "respuesta_correcta": -2.35,
+      "unidad": "V",
+      "tolerancia": 0.08,
+      "desarrollo": "Vout = −4,7 × (+0,50 V) = −2,35 V."
+    },
+    "P05c": {
+      "tipo": "number",
+      "respuesta_correcta": -4.7,
+      "unidad": "V",
+      "tolerancia": 0.1,
+      "desarrollo": "Vout = −4,7 × (+1,00 V) = −4,70 V."
+    },
+    "P05d": {
+      "tipo": "number",
+      "respuesta_correcta": -7.05,
+      "unidad": "V",
+      "tolerancia": 0.12,
+      "desarrollo": "Vout = −4,7 × (+1,50 V) = −7,05 V."
+    }
+  },
+  "orientaciones_respuestas_abiertas": {
+    "P06": {
+      "respuesta_esperada": "a) Si Pin 4 se deja en 0 V en vez de −12 V, ante Vin = +1,00 V el operacional intenta llevar la salida hacia −4,70 V pero choca con su riel inferior (0 V), quedando bloqueado cerca de +0,02 a +0,10 V (≈ 0 V). b) Con ±12 V y Vin = +3,00 V, el valor ideal sería −14,10 V, pero el LM358 no puede superar su alimentación negativa (−12 V): satura negativamente muy cerca del riel inferior (aprox. −11,3 V a −11,9 V en LM358 según carga RL = 10 kΩ; en TL082 alrededor de −10,5 V)."
+    },
+    "P07": {
+      "referencia_tabla_1": "R1 y RL reales típicas entre 9,5 y 10,5 kΩ; RF real típica entre 44,6 y 49,4 kΩ; +Vcc ≈ +12,0 V en Pin 8 y −Vcc ≈ −12,0 V en Pin 4; Av ajustada suele ubicarse entre −4,4 y −5,0 (con signo negativo).",
+      "referencia_tabla_2": "Entre +0,50 V y +2,00 V: V− (Pin 2) ≈ 0,00 V (tierra virtual) y Vout ≈ −2,35 V, −4,70 V, −7,05 V y −9,40 V (Error % habitual < 5–7%). En +3,00 V: el circuito entra en saturación negativa (Vout ≈ −11,3 a −11,9 V en LM358) y la tierra virtual se pierde: por superposición, V− ≈ (3,00×47 + (−11,5)×10) / 57 ≈ +0,46 V (positivo, ya no 0 V)."
+    },
+    "P08": {
+      "criterio_clave": "Verificar en Foto 1 la correcta separación de rieles +12 V, −12 V y 0 V (Pin 3 a 0 V, Pin 4 a −12 V, Pin 8 a +12 V) y en Foto 2 que la pantalla del multímetro muestre explícitamente el signo negativo (−) consistente con Tabla 2."
+    },
+    "P09": {
+      "ideas_esperadas": "Con Vin positivo y Pin 2 en tierra virtual (0 V), la corriente I = Vin/R1 entra al nodo Pin 2 y debe continuar por RF hacia Pin 1 (corriente de entrada del operacional ≈ 0), por lo que Pin 1 debe bajar a un voltaje negativo Vout = −I·RF. Las pequeñas desviaciones respecto a −4,7 se deben a tolerancias reales de R1/RF (±5%), exactitud de ajuste de Vin y voltaje de offset."
+    },
+    "P10": {
+      "ideas_esperadas": "Entre +0,50 V y +2,00 V, Pin 2 se mantiene en ~0,00 V (tierra virtual). Al aplicar +3,00 V, la salida choca contra el tope negativo (~−11,5 V), ya no logra absorber suficiente corriente para mantener Pin 2 en 0 V, y V− sube a un valor positivo (~+0,4 a +0,5 V). Diferencias válidas con Exp. 1: 1) Polaridad invertida vs conservada; 2) Av = −RF/R1 vs Av = 1 + RF/R1; 3) Requiere fuente simétrica ±12 V para salidas negativas vs fuente simple +12 V/0 V; 4) Señal entra por Pin 2 con Pin 3 a GND vs señal entra por Pin 3."
+    },
+    "P11": {
+      "analisis_caso_propuesto": "1) Causa raíz: falta la alimentación negativa −12 V en Pin 4 (quedó conectado a 0 V / GND o con el canal B3 apagado/desconectado). 2) Explicación de Pin 2 = +0,82 V y Vout = +0,03 V: al no poder descender Vout por debajo de ~0 V, el operacional satura en su límite inferior (~+0,03 V) y pierde el control de la tierra virtual. El nodo Pin 2 queda determinado simplemente por el divisor resistivo R1 (10 kΩ) y RF (47 kΩ) entre Vin (+1,00 V) y Vout (+0,03 V): V− ≈ 0,03 + (1,00 − 0,03) × (47 / 57) ≈ +0,83 V (coincide con +0,82 V). 3) Corrección y verificación: desenergizar, verificar en vacío −12 V en el cable de B3, conectar Pin 4 a −12 V (sin mover Pin 3 que sigue en 0 V), energizar y comprobar Pin 4 ≈ −12,0 V, Pin 2 ≈ 0,00 V (se recupera la tierra virtual) y Vout ≈ −4,70 V."
+    },
+    "P12": {
+      "pasos_y_criterio_seleccion": "La conclusión debe integrar la ganancia negativa (−4,7), inversión de polaridad, necesidad de ±12 V, tierra virtual en linealidad y saturación negativa en +3,00 V. Criterios prácticos válidos para elegir inversor sobre no inversor: cuando se necesita invertir la polaridad/fase (180°), cuando se requiere atenuar una señal (|Av| < 1 con RF < R1, lo cual el no inversor no puede hacer porque su ganancia mínima es +1), o cuando se desean sumar varias señales en el nodo de tierra virtual."
+    }
+  }
+}
