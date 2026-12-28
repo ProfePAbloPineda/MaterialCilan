@@ -1,0 +1,77 @@
+{
+  "estandar_version": "1.0",
+  "archivo_privado_docente": true,
+  "advertencia": "ARCHIVO DE USO EXCLUSIVO DOCENTE. No publicar en GitHub Pages ni distribuir junto al material del estudiante.",
+  "instrumento_id": "G-M9-N1",
+  "version": "1.0",
+  "titulo": "Pauta Privada Docente · Guía G-M9-N1 (Control de Nivel Parte 1 de 3: Reconocimiento y Conexionado a PLC Delta SE)",
+  "soluciones_objetivas": {
+    "P01": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "En el lazo de nivel del banco Microtec: el sensor ultrasónico Balluff BUS002C mide la PV (nivel); el VDF Delta + bomba PK60 (o las válvulas VM1/VM2) actúan sobre el caudal de entrada; y la válvula manual de descarga VM3 (1\") introduce perturbaciones controladas al vaciar el estanque superior."
+    },
+    "P02": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "VM2 es una válvula solenoide normalmente cerrada de 24 VDC (8 W) accionada vía relé desde Y21 (ON-OFF). VM1 utiliza un actuador eléctrico rotante proporcional Micro NTE-03ED alimentado en 220 VAC que posiciona continuamente la apertura (0–90°) con consigna 4–20 mA (ACTUADOR SP desde I5+) y entrega realimentación 4–20 mA de posición real (ACTUADOR PV hacia V4+)."
+    },
+    "P03": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "Según la tabla de parámetros Grupo 2 del Delta VFD-EL (Comando VFD.jpg): 02.00 = 2 selecciona comando de frecuencia 4–20 mA desde la entrada ACI (recibe VDF SP de I6+), y 02.01 = 1 ó 2 selecciona operación desde terminales externos (recibe el contacto del relé comandado por Y20)."
+    },
+    "P04": {
+      "tipo": "multiselect",
+      "respuestas_correctas": ["a", "b", "c"],
+      "opcion_incorrecta": "d",
+      "fundamento": "a), b) y c) corresponden exactamente a las hojas técnicas de BUS002C (zona muerta 100 mm, rango efectivo 240 mm), IFM SM7100 (Faraday, 0–50 L/min, 4–20 mA) y Balluff BSP0015 (0–5 bar, 4–20 mA). d) es falsa porque los tres transmisores se alimentan con 24 VDC (no 220 VAC) y transmiten señales analógicas 4–20 mA (el bus RS-485 no está asignado en el cable multifilar de 18 hilos)."
+    },
+    "P05a": {
+      "tipo": "choice",
+      "respuesta_correcta": "A",
+      "fundamento": "Según conexiones banco a PLC.pdf: Sensor de nivel (+) conecta a V1+ de la bornera PLC SE mediante el conductor número 4 (y su negativo a COM1 mediante el hilo COM6)."
+    },
+    "P05b": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "Según conexiones banco a PLC.pdf: VDF SP (+) sale del borne I6+ (CH6 analógico de DVP-06XA-S) mediante el conductor número 9 (y su negativo desde COM6 mediante el hilo COM5)."
+    },
+    "P05c": {
+      "tipo": "number",
+      "respuesta_correcta": 12.0,
+      "unidad": "mA",
+      "tolerancia": 0.2,
+      "desarrollo": "I = 4 mA + (120 mm / 240 mm) × (20 − 4) mA = 4 + 0,5 × 16 = 12,0 mA."
+    },
+    "P05d": {
+      "tipo": "number",
+      "respuesta_correcta": 2.0,
+      "unidad": "bar",
+      "tolerancia": 0.1,
+      "desarrollo": "P = (5 bar / 16 mA) × (10,4 mA − 4 mA) = (5 / 16) × 6,4 = 32 / 16 = 2,0 bar."
+    },
+    "P06": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "El puente rojo lleva +24 VDC al borne COM de OUTPUT EXT. Si falta, las salidas Y20 y Y21 cierran sus contactos internos (y sus LED en el PLC encienden), pero no sale tensión +24 VDC hacia las bobinas de los relés de Marcha VDF ni Solenoide."
+    }
+  },
+  "orientaciones_respuestas_abiertas": {
+    "P07": {
+      "referencia_tabla_1": "1) Estanque superior/deflector: Planta/carga de nivel, columna de agua 0–240 mm útiles, placa deflectora inferior + descarga manual VM3 (1\"). 2) Bomba PK60: Impulsión/carga, motor trifásico 0,5 HP / 0,37 kW en 220 VAC 3Φ desde VDF, máx. 40 L/min (30–35 L/min en banco). 3) VDF Delta VFD004EL21A: Actuador lineal de velocidad, 220 VAC 1Φ → 3Φ, comando marcha Y20 y consigna 4–20 mA (VDF SP). 4) Balluff BUS002C: Sensor/transmisor de nivel (LIT), 24 VDC / 4–20 mA, montado arriba del estanque superior. 5) Balluff BSP0015: Sensor/transmisor de presión (PIT), 24 VDC / 4–20 mA, 0–5 bar, display 4 dígitos. 6) IFM SM7100: Sensor/transmisor de caudal (FIT), 24 VDC / 4–20 mA, 0–50 L/min, display 4 dígitos y flecha de sentido. 7) Solenoide VM2 (EA2VG14006DC24V): Actuador ON-OFF, 24 VDC NC vía relé Y21, rama inferior. 8) Válvula modulante VM1 (NTE-03ED): Actuador lineal de apertura, 220 VAC potencia + 4–20 mA SP/PV, rama superior."
+    },
+    "P08": {
+      "referencia_tabla_2": "Verificar conformidad de los 9 pares del cable multifilar de 18 hilos (5/Verde, 11/COM1, 10/COM2, 4/COM6, 7/COM7, 8/COM8, 3/COM3, 12/COM4, 9/COM5) más el puente rojo +24V → COM en OUTPUT EXT y los puentes de modo corriente V+↔I+ en los 4 canales analógicos de entrada del DVP-06XA-S. Tras autorización docente, la tensión en bornera 24 VDC debe estar en torno a 23,5–24,5 VDC; en reposo BSP0015 ≈ 0,00 bar y SM7100 ≈ 0,0 L/min; en el VDF verificar parámetros 02.00 = 2 y 02.01 = 1 ó 2 (si estuvieran en otro valor, registrarlo como hallazgo para ajustar antes de la Parte 2)."
+    },
+    "P09": {
+      "criterio_clave": "Foto 1 debe corresponder a la estación real N1 o N2 (no recorte de internet ni diagrama de la guía) con elementos identificables y texto explicativo que los clasifique por función. Foto 2 debe mostrar claramente una bornera real (banco o PLC SE) con rotulación de cables o el puente rojo y una explicación concreta de lo verificado."
+    },
+    "P10": {
+      "analisis_caso_propuesto": "a) Al intercambiar el hilo 4 (Nivel +) con el hilo 8 (Caudal +), el canal V1+ del PLC (donde el programa lee PV de nivel) recibirá la señal del caudalímetro SM7100. Si la bomba parte con caudal bajo o varía el flujo, el controlador creerá que el nivel está bajo aunque el estanque esté lleno, pudiendo ordenar máxima impulsión y provocar rebalse o pérdida total de control del nivel. b) Al quedar desconectado COM4 (retorno negativo de Actuador SP entre banco y COM5 del DVP-06XA-S), el circuito serie del lazo de corriente 4–20 mA queda abierto (I = 0 mA); la válvula modulante VM1 perderá referencia de consigna (irá a posición de falla/0% o no responderá a los cambios de I5+). c) Secuencia segura: 1) Desenergizar automático 220 VAC y fuente 24 VDC (verificar ausencia de tensión); 2) Trazar/verificar con etiquetas y prueba de continuidad los hilos 4, 8 y COM4 contra la tabla maestra de 18 hilos; 3) Reubicar hilo 4 en V1+, hilo 8 en V3+ y reconectar firmemente COM4 en COM5 (y extremo banco Actuador SP −); 4) Verificar apriete mecánico y solicitar visto bueno docente antes de volver a energizar y validar lecturas."
+    },
+    "P11": {
+      "sintesis_esperada": "a) La Variable de Proceso (PV) proviene del sensor ultrasónico Balluff BUS002C (4–20 mA) conectado al canal analógico de entrada CH1 del DVP-06XA-S (borne V1+/COM1, hilos 4 y COM6). b) Existen dos actuadores lineales para la Variable Manipulada (MV): (1) el VDF Delta VFD004EL21A comandado en velocidad por el canal analógico de salida CH6 (I6+/COM6, hilos 9/COM5) más habilitación de marcha por salida digital Y20 (hilo 11/COM1), y (2) la válvula modulante proporcional VM1 (NTE-03ED) comandada por el canal CH5 (I5+/COM5, hilos 12/COM4) con realimentación de posición en V4+. c) La perturbación controlada se genera abriendo o variando la válvula manual de descarga VM3 (1\") del estanque superior. Condiciones de seguridad mínimas: agua suficiente en el estanque principal inferior (no operar bomba en seco), estanque superior despejado respetando zona muerta de 100 mm, protecciones y borneras firmes/secas, y autorización docente."
+    }
+  }
+}

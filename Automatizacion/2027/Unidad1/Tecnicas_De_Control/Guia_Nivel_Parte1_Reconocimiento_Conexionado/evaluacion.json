@@ -1,0 +1,345 @@
+{
+  "estandar_version": "1.0",
+  "instrumento_id": "G-M9-N1",
+  "version": "1.0",
+  "titulo": "Guía G-M9-N1 · Banco de Procesos de Control de Nivel (Parte 1 de 3): Reconocimiento por Función y Conexionado a Maqueta PLC Delta SE",
+  "tipo": "guia_laboratorio_gii",
+  "institucion": "Colegio Industrial Las Nieves (CILAN)",
+  "area": "Especialidad de Electrónica · Módulo Nº 9: Automatización Industrial (OA 7 · AE 0, AE 1: CE 1.1–1.4 y AE 5: CE 5.2)",
+  "puntaje_maximo": 48,
+  "fuentes": {
+    "guia": "index.html",
+    "formulario": "index.html"
+  },
+  "dimensiones": [
+    {
+      "id": "DIM_CON",
+      "nombre": "Comprensión conceptual"
+    },
+    {
+      "id": "DIM_APL",
+      "nombre": "Aplicación y ejecución técnica"
+    },
+    {
+      "id": "DIM_ANA",
+      "nombre": "Análisis, interpretación y resolución de problemas"
+    },
+    {
+      "id": "DIM_COM",
+      "nombre": "Comunicación técnica y fundamentación"
+    },
+    {
+      "id": "DIM_PRO",
+      "nombre": "Proceso de trabajo y evidencias"
+    }
+  ],
+  "indicadores": [
+    {
+      "id": "IND_01",
+      "descripcion": "Clasifica los componentes del banco de procesos según su función en el lazo cerrado (planta, sensores 4–20 mA, actuadores y perturbación) e identifica especificaciones técnicas.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_02",
+      "descripcion": "Distingue actuadores ON-OFF frente a actuadores lineales/proporcionales y reconoce los parámetros de comando remoto del variador de frecuencia Delta VFD-EL.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_03",
+      "descripcion": "Interpreta el diagrama de borneras del cable multifilar de 18 hilos entre el banco y la maqueta PLC Delta SE + DVP-06XA-S, incluyendo el puente de alimentación de salidas digitales.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_04",
+      "descripcion": "Aplica escalamiento lineal 4–20 mA para convertir entre corriente de transmisor y magnitud física (nivel en mm/% y presión en bar).",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_05",
+      "descripcion": "Realiza el reconocimiento físico sin energía de los 8 equipos clave del banco de nivel registrando función, señal/energía y datos reales observados.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_06",
+      "descripcion": "Audita físicamente los 18 conductores, el puente +24 V → COM y los canales analógicos en la estación, cumpliendo normas de seguridad y mediciones supervisadas.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_07",
+      "descripcion": "Documenta el trabajo en planta mediante fotografías nítidas y pertinentes acompañadas de explicaciones técnicas contextualizadas.",
+      "dimension_id": "DIM_PRO"
+    },
+    {
+      "id": "IND_08",
+      "descripcion": "Diagnostica fallas de conexionado en canales analógicos de entrada y salida proponiendo una secuencia segura de detección y corrección.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_09",
+      "descripcion": "Integra la arquitectura física verificada (PV, MV, habilitación y perturbación) como preparación fundamentada para la operación del lazo PID en HMI (Parte 2).",
+      "dimension_id": "DIM_COM"
+    }
+  ],
+  "items": [
+    {
+      "id": "P01",
+      "enunciado": "Clasificación por función en el lazo cerrado de control de nivel del banco de procesos (sensor, actuador y perturbación).",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P01-C1",
+          "descripcion": "Selecciona la clasificación funcional correcta que identifica sensor de nivel, actuadores de entrada y válvula manual de descarga como perturbación.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P01 (contenedor data-gii-question=P01)",
+          "orientacion_correccion": "2 pts: selecciona la alternativa correcta verificada en GIIEngine y validada por docente. 0 pts: confunde funciones del lazo o no responde."
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "enunciado": "Diferencia funcional entre la válvula solenoide VM2 y la válvula modulante VM1 (actuador eléctrico proporcional NTE-03ED).",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P02-C1",
+          "descripcion": "Diferencia correctamente el actuador ON-OFF de 24 VDC (VM2) del actuador lineal proporcional con señal de consigna y realimentación 4–20 mA (VM1).",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P02 (contenedor data-gii-question=P02)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa errónea o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "enunciado": "Configuración de los parámetros Grupo 2 (02.00 y 02.01) del variador de frecuencia Delta VFD004EL21A para comando remoto desde PLC.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P03-C1",
+          "descripcion": "Identifica correctamente los ajustes de frecuencia por corriente 4–20 mA (ACI) y operación por terminales externos en la tabla del VDF Delta EL.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P03 (contenedor data-gii-question=P03)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: confunde modo local/AVI/RS-485 o no responde."
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "enunciado": "Selección múltiple de afirmaciones técnicamente correctas sobre los sensores BUS002C, SM7100 y BSP0015 del banco.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P04-C1",
+          "descripcion": "Marca todas las especificaciones reales de los tres transmisores 4–20 mA descartando la afirmación falsa sobre alimentación 220 VAC y uso de RS-485.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Checkboxes name=P04 (contenedor data-gii-question=P04)",
+          "orientacion_correccion": "2 pts: conjunto exacto verificado. 1 pt (ajuste docente): marca al menos dos afirmaciones verdaderas sin incluir la falsa. 0 pts: incluye la falsa o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "enunciado": "Mapeo de bornes/cables (Sensor de Nivel y VDF SP) y cálculo de escalamiento lineal 4–20 mA (BUS002C y BSP0015).",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P05-C1",
+          "descripcion": "Identifica correctamente el borne de entrada analógica del PLC y el número de hilo asignado al positivo del Sensor de Nivel.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Select id=P05a name=P05a (contenedor data-gii-question=P05a)",
+          "orientacion_correccion": "2 pts: selección correcta verificada. 0 pts: selección incorrecta o sin respuesta."
+        },
+        {
+          "id": "P05-C2",
+          "descripcion": "Identifica correctamente el borne de salida analógica del PLC y el número de hilo asignado a la consigna VDF SP.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Select id=P05b name=P05b (contenedor data-gii-question=P05b)",
+          "orientacion_correccion": "2 pts: selección correcta verificada. 0 pts: selección incorrecta o sin respuesta."
+        },
+        {
+          "id": "P05-C3",
+          "descripcion": "Calcula correctamente la corriente en mA del sensor ultrasónico BUS002C al 50% de su rango útil de 240 mm.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05c name=P05c (contenedor data-gii-question=P05c)",
+          "orientacion_correccion": "2 pts: valor numérico correcto en mA dentro de tolerancia (±0,2 mA). 0 pts: error de cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C4",
+          "descripcion": "Convierte correctamente una lectura de 10,4 mA del transmisor BSP0015 (0–5 bar) a presión en bar.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05d name=P05d (contenedor data-gii-question=P05d)",
+          "orientacion_correccion": "2 pts: valor numérico correcto en bar dentro de tolerancia (±0,1 bar). 0 pts: error de escalamiento o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "enunciado": "Efecto físico de omitir el puente rojo +24 VDC → COM en el bloque OUTPUT EXT de la maqueta PLC SE.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P06-C1",
+          "descripcion": "Determina correctamente que sin alimentación en el borne COM las salidas digitales Y20 e Y21 no entregan 24 VDC a los relés del banco.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P06 (contenedor data-gii-question=P06)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa errónea o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "enunciado": "Etapa A · Reconocimiento físico por función de los 8 componentes clave en la estación de nivel asignada (Tabla 1 y observaciones).",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P07-C1",
+          "descripcion": "Completa la clasificación por función en el lazo y el tipo de señal/energía para los 8 componentes del banco sin confusiones conceptuales.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla 1 campos t1_f1..t1_f8 y t1_s1..t1_s8 (contenedor data-gii-question=P07)",
+          "orientacion_correccion": "4 pts: 8 filas completas y técnicamente precisas. 2–3 pts: 5–7 filas completas o leves imprecisiones de señal. 1 pt: registro muy incompleto. 0 pts: sin registro."
+        },
+        {
+          "id": "P07-C2",
+          "descripcion": "Registra datos reales observables de su estación (placas, ubicación, estado) y observaciones de seguridad hidráulica/eléctrica (agua en estanque principal, VM3, protecciones).",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla 1 campos t1_d1..t1_d8, t1_e1..t1_e8 y textarea id=P07_obs name=P07",
+          "orientacion_correccion": "4 pts: datos reales verificados en la estación física y observaciones completas. 2–3 pts: datos mayormente genéricos o faltan observaciones de tablero/VM3. 1 pt: copia textual sin inspección real. 0 pts: vacío."
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "enunciado": "Etapa B · Auditoría del cable multifilar de 18 hilos, puente +24 V → COM y mediciones eléctricas supervisadas en reposo (Tabla 2).",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P08-C1",
+          "descripcion": "Audita sin energía los 9 pares de conductores, el puente rojo de OUTPUT EXT y los puentes de modo corriente en entradas analógicas, consignando estado y hallazgos.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla 2 campos t2_v1..t2_v10 y t2_h1..t2_h10 (contenedor data-gii-question=P08)",
+          "orientacion_correccion": "4 pts: 10 filas auditadas con coherencia respecto al estado físico de la estación. 2–3 pts: auditoría parcial o sin notas de verificación. 1 pt: menos de la mitad auditado. 0 pts: sin registro."
+        },
+        {
+          "id": "P08-C2",
+          "descripcion": "Registra visto bueno docente, tensión 24 VDC medida, lecturas en reposo de displays y parámetros 02.00/02.01 del VDF, resumiendo el procedimiento seguro.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Campos med_24v, med_displays, med_vfd_p, med_docente y textarea id=P08_resumen name=P08",
+          "orientacion_correccion": "4 pts: mediciones coherentes (~24 VDC, 0 bar/0 L/min en reposo, parámetros VDF leídos), autorización docente y resumen técnico claro. 2–3 pts: falta un dato o resumen breve. 1 pt: solo datos sueltos sin explicación. 0 pts: sin registro."
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "enunciado": "Etapa C · Evidencias fotográficas verificables de la estación real y bornera auditada con explicación técnica.",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P09-C1",
+          "descripcion": "Adjunta Fotografía 1 nítida del banco de procesos asignado y explica correctamente los elementos visibles según su función en el lazo.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Imagen foto1 (foto1_box) y textarea id=foto1_desc name=P09_f1 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: fotografía clara del banco real + explicación técnica que clasifica correctamente los componentes visibles. 2 pts: foto adecuada con explicación incompleta. 1 pt: solo foto sin explicación técnica o foto borrosa. 0 pts: sin evidencia."
+        },
+        {
+          "id": "P09-C2",
+          "descripcion": "Adjunta Fotografía 2 en primer plano de la bornera auditada (banco o PLC SE) y explica qué conductores, canales o puente verificó.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Imagen foto2 (foto2_box) y textarea id=foto2_desc name=P09_f2 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: primer plano legible de la bornera + explicación concreta de bornes, cables o puente verificados. 2 pts: foto clara con comentario genérico. 1 pt: solo foto sin explicación o encuadre no verificable. 0 pts: sin evidencia."
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "enunciado": "Análisis de caso de fallas simultáneas de cableado (intercambio de cables 4 y 8 en V1+/V3+ y apertura de COM4 en Actuador SP).",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P10-C1",
+          "descripcion": "Explica con precisión el efecto operacional del intercambio Nivel/Caudal en V1+ (riesgo de rebalse o pérdida de control real de nivel) y el efecto de abrir el retorno COM4 en el lazo 4–20 mA de VM1.",
+          "indicador_id": "IND_08",
+          "puntaje_maximo": 2,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "2 pts: analiza correctamente ambas fallas (V1+ leería caudal en lugar de nivel con riesgo de rebalse/error grave; al abrir COM4 se interrumpe el lazo de corriente 4–20 mA hacia VM1 y no responde a I5+). 1 pt: explica solo una falla con claridad. 0 pts: diagnóstico erróneo o ausente."
+        },
+        {
+          "id": "P10-C2",
+          "descripcion": "Propone una secuencia segura de diagnóstico y corrección (desenergizar, verificar continuidad/rotulación contra tabla de 18 hilos, reconectar, apretar y verificar antes de energizar).",
+          "indicador_id": "IND_08",
+          "puntaje_maximo": 2,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "2 pts: secuencia ordenada que prioriza desenergización, trazado/continuidad de cables 4, 8 y COM4, corrección y prueba segura. 1 pt: omite paso de seguridad o verificación posterior. 0 pts: procedimiento inseguro o ausente."
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "enunciado": "Síntesis integradora conectando la planta verificada en Parte 1 con el futuro lazo PID en HMI de la Parte 2.",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P11-C1",
+          "descripcion": "Identifica correctamente PV (BUS002C → V1+), las dos opciones de MV lineal (VDF vía I6+ con marcha Y20 y válvula proporcional VM1 vía I5+), la fuente de perturbación controlada (VM3) y dos condiciones de seguridad previas.",
+          "indicador_id": "IND_09",
+          "puntaje_maximo": 4,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P11 name=P11 (contenedor data-gii-question=P11)",
+          "orientacion_correccion": "4 pts: responde de forma completa y técnicamente precisa los puntos a), b) y c) con nomenclatura real del banco y PLC. 2–3 pts: omite una opción de MV, el canal exacto o una medida de seguridad. 1 pt: respuesta general sin referir canales ni equipos del banco. 0 pts: sin respuesta."
+        }
+      ]
+    }
+  ],
+  "politica_correccion": {
+    "validacion_docente_obligatoria": true,
+    "resultado_ia_es_propuesta": true,
+    "estados_no_puntuados": [
+      "no_entregado",
+      "no_observado",
+      "no_aplicable"
+    ],
+    "autoevaluacion_no_puntuada": {
+      "campos": [
+        "auto_1",
+        "auto_2",
+        "auto_3",
+        "auto_4",
+        "auto_5",
+        "auto_reflexion"
+      ],
+      "nota": "Registro exclusivamente formativo; no asigna ni descuenta puntaje."
+    },
+    "nota": "Instrumento GII mixto (18 puntos autocorregibles formativos en P01–P06 + 30 puntos de revisión docente/asistida en P07–P11 = 48 puntos máximos). El porcentaje de logro es 100 × puntos obtenidos / puntos máximos aplicables. No convertir automáticamente a nota escolar sin la escala definida por el docente. Verificado contra el contrato estructural de evaluacion.json del proyecto; no ensayado aún en ejecutable del Corrector GII."
+  }
+}

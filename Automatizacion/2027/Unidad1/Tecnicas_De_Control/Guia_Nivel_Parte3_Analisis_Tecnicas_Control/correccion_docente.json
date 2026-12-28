@@ -1,0 +1,79 @@
+{
+  "estandar_version": "1.0",
+  "archivo_privado_docente": true,
+  "advertencia": "ARCHIVO DE USO EXCLUSIVO DOCENTE. No publicar en GitHub Pages ni distribuir junto al material del estudiante.",
+  "instrumento_id": "G-M9-N3",
+  "version": "1.0",
+  "titulo": "Pauta Privada Docente · Guía G-M9-N3 (Control de Nivel Parte 3 de 3: Análisis Detallado y Comparativo de Técnicas de Control)",
+  "soluciones_objetivas": {
+    "P01": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "Sin banda de histéresis, cualquier mínima ondulación alrededor del SP haría abrir y cerrar continuamente el relé de Y21 y la válvula solenoide VM2 (chattering), provocando desgaste acelerado y recalentamiento de bobina."
+    },
+    "P02": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "En procesos de nivel con sensor ultrasónico (BUS002C) existe leve ruido/oleaje superficial. El control PI logra error estacionario nulo (ess ≈ 0%) y rechaza perturbaciones de carga sin que el término derivativo amplifique esas fluctuaciones hacia el VDF o la válvula modulante VM1."
+    },
+    "P03": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "Con control solo P (MV = Kp · e), para suministrar mayor caudal ante la apertura de VM3 es obligatorio que aumente el error permanente (offset mayor). En cambio, el control PI integra el error acumulado aumentando MV hasta devolver PV ≈ SP."
+    },
+    "P04": {
+      "tipo": "multiselect",
+      "respuestas_correctas": ["a", "b", "c"],
+      "opcion_incorrecta": "d",
+      "fundamento": "a), b) y c) son correctas. d) es falsa porque el control ON-OFF oscila permanentemente dentro de su banda de histéresis (±H/2) y nunca supera la precisión en estado estacionario de un control PI o PID bien sintonizado."
+    },
+    "P05a": {
+      "tipo": "number",
+      "respuesta_correcta": 54,
+      "unidad": "%",
+      "tolerancia": 0.5,
+      "desarrollo": "SP_alto = SP + H/2 = 50% + (8% / 2) = 50% + 4% = 54%."
+    },
+    "P05b": {
+      "tipo": "number",
+      "respuesta_correcta": 46,
+      "unidad": "%",
+      "tolerancia": 0.5,
+      "desarrollo": "SP_bajo = SP − H/2 = 50% − (8% / 2) = 50% − 4% = 46%."
+    },
+    "P05c": {
+      "tipo": "number",
+      "respuesta_correcta": 7.5,
+      "unidad": "%",
+      "tolerancia": 0.5,
+      "desarrollo": "|ess,P| = |60% − 52%| = 8,0%; |ess,PI| = |60% − 59,5%| = 0,5%. Reducción = 8,0% − 0,5% = 7,5 puntos porcentuales."
+    },
+    "P05d": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "La calidad global de un lazo continuo combina precisión (ess ≈ 0%), transitorio controlado (Mp% bajo y ts corto), buen rechazo ante perturbaciones (VM3) y actuación suave (MV sin ruido ni saturación innecesaria)."
+    },
+    "P06": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "La tolerancia estricta (±0,5%) descarta ON-OFF y solo P; los cambios frecuentes de salida exigen acción integral; y el oleaje superficial hace preferible PI sobre el VDF frente a un PID con derivada alta."
+    }
+  },
+  "orientaciones_respuestas_abiertas": {
+    "P07": {
+      "referencia_tabla_1": "Verificar consistencia técnica entre las 4 filas: ON-OFF muestra oscilación permanente (±H/2) y conmutaciones periódicas por minuto en VM2/bomba; Solo P muestra offset inicial que empeora tras abrir VM3 (no regresa a SP); PI muestra ess ≈ 0% tanto antes como después de VM3 con MV suave; PID muestra menor sobrepaso Mp% y recuperación más rápida (o evidencia si D introdujo ruido en MV). Las notas 1–5 y la síntesis deben ser coherentes con las cifras registradas."
+    },
+    "P08": {
+      "criterio_clave": "Evidencia 1 debe mostrar realmente la limitación de la técnica básica (oscilación ON-OFF o aumento de offset en control P tras VM3). Evidencia 2 debe mostrar el mejor control continuo (PI o PID) estabilizando PV ≈ SP y recuperando tras VM3 con MV limpia. Ambas capturas deben corresponder a la estación real e incluir explicación técnica contextualizada."
+    },
+    "P09": {
+      "ideas_esperadas": "a) Solo PI y PID incorporan acumulación integral del error en el tiempo, permitiendo que MV suba a un nuevo valor de equilibrio mayor para compensar la descarga de VM3 sin necesitar error residual (mientras solo P requiere un error más grande y ON-OFF simplemente cicla con mayor ciclo de trabajo). b) En ON-OFF cada ciclo somete contactos del relé Y21 y émbolo/bobina de VM2 (o arranques del motor) a desgaste mecánico/eléctrico; en PI/PID con actuador lineal la variación es continua, salvo si un Td/Kd excesivo hace oscilar/vibrar MV desgastando el actuador rotante NTE-03ED. c) Modular la velocidad de la bomba PK60 mediante el VDF Delta (I6+) reduce drásticamente el consumo eléctrico (leyes de afinidad: la potencia cae proporcionalmente al cubo de la velocidad) en comparación con mantener la bomba al 100% y disipar energía estrangulando una válvula."
+    },
+    "P10": {
+      "soluciones_casos": "Caso 1 (Riego acumulador 40–80%, solo electroválvula 24 VDC): Técnica recomendada = ON-OFF con banda de histéresis amplia (SP = 60%, H = 40%, umbrales 40% y 80%), actuador = electroválvula 24 VDC; justificación = cumple con bajo costo y mínimo ciclado; descartar PID/PI (no hay actuador lineal ni se requiere precisión). Caso 2 (Mezcla 55% ± 1%, consumo variable, oleaje): Técnica recomendada = Control PI, actuador = VDF en bomba o válvula modulante; justificación = elimina offset y compensa perturbaciones variables sin amplificar el ruido del oleaje; descartar ON-OFF/P (no cumplen ±1% ante carga variable) y evitar PID con D alta por ruido. Caso 3 (Reactor rápido, ess = 0%, sobrepaso < 5%, sensor limpio): Técnica recomendada = Control PID, actuador = lineal rápido (VDF o válvula proporcional); justificación = integral asegura ess = 0% y derivativa frena anticipadamente para mantener Mp% < 5% aprovechando que el sensor es limpio; descartar ON-OFF y solo P (no cumplen precisión ni límite de sobrepaso)."
+    },
+    "P11": {
+      "criterio_clave": "Evaluar integración real de las 3 partes: (a) coherencia de la cadena completa (borneras/18 hilos Parte 1 → carga demo COMMGR/ISPSoft y efecto de ganancias HMI Parte 2 → matriz comparativa Parte 3); (b) recomendación final concreta para N1/N2 (habitualmente PI o PID suavizado comandando VDF en I6+ con valores propios de Kp, Ti/Ki y Td/Kd); (c) 2 acciones concretas de mantenimiento preventivo pertinentes al banco (ej.: inspección de apriete en borneras y puente rojo +24V→COM, limpieza del cabezal ultrasónico BUS002C y placa deflectora, verificación de calidad/nivel de agua para evitar sedimentos en SM7100/PK60, respaldo periódico de parámetros VDF y proyecto ISPSoft/HMI)."
+    }
+  }
+}

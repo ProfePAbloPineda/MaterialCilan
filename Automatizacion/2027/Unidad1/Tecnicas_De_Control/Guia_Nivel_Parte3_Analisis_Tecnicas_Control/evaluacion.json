@@ -1,0 +1,345 @@
+{
+  "estandar_version": "1.0",
+  "instrumento_id": "G-M9-N3",
+  "version": "1.0",
+  "titulo": "Guía G-M9-N3 · Banco de Procesos de Control de Nivel (Parte 3 de 3): Análisis Detallado y Comparativo de Técnicas de Control (ON-OFF, P, PI y PID)",
+  "tipo": "guia_laboratorio_gii",
+  "institucion": "Colegio Industrial Las Nieves (CILAN)",
+  "area": "Especialidad de Electrónica · Módulo Nº 9: Automatización Industrial (OA 7 · AE 0, AE 3: CE 3.3–3.4; AE 4: CE 4.1–4.2, 4.4; AE 5: CE 5.1–5.2)",
+  "puntaje_maximo": 54,
+  "fuentes": {
+    "guia": "index.html",
+    "formulario": "index.html"
+  },
+  "dimensiones": [
+    {
+      "id": "DIM_CON",
+      "nombre": "Comprensión conceptual"
+    },
+    {
+      "id": "DIM_APL",
+      "nombre": "Aplicación y ejecución técnica"
+    },
+    {
+      "id": "DIM_ANA",
+      "nombre": "Análisis, interpretación y resolución de problemas"
+    },
+    {
+      "id": "DIM_COM",
+      "nombre": "Comunicación técnica y fundamentación"
+    },
+    {
+      "id": "DIM_PRO",
+      "nombre": "Proceso de trabajo y evidencias"
+    }
+  ],
+  "indicadores": [
+    {
+      "id": "IND_01",
+      "descripcion": "Comprende el rol de la banda de histéresis en control ON-OFF, la prevención de chattering y los principios de desgaste y eficiencia energética de actuadores.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_02",
+      "descripcion": "Distingue el comportamiento de los controles P, PI y PID frente a perturbaciones de carga (VM3) y frente al ruido superficial medido por sensores ultrasónicos.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_03",
+      "descripcion": "Calcula umbrales de histéresis (SP_alto y SP_bajo), cuantifica reducciones de error estacionario y evalúa indicadores globales de calidad de control.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_04",
+      "descripcion": "Selecciona la estrategia de control óptima frente a requisitos industriales concretos de precisión, perturbaciones y ruido de medición.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_05",
+      "descripcion": "Ejecuta y consolida la matriz comparativa cuantitativa de ON-OFF, P, PI y PID bajo condiciones controladas de escalón SP y perturbación VM3.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_06",
+      "descripcion": "Documenta evidencias visuales comparativas de HMI (técnica básica frente al mejor ajuste continuo) con explicaciones técnicas verificables.",
+      "dimension_id": "DIM_PRO"
+    },
+    {
+      "id": "IND_07",
+      "descripcion": "Analiza virtudes, defectos, desgaste de actuadores y eficiencia energética contrastando datos reales de planta.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_08",
+      "descripcion": "Fundamenta la selección de técnica de control y tipo de actuador para tres escenarios industriales diferenciados descartando alternativas inadecuadas.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_09",
+      "descripcion": "Redacta la conclusión técnica integradora de la serie de 3 partes con recomendación operativa fundamentada y medidas de mantenimiento preventivo.",
+      "dimension_id": "DIM_COM"
+    }
+  ],
+  "items": [
+    {
+      "id": "P01",
+      "enunciado": "Propósito técnico de la banda de histéresis (SP_bajo y SP_alto) en el control ON-OFF de nivel con solenoide VM2.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P01-C1",
+          "descripcion": "Reconoce que la histéresis evita conmutaciones rápidas (chattering) protegiendo el relé de Y21 y la solenoide VM2.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P01 (contenedor data-gii-question=P01)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada en GIIEngine y validada por docente. 0 pts: alternativa incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "enunciado": "Razón técnica por la cual muchos lazos industriales de control de nivel con sensor ultrasónico prefieren PI en vez de PID con alta acción derivativa.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P02-C1",
+          "descripcion": "Identifica que el control PI elimina el offset y compensa perturbaciones sin amplificar el ruido del oleaje en MV.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P02 (contenedor data-gii-question=P02)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa errónea o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "enunciado": "Comparación de respuesta ante perturbación de descarga (apertura de VM3) entre control solo P y control PI.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P03-C1",
+          "descripcion": "Distingue que en solo P aumenta permanentemente el offset, mientras que en PI la acción integral eleva MV hasta devolver PV ≈ SP.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P03 (contenedor data-gii-question=P03)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa errónea o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "enunciado": "Selección múltiple de afirmaciones correctas sobre eficiencia energética con VDF, desgaste por histéresis estrecha y desempeño comparativo.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P04-C1",
+          "descripcion": "Marca todas las afirmaciones válidas descartando la afirmación falsa sobre superioridad estacionaria del ON-OFF.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Checkboxes name=P04 (contenedor data-gii-question=P04)",
+          "orientacion_correccion": "2 pts: conjunto exacto verificado. 1 pt (ajuste docente): marca al menos dos opciones verdaderas sin incluir la falsa. 0 pts: incluye la falsa o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "enunciado": "Cálculo de umbrales de histéresis (SP_alto y SP_bajo), reducción de |ess| (P vs PI) y selección del conjunto de indicadores de calidad global.",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P05-C1",
+          "descripcion": "Calcula correctamente el umbral superior de cierre SP_alto para SP = 50% e histéresis total H = 8%.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05a name=P05a (contenedor data-gii-question=P05a)",
+          "orientacion_correccion": "2 pts: valor correcto en % dentro de tolerancia (±0,5). 0 pts: error de cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C2",
+          "descripcion": "Calcula correctamente el umbral inferior de apertura SP_bajo para SP = 50% e histéresis total H = 8%.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05b name=P05b (contenedor data-gii-question=P05b)",
+          "orientacion_correccion": "2 pts: valor correcto en % dentro de tolerancia (±0,5). 0 pts: error de cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C3",
+          "descripcion": "Calcula correctamente la reducción del error estacionario |ess| al comparar control P (52%) frente a PI (59,5%) con SP = 60%.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05c name=P05c (contenedor data-gii-question=P05c)",
+          "orientacion_correccion": "2 pts: valor correcto dentro de tolerancia (±0,5). 0 pts: error de resta o sin respuesta."
+        },
+        {
+          "id": "P05-C4",
+          "descripcion": "Identifica la combinación equilibrada de indicadores objetivos (ess ≈ 0%, Mp% bajo, ts corto, recuperación ante VM3 y MV suave).",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Select id=P05d name=P05d (contenedor data-gii-question=P05d)",
+          "orientacion_correccion": "2 pts: selección correcta verificada. 0 pts: selección incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "enunciado": "Caso de selección de técnica óptima para estanque de dosificación química (±0,5%, caudal variable, VDF y oleaje superficial).",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P06-C1",
+          "descripcion": "Selecciona control PI sobre el VDF fundamentando precisión estacionaria, rechazo de perturbaciones e inmunidad al oleaje.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P06 (contenedor data-gii-question=P06)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: selección inadecuada o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "enunciado": "Tabla 1 · Matriz comparativa cuantitativa de las 4 técnicas (ON-OFF, P, PI y PID) bajo el mismo escalón SP y perturbación VM3.",
+      "puntaje_maximo": 10,
+      "criterios": [
+        {
+          "id": "P07-C1",
+          "descripcion": "Completa la matriz experimental de las 4 técnicas con datos consistentes de actuador, parámetros, ess antes/después de VM3, Mp%, ts y recuperación.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 5,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla 1 campos c1_*..c4_* (contenedor data-gii-question=P07)",
+          "orientacion_correccion": "5 pts: 4 filas completas y coherentes con las pruebas reales del banco. 3–4 pts: falta alguna métrica secundaria o leve inconsistencia. 1–2 pts: menos de 3 técnicas completas. 0 pts: vacío."
+        },
+        {
+          "id": "P07-C2",
+          "descripcion": "Registra el comportamiento de MV/ciclado, asigna valoración 1–5 coherente con las mediciones y fundamenta qué técnica lideró en su estación.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 5,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Campos c1_mv..c4_mv, c1_n..c4_n y textarea id=P07_notas name=P07",
+          "orientacion_correccion": "5 pts: registro técnico preciso de MV/ciclado y síntesis coherente con las cifras de Tabla 1. 3–4 pts: valoración coherente pero justificación breve. 1–2 pts: sin análisis de MV. 0 pts: vacío."
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "enunciado": "Evidencias comparativas de tendencias HMI (2 capturas contrastadas: técnica básica vs mejor control continuo ante VM3) con explicación.",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P08-C1",
+          "descripcion": "Evidencia 1: captura legible de control ON-OFF (oscilación/ciclado) o control P (aumento de offset ante VM3) con explicación técnica precisa.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Imagen foto1 (foto1_box) y textarea id=foto1_desc name=P08_f1 (contenedor data-gii-question=P08)",
+          "orientacion_correccion": "4 pts: captura real legible + explicación concreta de la limitación demostrada. 2–3 pts: imagen clara con explicación general. 1 pt: solo imagen sin análisis. 0 pts: sin evidencia."
+        },
+        {
+          "id": "P08-C2",
+          "descripcion": "Evidencia 2: captura legible del mejor control continuo (PI o PID) recuperando SP frente a VM3 con MV estable y explicación técnica fundamentada.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 4,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Imagen foto2 (foto2_box) y textarea id=foto2_desc name=P08_f2 (contenedor data-gii-question=P08)",
+          "orientacion_correccion": "4 pts: captura real legible con parámetros visibles + explicación clara de superioridad técnica. 2–3 pts: imagen adecuada con explicación incompleta. 1 pt: solo imagen. 0 pts: sin evidencia."
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "enunciado": "Análisis comparativo de precisión ante perturbaciones, desgaste de actuadores y eficiencia energética (VDF vs estrangulamiento).",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P09-C1",
+          "descripcion": "Contrasta con datos propios la precisión estacionaria y el rechazo de perturbación VM3 entre ON-OFF, P, PI y PID.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P09 name=P09 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: explica con fundamento integral por qué solo PI/PID recuperan SP tras VM3 citando resultados propios. 2 pts: correcto pero sin datos propios. 1 pt: superficial. 0 pts: ausente o erróneo."
+        },
+        {
+          "id": "P09-C2",
+          "descripcion": "Analiza el desgaste mecánico/eléctrico (ciclado VM2/relé Y21 y ruido derivativo) y explica el ahorro energético de modular velocidad con VDF.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P09 name=P09 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: aborda desgaste (ON-OFF y exceso D) y eficiencia energética del VDF frente al estrangulamiento con precisión. 2 pts: desarrolla solo uno de los dos ejes. 1 pt: general. 0 pts: ausente."
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "enunciado": "Aplicación a 3 casos industriales reales (riego acumulador, mezcla con oleaje y reactor rápido crítico) seleccionando técnica y actuador.",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P10-C1",
+          "descripcion": "Selecciona correctamente técnica de control y actuador para los 3 casos industriales (Caso 1 ON-OFF con histéresis, Caso 2 PI lineal, Caso 3 PID lineal).",
+          "indicador_id": "IND_08",
+          "puntaje_maximo": 3,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "3 pts: 3 selecciones acertadas (técnica + actuador). 2 pts: 2 selecciones acertadas. 1 pt: 1 selección acertada. 0 pts: erróneo o vacío."
+        },
+        {
+          "id": "P10-C2",
+          "descripcion": "Fundamenta técnicamente cada selección según restricciones del proceso y justifica qué alternativa descartaría en cada caso.",
+          "indicador_id": "IND_08",
+          "puntaje_maximo": 3,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "3 pts: fundamentación sólida y descarte pertinente en los 3 casos. 2 pts: fundamentación correcta en 2 casos o sin descartes explícitos. 1 pt: justificaciones vagas. 0 pts: vacío."
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "enunciado": "Conclusión integradora de las 3 partes (G-M9-N1, N2 y N3): recomendación operativa final para la estación y 2 acciones de mantenimiento preventivo.",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P11-C1",
+          "descripcion": "Integra el aprendizaje de las tres partes, entrega una recomendación operativa respaldada por datos reales y propone 2 acciones concretas de mantenimiento preventivo.",
+          "indicador_id": "IND_09",
+          "puntaje_maximo": 6,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P11 name=P11 (contenedor data-gii-question=P11)",
+          "orientacion_correccion": "6 pts: cumple los 3 puntos (síntesis coherente Partes 1–3, recomendación final con técnica/actuador/parámetros propios y 2 medidas concretas de mantenimiento eléctrico/hidráulico/instrumentación). 4–5 pts: falta detalle en un punto. 2–3 pts: síntesis genérica sin datos propios o solo 1 medida preventiva. 0–1 pt: incompleto o vacío."
+        }
+      ]
+    }
+  ],
+  "politica_correccion": {
+    "validacion_docente_obligatoria": true,
+    "resultado_ia_es_propuesta": true,
+    "estados_no_puntuados": [
+      "no_entregado",
+      "no_observado",
+      "no_aplicable"
+    ],
+    "autoevaluacion_no_puntuada": {
+      "campos": [
+        "auto_1",
+        "auto_2",
+        "auto_3",
+        "auto_4",
+        "auto_5",
+        "auto_reflexion"
+      ],
+      "nota": "Registro exclusivamente formativo; no asigna ni descuenta puntaje."
+    },
+    "nota": "Instrumento GII mixto de cierre de serie (18 puntos autocorregibles formativos en P01–P06 + 36 puntos de revisión docente/asistida en P07–P11 = 54 puntos máximos). El porcentaje de logro es 100 × puntos obtenidos / puntos máximos aplicables. No convertir automáticamente a nota escolar sin la escala definida por el docente. Verificado contra el contrato estructural de evaluacion.json del proyecto; no ensayado aún en ejecutable del Corrector GII."
+  }
+}

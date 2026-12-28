@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía G-M9-N3 · Control de Nivel (Parte 3 de 3): Análisis Detallado de Técnicas de Control · CILAN 2027</title>
+  <link rel="stylesheet" href="gii-engine.css">
+  <style>
+    :root {
+      --cilan-navy: #0F2D52;
+      --cilan-blue: #1B4F8A;
+      --cilan-sky: #E8F2FC;
+      --cilan-gold: #E6A817;
+      --cilan-gold-soft: #FFF8E1;
+      --texto: #1F2937;
+      --muted: #4B5563;
+      --respuesta: #1D4ED8;
+      --papel: #FFFFFF;
+      --fondo: #F1F5F9;
+      --borde: #CBD5E1;
+      --ok: #0F766E;
+      --ok-bg: #ECFDF5;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--texto);
+      background: var(--fondo);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* Barra fija de control GII */
+    .gii-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0B2240;
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--cilan-gold);
+      box-shadow: 0 4px 14px rgba(15, 45, 82, 0.22);
+      padding: 10px 16px;
+    }
+    .gii-toolbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .gii-meters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .meter-group { min-width: 170px; }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #DBEAFE;
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-track span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    #meterBar { background: #38BDF8; }
+    #masteryBar { background: #22C55E; }
+    .save-pill {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #F8FAFC;
+    }
+    .gii-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--cilan-gold); color: #111827; }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-light { background: #E2E8F0; color: #0F172A; }
+    .btn-danger { background: #DC2626; color: #FFFFFF; }
+    .btn-section {
+      background: var(--cilan-blue);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    /* Hoja principal */
+    .page-wrap {
+      max-width: 1040px;
+      margin: 20px auto 40px auto;
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .page-body { padding: 26px 32px 36px 32px; }
+
+    /* Encabezado institucional CILAN */
+    .inst-header {
+      background: linear-gradient(135deg, var(--cilan-navy) 0%, var(--cilan-blue) 100%);
+      color: #FFFFFF;
+      padding: 20px 28px;
+      border-bottom: 4px solid var(--cilan-gold);
+      display: grid;
+      grid-template-columns: 82px 1fr 94px;
+      align-items: center;
+      gap: 16px;
+    }
+    .inst-logo {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .inst-logo img {
+      max-height: 66px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .inst-title-block { text-align: center; }
+    .inst-school {
+      font-size: 12.5px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+    .inst-module {
+      font-size: 14px;
+      color: #E0F2FE;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .inst-main-title {
+      font-size: 20.5px;
+      font-weight: 800;
+      margin: 6px 0 4px 0;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .inst-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: #F8FAFC;
+    }
+
+    /* Barra de serie de 3 partes */
+    .series-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 6px 0;
+    }
+    .series-step {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      font-size: 12.5px;
+      color: #475569;
+    }
+    .series-step.done {
+      border-color: #0F766E;
+      background: #ECFDF5;
+      color: #134E4A;
+    }
+    .series-step.active {
+      border-color: var(--cilan-blue);
+      background: var(--cilan-sky);
+      color: var(--cilan-navy);
+      box-shadow: 0 2px 8px rgba(27, 79, 138, 0.12);
+    }
+    .series-step .step-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .series-step.active .step-kicker { color: var(--cilan-blue); }
+    .series-step.done .step-kicker { color: #0F766E; }
+    .step-pill {
+      font-size: 10.5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #E2E8F0;
+      color: #475569;
+    }
+    .series-step.done .step-pill { background: #CCFBF1; color: #0F766E; }
+    .series-step.active .step-pill { background: var(--cilan-gold); color: #111827; }
+
+    /* Secciones y títulos */
+    .sec-card {
+      margin-top: 22px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 20px 22px;
+      background: #FFFFFF;
+    }
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--cilan-sky);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 17.5px;
+      color: var(--cilan-navy);
+      font-weight: 800;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-auto { background: #DCFCE7; color: #166534; }
+    .badge-docente { background: #DBEAFE; color: #1E40AF; }
+    .badge-info { background: var(--cilan-gold-soft); color: #92400E; }
+    .badge-formativa { background: #F3E8FF; color: #6B21A8; }
+
+    h3 {
+      color: var(--cilan-blue);
+      font-size: 15.5px;
+      margin: 18px 0 8px 0;
+    }
+    p { margin: 8px 0; }
+    ul, ol { margin: 6px 0 10px 22px; padding: 0; }
+    li { margin: 4px 0; }
+    code {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Cajas destacadas */
+    .callout {
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin: 12px 0;
+      border-left: 4px solid var(--cilan-blue);
+      background: var(--cilan-sky);
+    }
+    .callout-warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    .callout-danger { border-left-color: var(--danger); background: var(--danger-bg); }
+    .callout-ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--cilan-navy);
+    }
+    .callout-danger .callout-title { color: #991B1B; }
+    .callout-warn .callout-title { color: #92400E; }
+
+    /* Fórmulas */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .formula-box {
+      background: #F8FAFC;
+      border: 1.5px solid #93C5FD;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 13.8px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+    }
+    .formula-sub {
+      display: block;
+      font-size: 11.4px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Identificación */
+    .id-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 16px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+      margin-bottom: 4px;
+    }
+
+    /* Respuestas del estudiante SIEMPRE en azul oscuro #1D4ED8 */
+    .respuesta-estudiante,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--respuesta);
+      font-weight: 600;
+      background: #F8FAFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 7px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--respuesta);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      background: #FFFFFF;
+    }
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.48;
+    }
+    .gii-print-value,
+    .respuesta-impresa {
+      color: #1D4ED8 !important;
+      font-weight: 600;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    /* Preguntas GII */
+    .q-item {
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      background: #FCFDFE;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .q-code {
+      display: inline-block;
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .q-pts {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .q-prompt {
+      font-weight: 600;
+      color: var(--texto);
+      margin: 0;
+    }
+    .opt-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .opt-label:hover { background: #F1F5F9; }
+    .opt-label input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--respuesta);
+      flex-shrink: 0;
+    }
+    .opt-label:has(input:checked) {
+      border-color: var(--respuesta);
+      background: #EFF6FF;
+      color: var(--respuesta);
+      font-weight: 600;
+    }
+    .pred-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Diagramas SVG */
+    .diagram-box {
+      background: #FFFFFF;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .diagram-caption {
+      font-size: 12.2px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+    svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.6px;
+    }
+    th, td {
+      border: 1px solid #94A3B8;
+      padding: 6px 6px;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    .tbl-input {
+      padding: 5px 5px !important;
+      font-size: 12.2px !important;
+      text-align: left;
+    }
+    .tbl-input.center { text-align: center; }
+    .row-group td {
+      background: #E8F2FC !important;
+      color: var(--cilan-navy);
+      font-weight: 800;
+      text-align: left;
+      font-size: 12.4px;
+    }
+
+    /* Tarjetas de casos industriales (P10) */
+    .case-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .case-box {
+      border: 1px solid #CBD5E1;
+      border-left: 4px solid var(--cilan-blue);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      font-size: 13.4px;
+    }
+
+    /* Evidencias fotográficas (2 tarjetas lado a lado) */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 10px;
+      padding: 14px;
+      background: #F8FAFC;
+    }
+    .photo-card h4 {
+      margin: 0 0 6px 0;
+      color: var(--cilan-navy);
+      font-size: 14.2px;
+    }
+    .photo-req {
+      font-size: 12.3px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .photo-preview-box {
+      margin: 8px 0;
+      min-height: 145px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .photo-preview-box img {
+      max-height: 220px;
+      max-width: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+      border-radius: 4px;
+    }
+    .photo-placeholder {
+      color: #64748B;
+      font-size: 12.8px;
+      text-align: center;
+      padding: 14px;
+    }
+    .photo-status {
+      font-size: 11.8px;
+      color: var(--ok);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .photo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .photo-controls input[type="file"] {
+      width: auto;
+      max-width: 100%;
+      font-size: 12.2px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--texto);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      background: #FFFFFF;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: none;
+      border-radius: 999px;
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Autoevaluación */
+    .auto-table td.radio-cell { text-align: center; width: 96px; }
+    .auto-table input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--respuesta);
+      cursor: pointer;
+    }
+
+    .summary-bar {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .doc-footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 2px solid var(--cilan-sky);
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Responsive solo en pantalla */
+    @media screen and (max-width: 820px) {
+      .inst-header { grid-template-columns: 64px 1fr 72px; padding: 14px; }
+      .page-body { padding: 16px; }
+      .series-strip, .formula-grid, .pred-grid, .id-grid, .photo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Impresión / PDF */
+    @media print {
+      @page { size: letter portrait; margin: 12mm 11mm; }
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        font-size: 10.7pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print, .gii-toolbar, .btn, .photo-controls, .lightbox {
+        display: none !important;
+      }
+      .page-wrap {
+        max-width: none;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+      }
+      .page-body { padding: 10px 4px 12px 4px; }
+      .inst-header { padding: 12px 16px; }
+      .sec-card {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-color: #94A3B8;
+      }
+      .sec-header, h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .sec-keep {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+      .q-item, .diagram-box, .callout, .photo-card, .case-box {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      input[type="text"], input[type="number"], input[type="date"], textarea, select {
+        color: #1D4ED8 !important;
+        border-color: #94A3B8;
+        background: #FFFFFF !important;
+      }
+      .gii-print-value, .respuesta-impresa {
+        color: #1D4ED8 !important;
+        display: block !important;
+        min-height: 18px;
+        border: 1px solid #CBD5E1;
+        border-radius: 4px;
+        padding: 4px 6px;
+        background: #F8FAFF !important;
+      }
+      .photo-preview-box { min-height: 105px; }
+      .photo-preview-box img { max-height: 170px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra fija de herramientas GII -->
+  <div class="gii-toolbar no-print" role="region" aria-label="Controles de la Guía Interactiva Imprimible">
+    <div class="gii-toolbar-inner">
+      <div class="gii-meters">
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Avance</span>
+            <span><strong id="progressText">0%</strong> (<span id="answeredText">0/0</span>)</span>
+          </div>
+          <div class="meter-track"><span id="meterBar"></span></div>
+        </div>
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Dominio verificado</span>
+            <span><strong id="masteryText">0%</strong> (<span id="verifiedText">0/0</span>)</span>
+          </div>
+          <div class="meter-track"><span id="masteryBar"></span></div>
+        </div>
+        <span class="save-pill" id="saveState">Listo para trabajar</span>
+      </div>
+      <div class="gii-actions">
+        <button type="button" class="btn btn-primary" data-gii-verify-all>Verificar todo</button>
+        <button type="button" class="btn btn-blue" id="manualSaveBtn">Guardar</button>
+        <button type="button" class="btn btn-light" id="backupBtn">Respaldo .json</button>
+        <button type="button" class="btn btn-light" id="restoreBtn">Restaurar</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" style="display:none;">
+        <button type="button" class="btn btn-blue" id="printBtn">Imprimir / PDF</button>
+        <button type="button" class="btn btn-danger" id="resetBtn">Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- Encabezado institucional CILAN -->
+    <header class="inst-header">
+      <div class="inst-logo">
+        <img src="escudo_cilan.png" alt="Escudo Colegio Industrial Las Nieves">
+      </div>
+      <div class="inst-title-block">
+        <div class="inst-school">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+        <div class="inst-module">Módulo Nº 9: Automatización Industrial · Curso 4° D · Año 2027</div>
+        <h1 class="inst-main-title">Guía G-M9-N3 · Banco de Procesos de Control de Nivel (Parte 3 de 3)<br>Análisis Detallado y Comparativo de Técnicas de Control (ON-OFF, P, PI y PID)</h1>
+        <div class="inst-meta">
+          <span class="meta-tag">OA 7 · AE 0, AE 3, AE 4 y AE 5</span>
+          <span class="meta-tag">Guía Interactiva Imprimible (GII)</span>
+          <span class="meta-tag">Cierre Serie Nivel N1 / N2</span>
+          <span class="meta-tag">54 puntos · 160 min</span>
+        </div>
+      </div>
+      <div class="inst-logo">
+        <img src="logo_electronica.png" alt="Logo Especialidad de Electrónica CILAN">
+      </div>
+    </header>
+
+    <main class="page-body">
+      <div data-gii-live class="sr-only" aria-live="polite" style="position:absolute;left:-9999px;"></div>
+
+      <!-- Ruta de la serie de 3 partes -->
+      <div class="series-strip" aria-label="Ruta del laboratorio de control de nivel en tres partes">
+        <div class="series-step done">
+          <div class="step-kicker"><span>Parte 1 · G-M9-N1</span><span class="step-pill">COMPLETADA</span></div>
+          <strong>Reconocimiento por función y conexionado</strong><br>
+          Planta hidráulica, sensores 4–20 mA, actuadores y auditoría de 18 hilos hacia la maqueta PLC Delta SE.
+        </div>
+        <div class="series-step done">
+          <div class="step-kicker"><span>Parte 2 · G-M9-N2</span><span class="step-pill">COMPLETADA</span></div>
+          <strong>Programa demo PID y análisis en HMI</strong><br>
+          Carga del programa demo y estudio experimental en HMI del efecto de <code>Kp</code>, <code>Ti/Ki</code> y <code>Td/Kd</code>.
+        </div>
+        <div class="series-step active">
+          <div class="step-kicker"><span>Parte 3 · G-M9-N3</span><span class="step-pill">CIERRE ACTIVO</span></div>
+          <strong>Análisis detallado de técnicas de control</strong><br>
+          Comparación cuantitativa de <strong>ON-OFF, P, PI y PID</strong>: precisión, perturbaciones, desgaste y selección industrial.
+        </div>
+      </div>
+
+      <form id="giiForm" autocomplete="off">
+
+        <!-- IDENTIFICACIÓN -->
+        <section class="sec-card">
+          <div class="sec-header">
+            <h2 class="sec-title">Identificación de la Dupla y Condiciones de Comparación</h2>
+            <span class="badge badge-info">Cierre integrador de la serie</span>
+          </div>
+          <div class="id-grid">
+            <div class="field-group">
+              <label for="est_nombre1">Integrante 1 (Nombre y Apellido)</label>
+              <input type="text" id="est_nombre1" data-extra-field placeholder="Ej. Benjamín Rojas Soto">
+            </div>
+            <div class="field-group">
+              <label for="est_nombre2">Integrante 2 (Nombre y Apellido)</label>
+              <input type="text" id="est_nombre2" data-extra-field placeholder="Ej. Sofía Paredes Díaz">
+            </div>
+            <div class="field-group">
+              <label for="est_curso">Curso / Dupla</label>
+              <input type="text" id="est_curso" data-extra-field value="4° D · Dupla G">
+            </div>
+            <div class="field-group">
+              <label for="est_estacion">Estación física utilizada</label>
+              <select id="est_estacion" data-extra-field>
+                <option value="">Seleccionar banco...</option>
+                <option value="Banco Nivel N1">Banco Nivel N1</option>
+                <option value="Banco Nivel N2">Banco Nivel N2</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="est_escalon">Escalón SP y perturbación VM3 comunes</label>
+              <input type="text" id="est_escalon" data-extra-field placeholder="Ej. SP 30%→60% · VM3 30%→50%">
+            </div>
+            <div class="field-group">
+              <label for="est_fecha">Fecha de laboratorio</label>
+              <input type="date" id="est_fecha" data-extra-field>
+            </div>
+          </div>
+
+          <div class="callout" style="margin-top:12px;">
+            <div class="callout-title">Propósito de la Parte 3: Pasar de “Ajustar Perillas” a “Decidir con Criterio de Ingeniería”</div>
+            En automatización industrial <strong>no siempre el PID es la mejor respuesta</strong> ni el ON-OFF es necesariamente malo: todo depende de la precisión requerida, las perturbaciones de carga, el ruido del sensor, el desgaste del actuador y el consumo energético. En esta etapa de cierre contrastarás en igualdad de condiciones <strong>ON-OFF (con histéresis), P, PI y PID</strong> sobre el banco de nivel y emitirás una <strong>recomendación técnica fundamentada</strong>.
+          </div>
+
+          <div class="callout callout-ok" style="margin-top:8px;">
+            <div class="callout-title">Aprendizajes Esperados y Criterios de Evaluación (OA 7 · Módulo Nº 9)</div>
+            <ul>
+              <li><strong>AE 0 y AE 4 (CE 4.1, CE 4.2 y CE 4.4):</strong> Analiza ventajas, limitaciones y respuestas dinámicas de las estrategias ON-OFF, P, PI y PID considerando precisión, rechazo de perturbaciones y <strong>eficiencia energética</strong>.</li>
+              <li><strong>AE 3 (CE 3.3 y CE 3.4):</strong> Monitorea y compara variables en tiempo real (<code>PV</code>, <code>MV</code>, <code>SP</code>) y respalda la configuración recomendada.</li>
+              <li><strong>AE 5 (CE 5.1 y CE 5.2):</strong> Evalúa el impacto de cada técnica sobre el desgaste de actuadores (ciclado de solenoide/relé vs. modulación suave de VDF/válvula) formulando criterios de mantenimiento preventivo.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 1: ANÁLISIS DETALLADO ON-OFF, P, PI Y PID -->
+        <section class="sec-card" data-gii-section="S1">
+          <div class="sec-header">
+            <h2 class="sec-title">1. Análisis Comparativo de las Cuatro Técnicas de Control en Planta de Nivel</h2>
+            <span class="badge badge-auto">Verificación automática: P01–P04 (8 pts)</span>
+          </div>
+
+          <!-- SVG 1: Panel comparativo 4 técnicas con escalón + perturbación VM3 -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 860 365" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparación temporal de PV y MV para control ON-OFF, P, PI y PID ante escalón de consigna y perturbación VM3">
+              <rect x="0" y="0" width="860" height="365" rx="8" fill="#F8FAFC"/>
+              <rect x="0" y="0" width="860" height="30" rx="8" fill="#0F2D52"/>
+              <text x="430" y="20" text-anchor="middle" fill="#FFFFFF" font-size="12.8" font-weight="700" font-family="Segoe UI, Arial">Evolución Comparativa de Nivel PV(t) y Salida MV(t) · Escalón SP + Perturbación de Descarga VM3</text>
+
+              <!-- Leyenda superior -->
+              <line x1="28" y1="44" x2="56" y2="44" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <text x="62" y="48" font-size="10" font-weight="700" fill="#991B1B">SP (Consigna)</text>
+              <line x1="172" y1="44" x2="200" y2="44" stroke="#1D4ED8" stroke-width="2.4"/>
+              <text x="206" y="48" font-size="10" font-weight="700" fill="#1E3A8A">PV (Nivel medido)</text>
+              <line x1="335" y1="44" x2="363" y2="44" stroke="#D97706" stroke-width="2"/>
+              <text x="369" y="48" font-size="10" font-weight="700" fill="#92400E">MV (Esfuerzo actuador)</text>
+              <line x1="536" y1="38" x2="536" y2="50" stroke="#7C3AED" stroke-width="2" stroke-dasharray="3 2"/>
+              <text x="544" y="48" font-size="10" font-weight="700" fill="#5B21B6">Instante de apertura perturbación VM3</text>
+
+              <!-- Panel 1: ON-OFF -->
+              <rect x="16" y="58" width="406" height="142" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="219" y="74" text-anchor="middle" font-size="10.8" font-weight="800" fill="#B91C1C">1. Control ON-OFF con Histéresis (Solenoide VM2 / Y21)</text>
+              <line x1="42" y1="186" x2="404" y2="186" stroke="#475569" stroke-width="1.2"/>
+              <line x1="42" y1="82" x2="42" y2="186" stroke="#475569" stroke-width="1.2"/>
+              <!-- Banda histéresis -->
+              <rect x="43" y="102" width="360" height="24" fill="#FEE2E2" opacity="0.55"/>
+              <line x1="42" y1="114" x2="404" y2="114" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <!-- Perturbación VM3 -->
+              <line x1="258" y1="82" x2="258" y2="186" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <text x="262" y="92" font-size="8" font-weight="700" fill="#6D28D9">+VM3</text>
+              <!-- PV diente de sierra -->
+              <polyline points="42,174 88,99 124,128 164,100 202,128 242,100 258,116 280,130 318,101 344,129 382,101 402,124" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+              <!-- MV pulsos 0/100% -->
+              <polyline points="42,154 88,154 88,182 124,182 124,154 164,154 164,182 202,182 202,154 242,154 242,182 280,182 280,154 318,154 318,182 344,182 344,154 382,154 382,182 402,182" fill="none" stroke="#D97706" stroke-width="1.6"/>
+              <text x="128" y="147" font-size="8" font-weight="700" fill="#B45309">MV conmuta 0%↔100% (ciclado)</text>
+
+              <!-- Panel 2: Solo P -->
+              <rect x="438" y="58" width="406" height="142" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="641" y="74" text-anchor="middle" font-size="10.8" font-weight="800" fill="#1D4ED8">2. Control Proporcional P (Actuador Lineal · I=0, D=0)</text>
+              <line x1="464" y1="186" x2="826" y2="186" stroke="#475569" stroke-width="1.2"/>
+              <line x1="464" y1="82" x2="464" y2="186" stroke="#475569" stroke-width="1.2"/>
+              <line x1="464" y1="108" x2="826" y2="108" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <line x1="680" y1="82" x2="680" y2="186" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <text x="684" y="92" font-size="8" font-weight="700" fill="#6D28D9">+VM3</text>
+              <!-- PV con offset que empeora tras VM3 -->
+              <path d="M 464 176 C 504 166, 526 118, 578 122 L 680 122 C 700 122, 718 140, 746 138 L 824 138" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+              <text x="580" y="118" font-size="8" font-weight="700" fill="#991B1B">Offset inicial</text>
+              <text x="735" y="133" font-size="8" font-weight="700" fill="#991B1B">Offset mayor</text>
+              <!-- MV proporcional -->
+              <path d="M 464 178 L 478 134 C 510 144, 540 162, 680 162 C 705 162, 725 152, 824 153" fill="none" stroke="#D97706" stroke-width="1.8"/>
+
+              <!-- Panel 3: Control PI -->
+              <rect x="16" y="210" width="406" height="142" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="219" y="226" text-anchor="middle" font-size="10.8" font-weight="800" fill="#0F766E">3. Control Proporcional-Integral PI (Sin Offset · MV Suave)</text>
+              <line x1="42" y1="338" x2="404" y2="338" stroke="#475569" stroke-width="1.2"/>
+              <line x1="42" y1="234" x2="42" y2="338" stroke="#475569" stroke-width="1.2"/>
+              <line x1="42" y1="264" x2="404" y2="264" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <line x1="258" y1="234" x2="258" y2="338" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <text x="262" y="244" font-size="8" font-weight="700" fill="#6D28D9">+VM3</text>
+              <!-- PV PI: sobrepaso moderado, ess=0, recupera tras VM3 -->
+              <path d="M 42 328 C 76 320, 96 244, 132 246 C 168 248, 194 268, 232 264 L 258 264 C 276 264, 286 286, 306 284 C 328 282, 344 264, 402 264" fill="none" stroke="#1D4ED8" stroke-width="2.3"/>
+              <text x="150" y="245" font-size="8" font-weight="700" fill="#0F766E">ess = 0%</text>
+              <text x="334" y="257" font-size="8" font-weight="700" fill="#0F766E">Recupera SP</text>
+              <!-- MV sube a un nuevo punto estable tras VM3 -->
+              <path d="M 42 330 L 58 282 C 92 292, 130 314, 258 310 C 284 308, 308 292, 402 294" fill="none" stroke="#D97706" stroke-width="1.8"/>
+              <text x="278" y="325" font-size="8" font-weight="700" fill="#B45309">MV sube suave a nuevo equilibrio</text>
+
+              <!-- Panel 4: Control PID -->
+              <rect x="438" y="210" width="406" height="142" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="641" y="226" text-anchor="middle" font-size="10.8" font-weight="800" fill="#B45309">4. Control PID (Rápido y Amortiguado · Sensible a Ruido)</text>
+              <line x1="464" y1="338" x2="826" y2="338" stroke="#475569" stroke-width="1.2"/>
+              <line x1="464" y1="234" x2="464" y2="338" stroke="#475569" stroke-width="1.2"/>
+              <line x1="464" y1="264" x2="826" y2="264" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <line x1="680" y1="234" x2="680" y2="338" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <text x="684" y="244" font-size="8" font-weight="700" fill="#6D28D9">+VM3</text>
+              <!-- PV PID: menor sobrepaso, rápido, recuperación corta -->
+              <path d="M 464 328 C 498 318, 520 256, 558 258 C 590 260, 614 264, 680 264 C 694 264, 704 276, 720 274 C 738 272, 752 264, 824 264" fill="none" stroke="#1D4ED8" stroke-width="2.3"/>
+              <text x="562" y="253" font-size="8" font-weight="700" fill="#0F766E">Menor Mp% y ts</text>
+              <text x="742" y="257" font-size="8" font-weight="700" fill="#0F766E">Recuperación rápida</text>
+              <!-- MV PID: patada derivativa inicial + leve rizado si hay ruido -->
+              <path d="M 464 330 L 474 268 C 504 294, 534 316, 680 310 L 690 282 C 712 294, 738 294, 824 294" fill="none" stroke="#D97706" stroke-width="1.8"/>
+              <text x="530" y="328" font-size="8" font-weight="700" fill="#B45309">Acción anticipada (vigilar ruido en MV)</text>
+            </svg>
+            <div class="diagram-caption">Figura 1. Comparación dinámica de las cuatro estrategias de control frente al mismo escalón de consigna SP y posterior perturbación de carga (apertura adicional de VM3).</div>
+          </div>
+
+          <h3>Tabla Técnica Comparativa (Banco de Procesos de Control de Nivel)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:16%;">Criterio técnico</th>
+                  <th style="width:21%;">ON-OFF (Histéresis)</th>
+                  <th style="width:21%;">Proporcional (P)</th>
+                  <th style="width:21%;">Proporcional-Integral (PI)</th>
+                  <th style="width:21%;">PID Completo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Actuador en el banco</strong></td>
+                  <td>Solenoide <code>VM2</code> (<code>Y21</code> · 24 VDC) o marcha/paro bomba.</td>
+                  <td>Lineal: VDF (<code>I6+</code>) o válvula modulante <code>VM1</code> (<code>I5+</code>).</td>
+                  <td>Lineal: VDF (<code>I6+</code>) o válvula modulante <code>VM1</code> (<code>I5+</code>).</td>
+                  <td>Lineal: VDF (<code>I6+</code>) o válvula modulante <code>VM1</code> (<code>I5+</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Error estacionario (<code>e<sub>ss</sub></code>)</strong></td>
+                  <td>Oscilación permanente dentro de la banda <code>±H/2</code>.</td>
+                  <td><strong>Siempre existe <em>offset</em></strong> cuando hay descarga <code>VM3</code> abierta.</td>
+                  <td><strong>Nulo (<code>e<sub>ss</sub> ≈ 0%</code>)</strong> gracias a la acción integral.</td>
+                  <td><strong>Nulo (<code>e<sub>ss</sub> ≈ 0%</code>)</strong> con transitorio más amortiguado.</td>
+                </tr>
+                <tr>
+                  <td><strong>Respuesta a perturbación <code>VM3</code></strong></td>
+                  <td>Aumenta la frecuencia de conmutación; sigue oscilando.</td>
+                  <td>El nivel cae y queda con un <strong><em>offset</em> mayor permanente</strong>.</td>
+                  <td>Compensa y devuelve <code>PV → SP</code> elevando <code>MV</code>.</td>
+                  <td>Compensa más rápido y con menor caída transitoria.</td>
+                </tr>
+                <tr>
+                  <td><strong>Sensibilidad al ruido (<code>BUS002C</code>)</strong></td>
+                  <td>Baja si la banda de histéresis <code>H</code> está bien dimensionada.</td>
+                  <td>Baja a moderada (depende de <code>Kp</code>).</td>
+                  <td><strong>Baja:</strong> ideal en nivel con oleaje o turbulencia superficial.</td>
+                  <td><strong>Alta si <code>Td/Kd</code> es grande:</strong> genera <code>MV</code> nerviosa/vibrante.</td>
+                </tr>
+                <tr>
+                  <td><strong>Desgaste y eficiencia energética</strong></td>
+                  <td>Alto ciclado en relé/solenoide; picos si arranca/para bomba.</td>
+                  <td>Desgaste bajo, <code>MV</code> suave; ahorro si usa VDF.</td>
+                  <td>Desgaste bajo, <code>MV</code> suave y alta eficiencia con VDF.</td>
+                  <td>Excelente si está bien filtrado; alto desgaste en <code>VM1</code> si <code>D</code> amplifica ruido.</td>
+                </tr>
+                <tr>
+                  <td><strong>Uso industrial típico</strong></td>
+                  <td>Estanques acumuladores, cisternas, calefactores simples.</td>
+                  <td>Estanques amortiguadores donde se tolera error permanente.</td>
+                  <td><strong>Estándar en control de nivel y caudal</strong> (80%+ de lazos).</td>
+                  <td>Procesos con inercia térmica/reactores que exigen mínimo sobrepaso.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Preguntas automáticas P01 - P04 -->
+          <div class="q-item" data-gii-question="P01">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P01</span> En un control <strong>ON-OFF</strong> de nivel accionando la electroválvula solenoide <code>VM2</code> (vía relé <code>Y21</code>), ¿para qué sirve obligatoriamente la <strong>banda de histéresis</strong> (<code>SP<sub>bajo</sub></code> y <code>SP<sub>alto</sub></code>)?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P01" value="A"> <span><strong>A)</strong> Para eliminar completamente toda oscilación del nivel y lograr error estacionario igual a cero.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="B"> <span><strong>B)</strong> Para evitar conmutaciones rápidas y continuas (<em>chattering</em>) que desgastan prematuramente el relé de <code>Y21</code> y la solenoide <code>VM2</code>, aceptando una oscilación acotada entre ambos umbrales.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="C"> <span><strong>C)</strong> Para convertir la señal 24 VDC de <code>Y21</code> en una señal proporcional 4–20 mA hacia el VDF.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="D"> <span><strong>D)</strong> Para anular la zona muerta de 100 mm del sensor ultrasónico <code>BUS002C</code>.</span></label>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P02">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P02</span> ¿Por qué en numerosos lazos industriales de <strong>control de nivel con sensor ultrasónico</strong> se prefiere usar <strong>control PI</strong> en lugar de un <strong>PID</strong> con acción derivativa elevada?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P02" value="A"> <span><strong>A)</strong> Porque los PLC Delta no permiten activar la acción derivativa cuando leen canales 4–20 mA.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="B"> <span><strong>B)</strong> Porque el control PI elimina el <em>offset</em> y rechaza perturbaciones de descarga sin amplificar el ruido/oleaje del agua en la salida <code>MV</code>, protegiendo al VDF o a la válvula <code>VM1</code>.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="C"> <span><strong>C)</strong> Porque el control PID nunca puede eliminar el error en estado estacionario.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="D"> <span><strong>D)</strong> Porque el control PI funciona únicamente con la válvula solenoide ON-OFF <code>VM2</code>.</span></label>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P03">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P03</span> Compara cómo responden un controlador <strong>solo P</strong> y un controlador <strong>PI</strong> cuando el nivel está estable y de pronto se abre más la válvula manual de descarga <code>VM3</code> (perturbación de carga):</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P03" value="A"> <span><strong>A)</strong> Ambos regresan exactamente al mismo <code>SP</code> en menos de 2 segundos sin cambiar <code>MV</code>.</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="B"> <span><strong>B)</strong> En solo P el nivel desciende y queda con un <em>offset</em> permanente mayor; en PI la acción integral eleva gradualmente <code>MV</code> hasta devolver <code>PV ≈ SP</code> (<em>offset</em> nulo).</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="C"> <span><strong>C)</strong> En solo P el nivel sube por encima de <code>SP</code>; en PI la bomba se apaga por completo.</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="D"> <span><strong>D)</strong> Ninguno de los dos detecta cambios en la válvula de descarga <code>VM3</code> porque <code>VM3</code> no tiene sensor eléctrico.</span></label>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P04">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P04</span> Marca <strong>todas</strong> las afirmaciones técnicamente correctas al comparar las cuatro técnicas de control (selección múltiple):</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="checkbox" name="P04" value="a"> <span><strong>a)</strong> Regular el caudal variando la velocidad de la bomba con VDF (<code>I6+</code>) suele ser más eficiente energéticamente que estrangular continuamente el flujo con una válvula manteniendo la bomba al 100%.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="b"> <span><strong>b)</strong> Una banda de histéresis demasiado estrecha en ON-OFF aumenta el número de conmutaciones por minuto y acelera el desgaste del relé y de la electroválvula.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="c"> <span><strong>c)</strong> Cuando el sensor es limpio y el proceso exige mínimo sobrepaso y recuperación muy rápida, el control PID bien sintonizado supera al PI en desempeño transitorio.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="d"> <span><strong>d)</strong> El control ON-OFF siempre entrega mejor precisión en estado estacionario que un control PI o PID porque aplica el 100% de la energía disponible.</span></label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="S1">Verificar Sección 1</button>
+        </section>
+
+        <!-- SECCIÓN 2: HISTÉRESIS, CÁLCULOS COMPARATIVOS Y MATRIZ DE DECISIÓN -->
+        <section class="sec-card print-break-before" data-gii-section="S2">
+          <div class="sec-header">
+            <h2 class="sec-title">2. Histéresis ON-OFF, Métricas Comparativas y Criterio de Selección Industrial</h2>
+            <span class="badge badge-auto">Verificación automática: P05–P06 (10 pts)</span>
+          </div>
+
+          <!-- SVG 2 + SVG 3 lado a lado o apilados limpios -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 860 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anatomía de la banda de histéresis en control ON-OFF y matriz visual de decisión entre técnicas">
+              <rect x="0" y="0" width="860" height="190" rx="8" fill="#F8FAFC"/>
+              <!-- Mitad izquierda: Histéresis ON-OFF -->
+              <rect x="12" y="12" width="406" height="166" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="215" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#0F2D52">Banda de Histéresis (H) en Control ON-OFF</text>
+              <line x1="48" y1="158" x2="394" y2="158" stroke="#475569" stroke-width="1.3"/>
+              <line x1="48" y1="42" x2="48" y2="158" stroke="#475569" stroke-width="1.3"/>
+              <!-- Banda -->
+              <rect x="49" y="64" width="344" height="44" fill="#FEF3C7" opacity="0.7"/>
+              <line x1="48" y1="64" x2="394" y2="64" stroke="#B91C1C" stroke-width="1.5"/>
+              <line x1="48" y1="86" x2="394" y2="86" stroke="#DC2626" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <line x1="48" y1="108" x2="394" y2="108" stroke="#0F766E" stroke-width="1.5"/>
+              <text x="54" y="60" font-size="8.4" font-weight="800" fill="#991B1B">SP_alto = SP + H/2 (Cierra VM2 / OFF)</text>
+              <text x="390" y="83" text-anchor="end" font-size="8.4" font-weight="700" fill="#DC2626">SP</text>
+              <text x="112" y="121" font-size="8.4" font-weight="800" fill="#0F766E">SP_bajo = SP − H/2 (Abre VM2 / ON)</text>
+              <!-- Curva -->
+              <polyline points="48,148 118,64 186,108 256,64 324,108 386,68" fill="none" stroke="#1D4ED8" stroke-width="2.4"/>
+              <!-- Cotas H -->
+              <line x1="358" y1="64" x2="358" y2="108" stroke="#B45309" stroke-width="2"/>
+              <text x="364" y="90" font-size="9.5" font-weight="800" fill="#92400E">H</text>
+              <text x="215" y="172" text-anchor="middle" font-size="8.4" fill="#475569">H muy pequeña → chattering (desgaste) · H muy grande → gran oscilación</text>
+
+              <!-- Mitad derecha: Matriz de Decisión Industrial -->
+              <rect x="434" y="12" width="414" height="166" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="641" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#0F2D52">Guía Rápida de Selección de Técnica Industrial</text>
+              <!-- 4 filas de decisión -->
+              <rect x="448" y="42" width="386" height="28" rx="4" fill="#FEF2F2" stroke="#FCA5A5"/>
+              <text x="458" y="60" font-size="9.2" font-weight="800" fill="#991B1B">ON-OFF</text>
+              <text x="518" y="60" font-size="8.9" fill="#374151">Solo actuador discreto (VM2) + se tolera oscilación ±H/2.</text>
+
+              <rect x="448" y="75" width="386" height="28" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+              <text x="458" y="93" font-size="9.2" font-weight="800" fill="#1E40AF">Solo P</text>
+              <text x="518" y="93" font-size="8.9" fill="#374151">Actuador lineal + se tolera offset (ej. tanque pulmón).</text>
+
+              <rect x="448" y="108" width="386" height="28" rx="4" fill="#ECFDF5" stroke="#6EE7B7"/>
+              <text x="458" y="126" font-size="9.2" font-weight="800" fill="#0F766E">Control PI</text>
+              <text x="518" y="126" font-size="8.9" fill="#374151">Exige ess ≈ 0% + perturbaciones + sensor con ruido/oleaje.</text>
+
+              <rect x="448" y="141" width="386" height="28" rx="4" fill="#FFFBEB" stroke="#FCD34D"/>
+              <text x="458" y="159" font-size="9.2" font-weight="800" fill="#92400E">Control PID</text>
+              <text x="518" y="159" font-size="8.9" fill="#374151">Exige ess ≈ 0% + mínimo sobrepaso + sensor limpio/filtrado.</text>
+            </svg>
+            <div class="diagram-caption">Figura 2. Definición de umbrales de histéresis en control ON-OFF (izquierda) y criterios de ingeniería para seleccionar la técnica de control adecuada (derecha).</div>
+          </div>
+
+          <div class="formula-grid">
+            <div class="formula-box">
+              SP<sub>alto</sub> = SP + H/2 · SP<sub>bajo</sub> = SP − H/2
+              <span class="formula-sub">Umbrales de conmutación en control ON-OFF con histéresis total H</span>
+            </div>
+            <div class="formula-box">
+              Δ|e<sub>ss</sub>| = |e<sub>ss, P</sub>| − |e<sub>ss, PI</sub>|
+              <span class="formula-sub">Mejora de precisión estacionaria al pasar de P a PI o PID</span>
+            </div>
+            <div class="formula-box">
+              Índice Global = Precisión + Estabilidad + MV
+              <span class="formula-sub">Evaluar siempre PV (ess, Mp%, ts) junto con el esfuerzo de MV</span>
+            </div>
+          </div>
+
+          <!-- Preguntas automáticas P05a-d y P06 -->
+          <div class="q-item">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P05</span> Cálculos comparativos de histéresis ON-OFF, mejora de error estacionario y criterio global (4 sub-ítems · 2 pts c/u):</p>
+              <span class="q-pts">8 pts · Automática</span>
+            </div>
+            <div class="pred-grid">
+              <div data-gii-question="P05a" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05a" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05a)</strong> Control ON-OFF con <code>SP = 50%</code> e histéresis total <code>H = 8%</code> (<code>±4%</code>): ¿a qué nivel en <code>%</code> se <strong>cierra</strong> la solenoide <code>VM2</code> (<code>SP<sub>alto</sub></code>)?
+                </label>
+                <input type="text" id="P05a" name="P05a" placeholder="Ej. 54%">
+              </div>
+
+              <div data-gii-question="P05b" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05b" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05b)</strong> En el mismo control ON-OFF (<code>SP = 50%</code>, <code>H = 8%</code>), ¿a qué nivel en <code>%</code> vuelve a <strong>abrirse</strong> <code>VM2</code> (<code>SP<sub>bajo</sub></code>)?
+                </label>
+                <input type="text" id="P05b" name="P05b" placeholder="Ej. 46%">
+              </div>
+
+              <div data-gii-question="P05c" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05c" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05c)</strong> Con <code>SP = 60%</code>, el control P se estabiliza en <code>52%</code> y el control PI en <code>59,5%</code>. ¿En cuántos puntos porcentuales (<code>%</code>) redujo el error <code>|e<sub>ss</sub>|</code> el control PI?
+                </label>
+                <input type="text" id="P05c" name="P05c" placeholder="Ej. 7,5%">
+              </div>
+
+              <div data-gii-question="P05d" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05d" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05d)</strong> ¿Qué conjunto de indicadores demuestra objetivamente la <strong>mejor respuesta global</strong> en un lazo continuo de nivel?
+                </label>
+                <select id="P05d" name="P05d">
+                  <option value="">Seleccionar respuesta...</option>
+                  <option value="A">Tiempo de subida mínimo aunque Mp% supere 40% y MV oscile</option>
+                  <option value="B">ess ≈ 0%, Mp% bajo, ts corto, rápida recuperación ante VM3 y MV suave</option>
+                  <option value="C">MV saturada al 100% todo el tiempo y VM2 conmutando cada segundo</option>
+                  <option value="D">Offset grande (15%) para asegurar que el nivel jamás supere SP</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P06">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P06</span> <strong>Caso de selección técnica:</strong> Una planta de dosificación química necesita mantener el nivel de su estanque exactamente en <code>60% ± 0,5%</code> a pesar de cambios frecuentes en el caudal de salida. Dispone de bomba con <strong>VDF</strong> y sensor ultrasónico con <strong>leve oleaje superficial</strong>. ¿Qué estrategia de control seleccionas y por qué?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P06" value="A"> <span><strong>A)</strong> Control ON-OFF sin histéresis, porque la tolerancia exigida es muy estricta (±0,5%).</span></label>
+              <label class="opt-label"><input type="radio" name="P06" value="B"> <span><strong>B)</strong> Control solo P con ganancia baja, porque evita cualquier error permanente ante cambios de salida.</span></label>
+              <label class="opt-label"><input type="radio" name="P06" value="C"> <span><strong>C)</strong> Control <strong>PI</strong> sobre el VDF, porque elimina el error estacionario y compensa las perturbaciones de caudal sin amplificar el ruido del oleaje en la velocidad del motor.</span></label>
+              <label class="opt-label"><input type="radio" name="P06" value="D"> <span><strong>D)</strong> Lazo abierto con frecuencia fija en el VDF, porque el sensor ultrasónico tiene oleaje.</span></label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="S2">Verificar Sección 2</button>
+        </section>
+
+        <!-- SECCIÓN 3: MATRIZ COMPARATIVA EXPERIMENTAL Y EVIDENCIAS (P07 y P08) -->
+        <section class="sec-card print-break-before" data-gii-section="S3">
+          <div class="sec-header">
+            <h2 class="sec-title">3. Evaluación Comparativa Experimental en Planta (ON-OFF vs P vs PI vs PID)</h2>
+            <span class="badge badge-docente">Revisión docente: P07–P08 (18 pts)</span>
+          </div>
+
+          <div class="callout callout-warn">
+            <div class="callout-title">Condiciones Controladas de Comparación</div>
+            Para que la comparación entre técnicas sea válida, utiliza los resultados verificados de la Parte 2 (P, PI y PID) junto con la prueba de <strong>ON-OFF con histéresis</strong> (o replica las cuatro estrategias bajo el <strong>mismo escalón de <code>SP</code></strong> y la <strong>misma perturbación de apertura en <code>VM3</code></strong> acordados con el docente). Mantén siempre el rango seguro de nivel (<code>25%–75%</code>) y verifica que el botón <code>PARO</code> esté accesible.
+          </div>
+
+          <!-- P07: Tabla 1 Matriz Comparativa Cuantitativa -->
+          <div class="q-item" data-gii-question="P07">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P07</span> <strong>Tabla 1 · Matriz Comparativa Cuantitativa de las Cuatro Técnicas en tu Estación:</strong> registra bajo las mismas condiciones de escalón y perturbación los indicadores medidos para ON-OFF, P, PI y PID.</p>
+              <span class="q-pts">10 pts · Docente</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:12%;">Técnica</th>
+                    <th style="width:13%;">Actuador usado</th>
+                    <th style="width:14%;">Parámetros (H / Kp / I / D)</th>
+                    <th style="width:9%;">e<sub>ss</sub> antes VM3 (%)</th>
+                    <th style="width:9%;">e<sub>ss</sub> tras VM3 (%)</th>
+                    <th style="width:8%;">M<sub>p</sub>%</th>
+                    <th style="width:7%;">t<sub>s</sub> (s)</th>
+                    <th style="width:8%;">t<sub>recup</sub> VM3 (s)</th>
+                    <th style="width:13%;">Comportamiento MV / Ciclado</th>
+                    <th style="width:7%;">Nota 1–5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>ON-OFF (Histéresis)</strong></td>
+                    <td><input type="text" class="tbl-input" id="c1_act" data-extra-field placeholder="VM2 / Bomba"></td>
+                    <td><input type="text" class="tbl-input" id="c1_par" data-extra-field placeholder="H = ___%"></td>
+                    <td><input type="text" class="tbl-input center" id="c1_e1" data-extra-field placeholder="±___%"></td>
+                    <td><input type="text" class="tbl-input center" id="c1_e2" data-extra-field placeholder="±___%"></td>
+                    <td><input type="text" class="tbl-input center" id="c1_mp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c1_ts" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c1_tr" data-extra-field></td>
+                    <td><input type="text" class="tbl-input" id="c1_mv" data-extra-field placeholder="Conmuta ___/min"></td>
+                    <td><select class="tbl-input center" id="c1_n" data-extra-field><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Control P (Solo P)</strong></td>
+                    <td><input type="text" class="tbl-input" id="c2_act" data-extra-field placeholder="VDF / VM1"></td>
+                    <td><input type="text" class="tbl-input" id="c2_par" data-extra-field placeholder="Kp = ___"></td>
+                    <td><input type="text" class="tbl-input center" id="c2_e1" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c2_e2" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c2_mp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c2_ts" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c2_tr" data-extra-field placeholder="No vuelve"></td>
+                    <td><input type="text" class="tbl-input" id="c2_mv" data-extra-field placeholder="Suave / fija"></td>
+                    <td><select class="tbl-input center" id="c2_n" data-extra-field><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Control PI</strong></td>
+                    <td><input type="text" class="tbl-input" id="c3_act" data-extra-field placeholder="VDF / VM1"></td>
+                    <td><input type="text" class="tbl-input" id="c3_par" data-extra-field placeholder="Kp, Ti/Ki"></td>
+                    <td><input type="text" class="tbl-input center" id="c3_e1" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c3_e2" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c3_mp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c3_ts" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c3_tr" data-extra-field></td>
+                    <td><input type="text" class="tbl-input" id="c3_mv" data-extra-field placeholder="Suave, compensa"></td>
+                    <td><select class="tbl-input center" id="c3_n" data-extra-field><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Control PID</strong></td>
+                    <td><input type="text" class="tbl-input" id="c4_act" data-extra-field placeholder="VDF / VM1"></td>
+                    <td><input type="text" class="tbl-input" id="c4_par" data-extra-field placeholder="Kp, I, D"></td>
+                    <td><input type="text" class="tbl-input center" id="c4_e1" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c4_e2" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c4_mp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c4_ts" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="c4_tr" data-extra-field></td>
+                    <td><input type="text" class="tbl-input" id="c4_mv" data-extra-field placeholder="Rápida / ruido?"></td>
+                    <td><select class="tbl-input center" id="c4_n" data-extra-field><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <textarea id="P07_notas" name="P07" placeholder="Resume qué técnica obtuvo la mejor puntuación global (1–5) en tu banco físico y justifica brevemente qué variable pesó más en tu decisión (precisión, rechazo de VM3, sobrepaso o suavidad de MV)..."></textarea>
+          </div>
+
+          <!-- P08: 2 Evidencias Comparativas -->
+          <div class="q-item" data-gii-question="P08">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P08</span> <strong>Evidencias Comparativas de Tendencias HMI (2 Capturas Contrastadas):</strong> adjunta dos evidencias reales que permitan comparar el peor/básico desempeño frente al mejor ajuste continuo logrado en tu estación, explicando cada una.</p>
+              <span class="q-pts">8 pts · Docente</span>
+            </div>
+            <div class="photo-grid">
+              <div class="photo-card">
+                <h4>Evidencia 1 · Control ON-OFF o Contraste ante Perturbación en Solo P</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> curva de tendencia en HMI mostrando la oscilación permanente del ON-OFF (ciclado) o el aumento del <em>offset</em> en control P al abrir la válvula <code>VM3</code>.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto1_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto1')">Quitar</button>
+                </div>
+                <div class="photo-preview-box" id="foto1_box"><div class="photo-placeholder">Sin captura cargada todavía.</div></div>
+                <div class="photo-status" id="foto1_status">Estado: sin archivo seleccionado</div>
+                <label for="foto1_desc" style="display:block;font-size:12.5px;font-weight:700;color:#0F2D52;margin:8px 0 4px 0;">Explicación técnica de Evidencia 1:</label>
+                <textarea id="foto1_desc" name="P08_f1" data-extra-field placeholder="Explica qué limitación de la técnica básica (oscilación, ciclado o offset ante VM3) queda demostrada en la captura..."></textarea>
+              </div>
+
+              <div class="photo-card">
+                <h4>Evidencia 2 · Mejor Control Continuo Seleccionado (PI o PID) frente a VM3</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> curva de tendencia HMI del ajuste ganador (PI o PID) mostrando parámetros activos, <code>PV ≈ SP</code>, recuperación tras perturbación <code>VM3</code> y comportamiento limpio de <code>MV</code>.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto2_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto2')">Quitar</button>
+                </div>
+                <div class="photo-preview-box" id="foto2_box"><div class="photo-placeholder">Sin captura cargada todavía.</div></div>
+                <div class="photo-status" id="foto2_status">Estado: sin archivo seleccionado</div>
+                <label for="foto2_desc" style="display:block;font-size:12.5px;font-weight:700;color:#0F2D52;margin:8px 0 4px 0;">Explicación técnica de Evidencia 2:</label>
+                <textarea id="foto2_desc" name="P08_f2" data-extra-field placeholder="Explica por qué esta captura evidencia la mejor solución técnica para tu banco (precisión, estabilidad y esfuerzo de MV)..."></textarea>
+              </div>
+            </div>
+            <input type="hidden" id="P08_tracker" name="P08" value="">
+          </div>
+        </section>
+
+        <!-- SECCIÓN 4: ANÁLISIS PROFUNDO, CASOS INDUSTRIALES Y CIERRE (P09, P10, P11) -->
+        <section class="sec-card print-break-before" data-gii-section="S4">
+          <div class="sec-header">
+            <h2 class="sec-title">4. Análisis de Eficiencia, Selección Industrial y Conclusión Final de la Serie</h2>
+            <span class="badge badge-docente">Revisión asistida / docente: P09–P11 (18 pts)</span>
+          </div>
+
+          <div class="q-item" data-gii-question="P09">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P09</span> <strong>Análisis técnico de virtudes, defectos, desgaste y eficiencia energética (CE 4.1, CE 4.4 y CE 5.1):</strong> usando los datos reales de tu Tabla 1, compara las cuatro técnicas en tres dimensiones:<br>
+              a) <strong>Precisión y perturbaciones:</strong> ¿por qué solo PI y PID lograron devolver <code>PV</code> a <code>SP</code> tras abrir <code>VM3</code>?<br>
+              b) <strong>Desgaste mecánico y eléctrico:</strong> contrasta el impacto del ciclado repetitivo en la solenoide <code>VM2</code>/relé <code>Y21</code> (ON-OFF) frente al trabajo continuo del VDF o la válvula <code>VM1</code> (PI/PID), incluyendo qué ocurre si <code>D</code> amplifica ruido en <code>MV</code>.<br>
+              c) <strong>Eficiencia energética:</strong> ¿por qué controlar nivel regulando la velocidad del motor con el VDF Delta (<code>I6+</code>) ahorra más energía que operar la bomba siempre al 100% estrangulando con una válvula?</p>
+              <span class="q-pts">6 pts · Análisis</span>
+            </div>
+            <textarea id="P09" name="P09" style="min-height:115px;" placeholder="Desarrolla a), b) y c) con argumentos técnicos concretos apoyados en tus resultados de Tabla 1..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P10">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P10</span> <strong>Aplicación a tres casos industriales reales:</strong> para cada escenario, indica la <strong>técnica de control recomendada</strong> (ON-OFF, P, PI o PID), el <strong>tipo de actuador adecuado</strong>, la justificación técnica y <strong>qué técnica descartarías</strong>:</p>
+              <span class="q-pts">6 pts · Análisis</span>
+            </div>
+            <div class="case-grid">
+              <div class="case-box"><strong>Caso 1 · Estanque acumulador de agua de riego:</strong> capacidad 10.000 L, solo requiere mantenerse entre 40% y 80% de llenado, presupuesto acotado y posee únicamente una electroválvula de entrada 24 VDC.</div>
+              <div class="case-box"><strong>Caso 2 · Estanque de mezcla con consumo variable:</strong> el caudal de salida cambia constantemente según la demanda de la línea, exige mantener el nivel en <code>55% ± 1%</code> y el sensor ultrasónico presenta oleaje superficial moderado.</div>
+              <div class="case-box"><strong>Caso 3 · Reactor de proceso rápido con alarma crítica de sobrepaso:</strong> exige <code>e<sub>ss</sub> = 0%</code>, cualquier sobrepaso superior al <code>5%</code> detiene la línea, y cuenta con transmisor filtrado de muy bajo ruido y actuador lineal rápido.</div>
+            </div>
+            <textarea id="P10" name="P10" style="min-height:120px;" placeholder="Responde ordenadamente Caso 1, Caso 2 y Caso 3 (técnica elegida + actuador + fundamento + técnica descartada)..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P11">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P11</span> <strong>Conclusión Integradora de la Serie de Control de Nivel (Partes 1, 2 y 3):</strong> redacta el cierre técnico oficial de tu dupla para dejar operativa la estación <code>N1</code>/<code>N2</code>:<br>
+              a) Integra lo aprendido en la secuencia completa (arquitectura/cableado de 18 hilos de Parte 1 → carga demo y efecto de ganancias en HMI de Parte 2 → selección comparativa de Parte 3).<br>
+              b) Emite tu <strong>recomendación final de operación</strong> para este banco de nivel (técnica ganadora, actuador principal y valores recomendados de sintonía respaldados por tus mediciones).<br>
+              c) Propón <strong>2 acciones concretas de mantenimiento preventivo</strong> (eléctrico, de instrumentación o hidráulico) para asegurar mediciones confiables y prolongar la vida útil del banco.</p>
+              <span class="q-pts">6 pts · Comunicación</span>
+            </div>
+            <textarea id="P11" name="P11" style="min-height:125px;" placeholder="Redacta una conclusión técnica clara, profesional y fundamentada en la evidencia de las tres partes..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 5: AUTOEVALUACIÓN METACOGNITIVA DE CIERRE -->
+        <section class="sec-card sec-keep">
+          <div class="sec-header">
+            <h2 class="sec-title">5. Autoevaluación Metacognitiva de Cierre de la Serie</h2>
+            <span class="badge badge-formativa">Formativa · No afecta puntaje</span>
+          </div>
+          <p style="font-size:13.5px;color:#475569;">Evalúa tu aprendizaje acumulado al completar las 3 partes del laboratorio de Control de Nivel. Este registro es formativo y no afecta tu puntaje.</p>
+          <div class="table-wrap">
+            <table class="auto-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Afirmación observable</th>
+                  <th>Sí</th>
+                  <th>Con ayuda</th>
+                  <th>Todavía no</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Puedo explicar con precisión las virtudes y limitaciones de los controles ON-OFF, P, PI y PID sobre un proceso real de nivel.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Puedo dimensionar los umbrales de histéresis de un lazo ON-OFF y explicar por qué previene el desgaste por <em>chattering</em>.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Puedo comparar objetivamente dos estrategias de control usando <code>e<sub>ss</sub></code>, <code>M<sub>p</sub>%</code>, <code>t<sub>s</sub></code>, rechazo a perturbaciones y suavidad de <code>MV</code>.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Puedo justificar por qué en muchos lazos de nivel industrial el control PI es preferible frente a un PID sensible al ruido.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Me siento preparado(a) para defender mi configuración de control de nivel y proponer mejoras ante una evaluación práctica en planta.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_5" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_5" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_5" value="Todavia no" data-extra-field></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="field-group" style="margin-top:10px;">
+            <label for="auto_reflexion">Balance personal de cierre: ¿qué aprendizaje de las 3 partes valoras más y qué aspecto te gustaría seguir profundizando en la evaluación práctica?</label>
+            <textarea id="auto_reflexion" data-extra-field placeholder="Escribe tu balance final de la serie de Control de Nivel..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 6: EVALUACIÓN Y ENTREGA -->
+        <section class="sec-card sec-keep">
+          <div class="sec-header">
+            <h2 class="sec-title">6. Resumen de Criterios de Evaluación e Instrucciones de Entrega</h2>
+            <span class="badge badge-info">Puntaje total: 54 puntos</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ítems</th>
+                  <th>Dimensión / Foco evaluativo</th>
+                  <th>Modalidad de corrección</th>
+                  <th>Puntaje</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center;"><strong>P01 – P04</strong></td>
+                  <td>Comprensión comparativa de ON-OFF (histéresis), P, PI y PID (ruido, perturbación y eficiencia)</td>
+                  <td style="text-align:center;">Automática (GIIEngine) + validación docente</td>
+                  <td style="text-align:center;"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P05a – P05d, P06</strong></td>
+                  <td>Cálculo de umbrales de histéresis, mejora de <code>e<sub>ss</sub></code>, indicador global y caso industrial</td>
+                  <td style="text-align:center;">Automática (GIIEngine) + validación docente</td>
+                  <td style="text-align:center;"><strong>10 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P07</strong></td>
+                  <td>Matriz comparativa cuantitativa de las 4 técnicas en planta física (Tabla 1)</td>
+                  <td style="text-align:center;">Revisión docente</td>
+                  <td style="text-align:center;"><strong>10 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P08</strong></td>
+                  <td>2 evidencias comparativas HMI (técnica básica vs mejor ajuste continuo) con explicación técnica</td>
+                  <td style="text-align:center;">Revisión docente</td>
+                  <td style="text-align:center;"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P09 – P10</strong></td>
+                  <td>Análisis de desgaste/eficiencia energética y selección fundamentada en 3 casos industriales</td>
+                  <td style="text-align:center;">Asistida / revisión docente</td>
+                  <td style="text-align:center;"><strong>12 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P11</strong></td>
+                  <td>Conclusión integradora de las 3 partes, recomendación de operación y mantenimiento preventivo</td>
+                  <td style="text-align:center;">Asistida / revisión docente</td>
+                  <td style="text-align:center;"><strong>6 pts</strong></td>
+                </tr>
+                <tr class="row-group">
+                  <td colspan="3" style="text-align:right;">PUNTAJE MÁXIMO TOTAL DEL INSTRUMENTO G-M9-N3 (Porcentaje de logro = 100 × puntos obtenidos / puntos máximos aplicables)</td>
+                  <td style="text-align:center;"><strong>54 pts</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <div class="callout-title">Cómo guardar, respaldar y entregar tu Guía GII</div>
+            <ul>
+              <li><strong>Autoguardado local:</strong> respuestas y matriz se guardan en este navegador y las 2 capturas comparativas en <code>IndexedDB</code>. Cerrar la pestaña <strong>no envía</strong> el trabajo al profesor.</li>
+              <li><strong>Respaldo <code>.json</code>:</strong> descarga tu respaldo completo con <strong>Respaldo .json</strong> al finalizar la sesión para conservar o restaurar todo tu trabajo.</li>
+              <li><strong>Entrega PDF:</strong> pulsa <strong>Imprimir / PDF</strong> → <em>Guardar como PDF</em> y revisa que se muestren todas las respuestas en azul oscuro, la Tabla 1 completa, las 2 evidencias y tu conclusión final.</li>
+            </ul>
+          </div>
+
+          <div class="summary-bar" data-gii-summary>Completa las secciones y presiona "Verificar todo" para comprobar tus preguntas objetivas.</div>
+        </section>
+
+      </form>
+
+      <footer class="doc-footer">
+        Colegio Industrial Las Nieves (CILAN) · Especialidad de Electrónica · Módulo Nº 9: Automatización Industrial (4° D · 2027) · Instrumento <strong>G-M9-N3 v1.0</strong> (Parte 3 de 3 · Cierre)
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox para ampliación de evidencias -->
+  <div class="lightbox no-print" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar imagen">&times;</button>
+    <img id="lightboxImg" src="" alt="Vista ampliada">
+  </div>
+
+  <script src="gii-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GUIDE_ID = 'G-M9-N3';
+      const GUIDE_VERSION = 1;
+      const EXTRA_KEY = 'gii-extra:' + GUIDE_ID + ':v' + GUIDE_VERSION;
+      const DB_NAME = 'GII_PHOTOS_' + GUIDE_ID;
+      const STORE_NAME = 'photos';
+      const PHOTO_KEYS = ['foto1', 'foto2'];
+      const saveStateEl = document.getElementById('saveState');
+
+      // 1. Motor GIIEngine
+      const motor = GIIEngine.init({
+        guideId: GUIDE_ID,
+        guideVersion: GUIDE_VERSION,
+        form: '#giiForm',
+        autoSave: true,
+        autoInjectFeedback: true,
+        answerRevealDefault: false,
+        questions: {
+          P01: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Piensa qué pasaría con la electroválvula VM2 y el relé de Y21 si abrieran y cerraran ante cada mínima ondulación del agua alrededor de SP.',
+              'La histéresis crea dos umbrales (SP_bajo y SP_alto) para impedir el chattering (ciclado rápido) y proteger el actuador ON-OFF.'
+            ],
+            feedback: {
+              correct: 'Correcto. La banda de histéresis protege al relé y la solenoide contra el chattering a cambio de una oscilación acotada.'
+            }
+          },
+          P02: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Recuerda qué efecto tiene la derivada (de/dt) sobre las pequeñas ondulaciones del agua medidas por el sensor ultrasónico.',
+              'El control PI ya logra ess ≈ 0% y rechaza perturbaciones de descarga sin amplificar el ruido superficial en la salida MV.'
+            ],
+            feedback: {
+              correct: 'Correcto. Por esa inmunidad al ruido unida a error estacionario nulo, el control PI es el estándar industrial en la mayoría de los lazos de nivel.'
+            }
+          },
+          P03: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Observa los Paneles 2 y 3 de la Figura 1 después de la línea punteada morada (+VM3).',
+              'En solo P el error debe crecer para entregar más MV (offset permanente mayor); en PI la acción integral acumula salida hasta devolver PV ≈ SP.'
+            ],
+            feedback: {
+              correct: 'Correcto. Solo la presencia del término integral permite compensar una nueva carga de descarga VM3 sin quedar con offset permanente.'
+            }
+          },
+          P04: {
+            type: 'multiselect',
+            answer: ['a', 'b', 'c'],
+            hints: [
+              'Compara la precisión estacionaria real del control ON-OFF (oscilación continua entre SP_bajo y SP_alto) frente al PI/PID (ess ≈ 0%).',
+              'a), b) y c) son correctas; d) es falsa porque el control ON-OFF oscila permanentemente alrededor de SP y nunca iguala la precisión estacionaria de un PI/PID.'
+            ],
+            feedback: {
+              correct: 'Correcto. Identificaste los criterios de eficiencia del VDF, desgaste por histéresis estrecha y el verdadero alcance del PID.'
+            }
+          },
+          P05a: {
+            type: 'number',
+            answer: 54,
+            tolerance: 0.5,
+            units: ['%'],
+            hints: [
+              'Usa SP_alto = SP + H/2. La mitad de 8% es 4%.',
+              'SP_alto = 50% + 4% = 54%.'
+            ],
+            feedback: {
+              correct: 'Correcto. Al llegar a 54% (SP + H/2), la electroválvula VM2 se cierra.'
+            }
+          },
+          P05b: {
+            type: 'number',
+            answer: 46,
+            tolerance: 0.5,
+            units: ['%'],
+            hints: [
+              'Usa SP_bajo = SP − H/2.',
+              'SP_bajo = 50% − 4% = 46%.'
+            ],
+            feedback: {
+              correct: 'Correcto. Al descender hasta 46% (SP − H/2), la electroválvula VM2 vuelve a abrirse.'
+            }
+          },
+          P05c: {
+            type: 'number',
+            answer: 7.5,
+            tolerance: 0.5,
+            units: ['%', 'pp'],
+            hints: [
+              'Calcula ambos errores estacionarios: |ess,P| = |60 − 52| = 8% y |ess,PI| = |60 − 59,5| = 0,5%.',
+              'La reducción es 8% − 0,5% = 7,5 puntos porcentuales.'
+            ],
+            feedback: {
+              correct: 'Correcto. El error estacionario bajó de 8,0% a 0,5%, es decir, una mejora de 7,5 puntos porcentuales.'
+            }
+          },
+          P05d: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Una buena sintonía industrial equilibra precisión (ess), transitorio (Mp%, ts), rechazo de perturbaciones y salud del actuador (MV).',
+              'La opción B reúne los cinco criterios objetivos de calidad de control.'
+            ],
+            feedback: {
+              correct: 'Correcto. Evaluar simultáneamente precisión, sobrepaso, velocidad, rechazo a VM3 y suavidad de MV es el estándar profesional.'
+            }
+          },
+          P06: {
+            type: 'choice',
+            answer: 'C',
+            hints: [
+              'Revisa las tres restricciones del caso: precisión estricta (±0,5%), cambios frecuentes de caudal (perturbaciones) y oleaje superficial (ruido).',
+              'El control PI sobre el VDF elimina el offset, compensa perturbaciones continuamente y evita amplificar el ruido del oleaje.'
+            ],
+            feedback: {
+              correct: 'Correcto. El control PI comandando el VDF satisface la precisión ±0,5%, rechaza perturbaciones y protege el motor frente al oleaje.'
+            }
+          },
+          P07: { type: 'manual' },
+          P08: { type: 'manual' },
+          P09: { type: 'manual' },
+          P10: { type: 'manual' },
+          P11: { type: 'manual' }
+        }
+      });
+
+      // 2. Persistencia de campos adicionales
+      function getExtraControls() {
+        return Array.from(document.querySelectorAll('[data-extra-field]'));
+      }
+
+      function serializeExtra() {
+        const data = {};
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio') {
+            if (el.checked) data['radio:' + el.name] = el.value;
+          } else if (el.type === 'checkbox') {
+            data[el.id] = el.checked;
+          } else {
+            data[el.id] = el.value;
+          }
+        });
+        return data;
+      }
+
+      function hydrateExtra(data) {
+        if (!data || typeof data !== 'object') return;
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio') {
+            el.checked = data['radio:' + el.name] === el.value;
+          } else if (el.type === 'checkbox') {
+            el.checked = Boolean(data[el.id]);
+          } else if (el.id in data) {
+            el.value = data[el.id];
+          }
+        });
+        syncP08Tracker();
+      }
+
+      function saveExtraLocal() {
+        try {
+          localStorage.setItem(EXTRA_KEY, JSON.stringify(serializeExtra()));
+          if (saveStateEl) saveStateEl.textContent = 'Guardado localmente (' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) + ')';
+        } catch (_) {
+          if (saveStateEl) saveStateEl.textContent = 'Aviso: almacenamiento local lleno';
+        }
+      }
+
+      function loadExtraLocal() {
+        try {
+          const raw = localStorage.getItem(EXTRA_KEY);
+          if (raw) hydrateExtra(JSON.parse(raw));
+        } catch (_) {}
+      }
+
+      getExtraControls().forEach(el => {
+        const evt = (el.tagName === 'SELECT' || el.type === 'radio' || el.type === 'checkbox') ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          syncP08Tracker();
+          saveExtraLocal();
+        });
+      });
+
+      // 3. Evidencias fotográficas en IndexedDB (foto1, foto2)
+      const photoMemory = { foto1: null, foto2: null };
+
+      function syncP08Tracker() {
+        const tr = document.getElementById('P08_tracker');
+        if (!tr) return;
+        const hasAny = PHOTO_KEYS.some(k => {
+          const d = document.getElementById(k + '_desc');
+          return Boolean(photoMemory[k] || (d && d.value.trim()));
+        });
+        tr.value = hasAny ? 'evidencia_registrada' : '';
+        if (motor && typeof motor.refresh === 'function') motor.refresh();
+      }
+
+      function openPhotoDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function savePhotoDB(key, payload) {
+        try {
+          const db = await openPhotoDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            if (payload) tx.objectStore(STORE_NAME).put(payload, key);
+            else tx.objectStore(STORE_NAME).delete(key);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadPhotoDB(key) {
+        try {
+          const db = await openPhotoDB();
+          const val = await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return val;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Imagen no válida'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round(h * (maxWidth / w));
+                w = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve({ name: file.name, dataUrl: canvas.toDataURL('image/jpeg', quality), savedAt: new Date().toISOString() });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderPhoto(key, payload, persisted) {
+        const box = document.getElementById(key + '_box');
+        const status = document.getElementById(key + '_status');
+        if (!box || !status) return;
+        box.innerHTML = '';
+        if (payload && payload.dataUrl) {
+          const img = document.createElement('img');
+          img.src = payload.dataUrl;
+          img.alt = 'Evidencia comparativa ' + key + ' (' + (payload.name || 'imagen') + ')';
+          img.title = 'Clic o toque para ampliar';
+          img.addEventListener('click', () => openLightbox(payload.dataUrl));
+          box.appendChild(img);
+          status.style.color = persisted ? '#0F766E' : '#B45309';
+          status.textContent = persisted
+            ? 'Almacenada localmente e incluida en respaldo .json (' + (payload.name || 'imagen') + ')'
+            : 'Cargada solo en esta sesión (descarga respaldo .json para conservarla)';
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'photo-placeholder';
+          ph.textContent = 'Sin captura cargada todavía.';
+          box.appendChild(ph);
+          status.style.color = '#64748B';
+          status.textContent = 'Estado: sin archivo seleccionado';
+        }
+        syncP08Tracker();
+      }
+
+      PHOTO_KEYS.forEach(key => {
+        const input = document.getElementById(key + '_input');
+        if (!input) return;
+        input.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const payload = await compressImageFile(file);
+            photoMemory[key] = payload;
+            const ok = await savePhotoDB(key, payload);
+            renderPhoto(key, payload, ok);
+            saveExtraLocal();
+          } catch (err) {
+            alert('No fue posible procesar la captura: ' + err.message);
+          }
+        });
+      });
+
+      window.removePhoto = async function (key) {
+        if (!photoMemory[key]) return;
+        if (!confirm('¿Seguro que deseas quitar esta captura?')) return;
+        photoMemory[key] = null;
+        await savePhotoDB(key, null);
+        const inp = document.getElementById(key + '_input');
+        if (inp) inp.value = '';
+        renderPhoto(key, null, false);
+      };
+
+      loadExtraLocal();
+      (async () => {
+        for (const key of PHOTO_KEYS) {
+          const saved = await loadPhotoDB(key);
+          if (saved) {
+            photoMemory[key] = saved;
+            renderPhoto(key, saved, true);
+          }
+        }
+      })();
+
+      // 4. Lightbox
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        lightbox.classList.add('open');
+      }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+      // 5. Botones barra superior
+      document.getElementById('manualSaveBtn').addEventListener('click', () => {
+        motor.saveLocal();
+        saveExtraLocal();
+      });
+
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        const bundle = {
+          format: 'GII-FULL-BACKUP-v1',
+          instrumento_id: GUIDE_ID,
+          version: GUIDE_VERSION,
+          exportedAt: new Date().toISOString(),
+          giiState: motor.exportState(),
+          extraFields: serializeExtra(),
+          photos: { foto1: photoMemory.foto1, foto2: photoMemory.foto2 }
+        };
+        const nombreEst = (document.getElementById('est_nombre1').value || 'Dupla_Nivel').trim().replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ_-]+/g, '_');
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Respaldo_' + GUIDE_ID + '_' + nombreEst + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        if (saveStateEl) saveStateEl.textContent = 'Respaldo .json descargado';
+      });
+
+      const restoreFile = document.getElementById('restoreFile');
+      document.getElementById('restoreBtn').addEventListener('click', () => restoreFile.click());
+      restoreFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!confirm('Restaurar un respaldo reemplazará tus respuestas, tablas y capturas actuales. ¿Deseas continuar?')) {
+          restoreFile.value = '';
+          return;
+        }
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (parsed.format === 'GII-FULL-BACKUP-v1') {
+            if (parsed.instrumento_id !== GUIDE_ID || parsed.version !== GUIDE_VERSION) {
+              throw new Error('Este respaldo pertenece a otra guía o versión (' + parsed.instrumento_id + ').');
+            }
+            if (parsed.giiState) {
+              motor.state = parsed.giiState;
+              motor.hydrateAnswers(parsed.giiState.answers || {});
+              motor.refresh();
+              motor.saveLocal();
+            }
+            if (parsed.extraFields) {
+              hydrateExtra(parsed.extraFields);
+              saveExtraLocal();
+            }
+            if (parsed.photos) {
+              for (const key of PHOTO_KEYS) {
+                photoMemory[key] = parsed.photos[key] || null;
+                const ok = await savePhotoDB(key, photoMemory[key]);
+                renderPhoto(key, photoMemory[key], ok);
+              }
+            }
+            if (saveStateEl) saveStateEl.textContent = 'Respaldo completo restaurado';
+          } else {
+            await motor.restoreBackupFile(file);
+          }
+        } catch (err) {
+          alert('No fue posible restaurar el respaldo: ' + err.message);
+        } finally {
+          restoreFile.value = '';
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', async () => {
+        if (!confirm('Se borrarán todas tus respuestas, tabla comparativa y capturas guardadas en esta guía. ¿Confirmas que deseas limpiar todo?')) return;
+        motor.reset();
+        try { localStorage.removeItem(EXTRA_KEY); } catch (_) {}
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+          else if (el.id === 'est_curso') el.value = '4° D · Dupla G';
+          else el.value = '';
+        });
+        for (const key of PHOTO_KEYS) {
+          photoMemory[key] = null;
+          await savePhotoDB(key, null);
+          const inp = document.getElementById(key + '_input');
+          if (inp) inp.value = '';
+          renderPhoto(key, null, false);
+        }
+        syncP08Tracker();
+        if (saveStateEl) saveStateEl.textContent = 'Formulario limpiado';
+      });
+
+      // Impresión completa
+      function injectExtraPrintValues() {
+        document.querySelectorAll('.extra-print-mirror').forEach(n => n.remove());
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') return;
+          if (el.closest('[data-gii-question]') && el.name && el.name.startsWith('P')) return;
+          const mirror = document.createElement('div');
+          mirror.className = 'gii-print-value extra-print-mirror';
+          let val = el.value || '';
+          if (el.tagName === 'SELECT' && el.selectedIndex >= 0) {
+            val = el.value ? el.options[el.selectedIndex].text : '';
+          }
+          mirror.textContent = val || '—';
+          mirror.style.display = 'none';
+          el.classList.add('no-print');
+          el.insertAdjacentElement('afterend', mirror);
+        });
+      }
+
+      function removeExtraPrintValues() {
+        document.querySelectorAll('.extra-print-mirror').forEach(n => n.remove());
+        getExtraControls().forEach(el => el.classList.remove('no-print'));
+      }
+
+      window.addEventListener('beforeprint', () => {
+        motor.preparePrintValues();
+        injectExtraPrintValues();
+      });
+      window.addEventListener('afterprint', () => {
+        motor.removePrintValues();
+        removeExtraPrintValues();
+      });
+      document.getElementById('printBtn').addEventListener('click', () => {
+        motor.preparePrintValues();
+        injectExtraPrintValues();
+        window.print();
+        setTimeout(() => {
+          motor.removePrintValues();
+          removeExtraPrintValues();
+        }, 500);
+      });
+    })();
+  </script>
+</body>
+</html>

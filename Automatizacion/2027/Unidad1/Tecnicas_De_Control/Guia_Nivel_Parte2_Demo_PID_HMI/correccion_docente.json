@@ -1,0 +1,79 @@
+{
+  "estandar_version": "1.0",
+  "archivo_privado_docente": true,
+  "advertencia": "ARCHIVO DE USO EXCLUSIVO DOCENTE. No publicar en GitHub Pages ni distribuir junto al material del estudiante.",
+  "instrumento_id": "G-M9-N2",
+  "version": "1.0",
+  "titulo": "Pauta Privada Docente · Guía G-M9-N2 (Control de Nivel Parte 2 de 3: Programa Demo PID y Análisis de Ganancias en HMI)",
+  "soluciones_objetivas": {
+    "P01": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "Antes de descargar y energizar el lazo en planta real se debe confirmar el cableado de Parte 1, agua en el estanque principal (protección bomba), VDF en remoto (02.00 = 2), enlace COMMGR verificado y secuencia segura STOP → Descarga → RUN con visto bueno docente."
+    },
+    "P02": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "En un lazo solo proporcional, incrementar excesivamente Kp produce una corrección desproporcionada al error: reduce inicialmente el tiempo de subida y el offset, pero incrementa fuertemente el sobrepaso (overshoot) y lleva la planta a oscilar o volverse inestable."
+    },
+    "P03": {
+      "tipo": "choice",
+      "respuesta_correcta": "A",
+      "fundamento": "La acción integral acumula el error a lo largo del tiempo hasta anular el error permanente (offset, logrando PV = SP). Sin embargo, una acción integral excesiva agrega desfase/inercia de acumulación (windup), aumentando el sobrepaso y provocando oscilaciones lentas."
+    },
+    "P04": {
+      "tipo": "multiselect",
+      "respuestas_correctas": ["a", "b", "c"],
+      "opcion_incorrecta": "d",
+      "fundamento": "a), b) y c) son correctas. d) es falsa porque la derivada de un error constante en estado estacionario es cero (de/dt = 0); por lo tanto, el término derivativo jamás elimina por sí solo el offset."
+    },
+    "P05a": {
+      "tipo": "number",
+      "respuesta_correcta": 7,
+      "unidad": "%",
+      "tolerancia": 0.5,
+      "desarrollo": "ess = SP − PV_estable = 50% − 43% = 7%."
+    },
+    "P05b": {
+      "tipo": "number",
+      "respuesta_correcta": 15,
+      "unidad": "%",
+      "tolerancia": 0.5,
+      "desarrollo": "Mp% = [(69 − 60) / 60] × 100 = (9 / 60) × 100 = 15%."
+    },
+    "P05c": {
+      "tipo": "number",
+      "respuesta_correcta": 180,
+      "unidad": "mm",
+      "tolerancia": 2,
+      "desarrollo": "Nivel útil = (75 / 100) × 240 mm = 180 mm."
+    },
+    "P05d": {
+      "tipo": "choice",
+      "respuesta_correcta": "B",
+      "fundamento": "En la forma estándar del controlador PID (incluida la instrucción PID de PLC Delta), el peso integral es inversamente proporcional a Ti (1 / Ti). Disminuir Ti fortalece la acción integral; llevar Ti = 0 la desactiva."
+    },
+    "P06": {
+      "tipo": "choice",
+      "respuesta_correcta": "C",
+      "fundamento": "Ante riesgo inminente de rebalse (PV > 90%, acercándose a la zona muerta de 100 mm del sensor ultrasónico), se detiene inmediatamente la impulsión mediante PARO en HMI (o paso a Manual con MV = 0%), se alivia el nivel abriendo VM3 y se informa al docente."
+    }
+  },
+  "orientaciones_respuestas_abiertas": {
+    "P07": {
+      "criterio_clave": "Verificar que la dupla registró el nombre real del proyecto demo cargado, el driver COMMGR / IP real de la estación N1 o N2, la convención exacta que usa su pantalla HMI (Ti/Td o Ki/Kd), la comprobación del botón PARO y la apertura fija de VM3 acordada para los ensayos."
+    },
+    "P08": {
+      "referencia_tabla_2": "Comprobar consistencia interna de los 6 ensayos sobre el mismo escalón SP (ej. 30% → 60%): E1 (Kp baja) debe mostrar mayor ess y ts más largo; E2 (Kp media) menor ess y mayor rapidez; E3 (Kp alta) mayor sobrepaso Mp% y/o oscilación; E4 (PI) ess ≈ 0% respecto a E2 (posiblemente con mayor sobrepaso); E5 (PID) reducción de sobrepaso/amortiguamiento respecto a E4 vigilando si MV presenta ruido; E6 (perturbación VM3) caída transitoria de PV y recuperación hacia SP por acción del PID."
+    },
+    "P09": {
+      "criterio_clave": "Las 3 capturas deben ser fotografías o capturas reales de la HMI de su estación (no reutilizar diagramas de la guía). En cada una debe verificarse coherencia entre parámetros mostrados en pantalla, curva de tendencia y la tabla P08, más una explicación técnica que interprete la gráfica."
+    },
+    "P10": {
+      "ideas_esperadas": "a) Entre E1, E2 y E3 (Solo P), aumentar Kp reduce el offset (ess disminuye) y acelera la respuesta, pero al excederse incrementa el sobrepaso y hace oscilar el nivel (nunca elimina el offset al 100% con descarga VM3 abierta). b) Al incorporar la acción integral en E4 (PI), el controlador acumula el error restante hasta llevar PV ≈ SP (ess ≈ 0%), aunque a costa de un sobrepaso mayor o un tiempo de asentamiento más largo si la integral es fuerte. c) Al sumar la acción derivativa en E5 (PID), el controlador frena anticipadamente la subida reduciendo Mp% y mejorando el amortiguamiento, pero si el peso derivativo es alto o hay turbulencia superficial, la señal MV hacia el VDF/válvula se vuelve ruidosa/nerviosa."
+    },
+    "P11": {
+      "ideas_esperadas": "a) La vibración rápida en MV con PV cerca de SP indica exceso de ganancia/tiempo derivativo (Td o Kd demasiado alto amplificando el ruido del sensor ultrasónico BUS002C); se corrige reduciendo Td/Kd (o llevándolo a 0 si el ruido domina en una planta lenta de nivel). b) La oscilación lenta y amplia tras activar la integral indica exceso de acción integral (saturación/windup); se corrige AUMENTANDO Ti (si la HMI usa tiempo integral) o DISMINUYENDO Ki (si usa ganancia integral). c) Criterio técnico ON-OFF vs PI/PID: usar ON-OFF (solenoide VM2) solo en procesos simples donde se tolera oscilación permanente entre dos bandas (histéresis) y bajo requerimiento de precisión; usar PI/PID con actuador lineal (VDF o VM1) cuando se requiere nivel preciso (ess ≈ 0%), transiciones suaves, rechazo continuo de perturbaciones y menor desgaste mecánico/hidráulico."
+    }
+  }
+}

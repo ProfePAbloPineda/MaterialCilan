@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía G-M9-N2 · Control de Nivel (Parte 2 de 3): Programa Demo PID y Análisis de Ganancias en HMI · CILAN 2027</title>
+  <link rel="stylesheet" href="gii-engine.css">
+  <style>
+    :root {
+      --cilan-navy: #0F2D52;
+      --cilan-blue: #1B4F8A;
+      --cilan-sky: #E8F2FC;
+      --cilan-gold: #E6A817;
+      --cilan-gold-soft: #FFF8E1;
+      --texto: #1F2937;
+      --muted: #4B5563;
+      --respuesta: #1D4ED8;
+      --papel: #FFFFFF;
+      --fondo: #F1F5F9;
+      --borde: #CBD5E1;
+      --ok: #0F766E;
+      --ok-bg: #ECFDF5;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--texto);
+      background: var(--fondo);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* Barra fija de control GII */
+    .gii-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0B2240;
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--cilan-gold);
+      box-shadow: 0 4px 14px rgba(15, 45, 82, 0.22);
+      padding: 10px 16px;
+    }
+    .gii-toolbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .gii-meters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .meter-group { min-width: 170px; }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #DBEAFE;
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-track span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    #meterBar { background: #38BDF8; }
+    #masteryBar { background: #22C55E; }
+    .save-pill {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #F8FAFC;
+    }
+    .gii-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--cilan-gold); color: #111827; }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-light { background: #E2E8F0; color: #0F172A; }
+    .btn-danger { background: #DC2626; color: #FFFFFF; }
+    .btn-section {
+      background: var(--cilan-blue);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    /* Hoja principal */
+    .page-wrap {
+      max-width: 1040px;
+      margin: 20px auto 40px auto;
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .page-body { padding: 26px 32px 36px 32px; }
+
+    /* Encabezado institucional CILAN */
+    .inst-header {
+      background: linear-gradient(135deg, var(--cilan-navy) 0%, var(--cilan-blue) 100%);
+      color: #FFFFFF;
+      padding: 20px 28px;
+      border-bottom: 4px solid var(--cilan-gold);
+      display: grid;
+      grid-template-columns: 82px 1fr 94px;
+      align-items: center;
+      gap: 16px;
+    }
+    .inst-logo {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .inst-logo img {
+      max-height: 66px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .inst-title-block { text-align: center; }
+    .inst-school {
+      font-size: 12.5px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+    .inst-module {
+      font-size: 14px;
+      color: #E0F2FE;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .inst-main-title {
+      font-size: 20.5px;
+      font-weight: 800;
+      margin: 6px 0 4px 0;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .inst-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: #F8FAFC;
+    }
+
+    /* Barra de serie de 3 partes */
+    .series-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 6px 0;
+    }
+    .series-step {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      font-size: 12.5px;
+      color: #475569;
+    }
+    .series-step.done {
+      border-color: #0F766E;
+      background: #ECFDF5;
+      color: #134E4A;
+    }
+    .series-step.active {
+      border-color: var(--cilan-blue);
+      background: var(--cilan-sky);
+      color: var(--cilan-navy);
+      box-shadow: 0 2px 8px rgba(27, 79, 138, 0.12);
+    }
+    .series-step .step-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .series-step.active .step-kicker { color: var(--cilan-blue); }
+    .series-step.done .step-kicker { color: #0F766E; }
+    .step-pill {
+      font-size: 10.5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #E2E8F0;
+      color: #475569;
+    }
+    .series-step.done .step-pill { background: #CCFBF1; color: #0F766E; }
+    .series-step.active .step-pill { background: var(--cilan-gold); color: #111827; }
+
+    /* Secciones y títulos */
+    .sec-card {
+      margin-top: 22px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 20px 22px;
+      background: #FFFFFF;
+    }
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--cilan-sky);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 17.5px;
+      color: var(--cilan-navy);
+      font-weight: 800;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-auto { background: #DCFCE7; color: #166534; }
+    .badge-docente { background: #DBEAFE; color: #1E40AF; }
+    .badge-info { background: var(--cilan-gold-soft); color: #92400E; }
+    .badge-formativa { background: #F3E8FF; color: #6B21A8; }
+
+    h3 {
+      color: var(--cilan-blue);
+      font-size: 15.5px;
+      margin: 18px 0 8px 0;
+    }
+    p { margin: 8px 0; }
+    ul, ol { margin: 6px 0 10px 22px; padding: 0; }
+    li { margin: 4px 0; }
+    code {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Tarjetas de acciones PID */
+    .pid-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .pid-card {
+      border: 1.5px solid #CBD5E1;
+      border-top: 4px solid var(--cilan-blue);
+      border-radius: 8px;
+      padding: 12px 13px;
+      background: #FCFDFE;
+      font-size: 13.3px;
+    }
+    .pid-card.p-prop { border-top-color: #2563EB; }
+    .pid-card.p-int { border-top-color: #0F766E; }
+    .pid-card.p-der { border-top-color: #D97706; }
+    .pid-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 14.2px;
+      color: var(--cilan-navy);
+    }
+    .pid-card ul { margin: 4px 0 0 16px; }
+
+    /* Cajas destacadas */
+    .callout {
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin: 12px 0;
+      border-left: 4px solid var(--cilan-blue);
+      background: var(--cilan-sky);
+    }
+    .callout-warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    .callout-danger { border-left-color: var(--danger); background: var(--danger-bg); }
+    .callout-ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--cilan-navy);
+    }
+    .callout-danger .callout-title { color: #991B1B; }
+    .callout-warn .callout-title { color: #92400E; }
+
+    /* Fórmulas */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .formula-box {
+      background: #F8FAFC;
+      border: 1.5px solid #93C5FD;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+    }
+    .formula-sub {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Identificación */
+    .id-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 16px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+      margin-bottom: 4px;
+    }
+
+    /* Respuestas del estudiante SIEMPRE en azul oscuro #1D4ED8 */
+    .respuesta-estudiante,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--respuesta);
+      font-weight: 600;
+      background: #F8FAFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 7px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--respuesta);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      background: #FFFFFF;
+    }
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.48;
+    }
+    .gii-print-value,
+    .respuesta-impresa {
+      color: #1D4ED8 !important;
+      font-weight: 600;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    /* Preguntas GII */
+    .q-item {
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      background: #FCFDFE;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .q-code {
+      display: inline-block;
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .q-pts {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .q-prompt {
+      font-weight: 600;
+      color: var(--texto);
+      margin: 0;
+    }
+    .opt-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .opt-label:hover { background: #F1F5F9; }
+    .opt-label input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--respuesta);
+      flex-shrink: 0;
+    }
+    .opt-label:has(input:checked) {
+      border-color: var(--respuesta);
+      background: #EFF6FF;
+      color: var(--respuesta);
+      font-weight: 600;
+    }
+    .pred-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Diagramas SVG */
+    .diagram-box {
+      background: #FFFFFF;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .diagram-caption {
+      font-size: 12.2px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+    svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    th, td {
+      border: 1px solid #94A3B8;
+      padding: 6px 6px;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    .tbl-input {
+      padding: 5px 5px !important;
+      font-size: 12.3px !important;
+      text-align: left;
+    }
+    .tbl-input.center { text-align: center; }
+    .row-group td {
+      background: #E8F2FC !important;
+      color: var(--cilan-navy);
+      font-weight: 800;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    /* Evidencias fotográficas (3 tarjetas) */
+    .photo-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 10px;
+      padding: 14px;
+      background: #F8FAFC;
+    }
+    .photo-card-inner {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .photo-card h4 {
+      margin: 0 0 6px 0;
+      color: var(--cilan-navy);
+      font-size: 14.5px;
+    }
+    .photo-req {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .photo-preview-box {
+      margin: 8px 0;
+      min-height: 135px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .photo-preview-box img {
+      max-height: 215px;
+      max-width: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+      border-radius: 4px;
+    }
+    .photo-placeholder {
+      color: #64748B;
+      font-size: 12.8px;
+      text-align: center;
+      padding: 14px;
+    }
+    .photo-status {
+      font-size: 11.8px;
+      color: var(--ok);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .photo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .photo-controls input[type="file"] {
+      width: auto;
+      max-width: 100%;
+      font-size: 12.3px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--texto);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      background: #FFFFFF;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: none;
+      border-radius: 999px;
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Autoevaluación */
+    .auto-table td.radio-cell { text-align: center; width: 96px; }
+    .auto-table input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--respuesta);
+      cursor: pointer;
+    }
+
+    .summary-bar {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .doc-footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 2px solid var(--cilan-sky);
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Responsive solo en pantalla */
+    @media screen and (max-width: 820px) {
+      .inst-header { grid-template-columns: 64px 1fr 72px; padding: 14px; }
+      .page-body { padding: 16px; }
+      .series-strip, .pid-grid, .formula-grid, .pred-grid, .id-grid, .photo-card-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Impresión / PDF */
+    @media print {
+      @page { size: letter portrait; margin: 12mm 11mm; }
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        font-size: 10.8pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print, .gii-toolbar, .btn, .photo-controls, .lightbox {
+        display: none !important;
+      }
+      .page-wrap {
+        max-width: none;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+      }
+      .page-body { padding: 10px 4px 12px 4px; }
+      .inst-header { padding: 12px 16px; }
+      .sec-card {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-color: #94A3B8;
+      }
+      .sec-header, h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .sec-keep {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+      .q-item, .diagram-box, .callout, .photo-card, .pid-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      input[type="text"], input[type="number"], input[type="date"], textarea, select {
+        color: #1D4ED8 !important;
+        border-color: #94A3B8;
+        background: #FFFFFF !important;
+      }
+      .gii-print-value, .respuesta-impresa {
+        color: #1D4ED8 !important;
+        display: block !important;
+        min-height: 18px;
+        border: 1px solid #CBD5E1;
+        border-radius: 4px;
+        padding: 4px 6px;
+        background: #F8FAFF !important;
+      }
+      .photo-preview-box { min-height: 100px; }
+      .photo-preview-box img { max-height: 165px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra fija de herramientas GII -->
+  <div class="gii-toolbar no-print" role="region" aria-label="Controles de la Guía Interactiva Imprimible">
+    <div class="gii-toolbar-inner">
+      <div class="gii-meters">
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Avance</span>
+            <span><strong id="progressText">0%</strong> (<span id="answeredText">0/0</span>)</span>
+          </div>
+          <div class="meter-track"><span id="meterBar"></span></div>
+        </div>
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Dominio verificado</span>
+            <span><strong id="masteryText">0%</strong> (<span id="verifiedText">0/0</span>)</span>
+          </div>
+          <div class="meter-track"><span id="masteryBar"></span></div>
+        </div>
+        <span class="save-pill" id="saveState">Listo para trabajar</span>
+      </div>
+      <div class="gii-actions">
+        <button type="button" class="btn btn-primary" data-gii-verify-all>Verificar todo</button>
+        <button type="button" class="btn btn-blue" id="manualSaveBtn">Guardar</button>
+        <button type="button" class="btn btn-light" id="backupBtn">Respaldo .json</button>
+        <button type="button" class="btn btn-light" id="restoreBtn">Restaurar</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" style="display:none;">
+        <button type="button" class="btn btn-blue" id="printBtn">Imprimir / PDF</button>
+        <button type="button" class="btn btn-danger" id="resetBtn">Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- Encabezado institucional CILAN -->
+    <header class="inst-header">
+      <div class="inst-logo">
+        <img src="escudo_cilan.png" alt="Escudo Colegio Industrial Las Nieves">
+      </div>
+      <div class="inst-title-block">
+        <div class="inst-school">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+        <div class="inst-module">Módulo Nº 9: Automatización Industrial · Curso 4° D · Año 2027</div>
+        <h1 class="inst-main-title">Guía G-M9-N2 · Banco de Procesos de Control de Nivel (Parte 2 de 3)<br>Carga de Programa Demo (PID de Nivel) y Análisis en HMI del Efecto de las Ganancias</h1>
+        <div class="inst-meta">
+          <span class="meta-tag">OA 7 · AE 3, AE 4 y AE 5</span>
+          <span class="meta-tag">Guía Interactiva Imprimible (GII)</span>
+          <span class="meta-tag">PLC Delta DVP-SE + HMI</span>
+          <span class="meta-tag">52 puntos · 160 min</span>
+        </div>
+      </div>
+      <div class="inst-logo">
+        <img src="logo_electronica.png" alt="Logo Especialidad de Electrónica CILAN">
+      </div>
+    </header>
+
+    <main class="page-body">
+      <div data-gii-live class="sr-only" aria-live="polite" style="position:absolute;left:-9999px;"></div>
+
+      <!-- Ruta de la serie de 3 partes -->
+      <div class="series-strip" aria-label="Ruta del laboratorio de control de nivel en tres partes">
+        <div class="series-step done">
+          <div class="step-kicker"><span>Parte 1 · G-M9-N1</span><span class="step-pill">BASE PREVIA</span></div>
+          <strong>Reconocimiento por función y conexionado</strong><br>
+          Planta hidráulica, sensores 4–20 mA, actuadores y auditoría de los 18 hilos hacia la maqueta PLC Delta SE.
+        </div>
+        <div class="series-step active">
+          <div class="step-kicker"><span>Parte 2 · G-M9-N2</span><span class="step-pill">ACTIVA</span></div>
+          <strong>Programa demo PID y análisis en HMI</strong><br>
+          Carga del programa demo de nivel y análisis experimental desde la pantalla HMI del efecto de <code>Kp</code>, <code>Ti/Ki</code> y <code>Td/Kd</code>.
+        </div>
+        <div class="series-step">
+          <div class="step-kicker"><span>Parte 3 · G-M9-N3</span><span class="step-pill">SIGUIENTE</span></div>
+          <strong>Análisis detallado de técnicas de control</strong><br>
+          Comparación cuantitativa en planta física de control ON-OFF, P, PI y PID frente a consigna y perturbaciones.
+        </div>
+      </div>
+
+      <form id="giiForm" autocomplete="off">
+
+        <!-- IDENTIFICACIÓN -->
+        <section class="sec-card">
+          <div class="sec-header">
+            <h2 class="sec-title">Identificación de la Dupla, Estación y Programa Demo</h2>
+            <span class="badge badge-info">Completar al iniciar la sesión</span>
+          </div>
+          <div class="id-grid">
+            <div class="field-group">
+              <label for="est_nombre1">Integrante 1 (Nombre y Apellido)</label>
+              <input type="text" id="est_nombre1" data-extra-field placeholder="Ej. Benjamín Rojas Soto">
+            </div>
+            <div class="field-group">
+              <label for="est_nombre2">Integrante 2 (Nombre y Apellido)</label>
+              <input type="text" id="est_nombre2" data-extra-field placeholder="Ej. Sofía Paredes Díaz">
+            </div>
+            <div class="field-group">
+              <label for="est_curso">Curso / Dupla</label>
+              <input type="text" id="est_curso" data-extra-field value="4° D · Dupla G">
+            </div>
+            <div class="field-group">
+              <label for="est_estacion">Estación física utilizada</label>
+              <select id="est_estacion" data-extra-field>
+                <option value="">Seleccionar banco...</option>
+                <option value="Banco Nivel N1">Banco Nivel N1</option>
+                <option value="Banco Nivel N2">Banco Nivel N2</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="est_actuador">Actuador lineal comandado por el demo</label>
+              <select id="est_actuador" data-extra-field>
+                <option value="">Seleccionar según demo...</option>
+                <option value="VDF Delta (I6+ · velocidad bomba)">VDF Delta (I6+ · velocidad bomba)</option>
+                <option value="Válvula Modulante VM1 (I5+ · apertura)">Válvula Modulante VM1 (I5+ · apertura)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="est_fecha">Fecha de laboratorio</label>
+              <input type="date" id="est_fecha" data-extra-field>
+            </div>
+          </div>
+
+          <div class="callout" style="margin-top:12px;">
+            <div class="callout-title">Propósito de la Parte 2 (Modalidad: Carga, Operación y Análisis Experimental)</div>
+            En esta sesión <strong>no programarás el PID desde cero</strong>: utilizarás el <strong>programa demo de control de nivel entregado por el docente</strong> (sin alterar su lógica base), lo cargarás en el PLC Delta <code>DVP-SE</code> y operarás la <strong>pantalla HMI</strong> para modificar sistemáticamente las ganancias <code>Kp</code>, <code>I</code> y <code>D</code>. El objetivo es <strong>ver y medir sobre la planta real</strong> cómo cada término transforma la curva de nivel <code>PV(t)</code> y la salida del actuador <code>MV(t)</code>.
+          </div>
+
+          <div class="callout callout-ok" style="margin-top:8px;">
+            <div class="callout-title">Aprendizajes Esperados y Criterios de Evaluación (OA 7 · Módulo Nº 9)</div>
+            <ul>
+              <li><strong>AE 3 (CE 3.1, CE 3.3 y CE 3.4):</strong> Opera el software del PLC (<code>COMMGR</code> / <code>ISPSoft</code>) para cargar el programa demo, monitorea variables en vivo respetando protocolos y respalda la configuración final.</li>
+              <li><strong>AE 4 (CE 4.3 y CE 4.4):</strong> Opera la pantalla HMI para ajustar consigna (<code>SP</code>) y parámetros PID (<code>Kp</code>, <code>Ti/Ki</code>, <code>Td/Kd</code>), analizando su efecto sobre la estabilidad y la eficiencia del proceso.</li>
+              <li><strong>AE 5 (CE 5.2 y CE 5.3):</strong> Verifica condiciones previas de seguridad eléctrica/hidráulica, carga el programa de operación y comprueba el funcionamiento seguro de la estación.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 1: MARCO TEÓRICO CARGA + EFECTO DE GANANCIAS -->
+        <section class="sec-card" data-gii-section="S1">
+          <div class="sec-header">
+            <h2 class="sec-title">1. Arquitectura de Carga y Efecto de las Ganancias PID en Planta Real</h2>
+            <span class="badge badge-auto">Verificación automática: P01–P04 (8 pts)</span>
+          </div>
+
+          <p>En la Parte 1 comprobaste que el nivel medido por el sensor ultrasónico <code>BUS002C</code> llega al canal <code>V1+</code> del módulo <code>DVP-06XA-S</code> y que el controlador actúa sobre la planta mediante <code>I6+</code> (VDF Delta, con marcha en <code>Y20</code>) o <code>I5+</code> (válvula proporcional <code>VM1</code>). Ahora sumamos la <strong>estación PC de carga</strong> y la <strong>pantalla HMI</strong> para cerrar y observar el lazo PID en tiempo real.</p>
+
+          <!-- SVG 1: Flujo de carga y operación -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 860 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flujo de carga del programa demo y monitoreo en pantalla HMI">
+              <defs>
+                <marker id="ar-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B4F8A"/>
+                </marker>
+                <marker id="ar-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+                </marker>
+                <marker id="ar-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="860" height="225" rx="8" fill="#F8FAFC"/>
+              <rect x="0" y="0" width="860" height="30" rx="8" fill="#0F2D52"/>
+              <text x="430" y="20" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="Segoe UI, Arial">Arquitectura de Carga del Programa Demo y Operación en Pantalla HMI</text>
+
+              <!-- PC ISPSoft / COMMGR -->
+              <rect x="20" y="54" width="170" height="118" rx="8" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="2"/>
+              <rect x="20" y="54" width="170" height="24" rx="6" fill="#1B4F8A"/>
+              <text x="105" y="70" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">1. PC Taller (Carga)</text>
+              <text x="105" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#0F2D52">COMMGR + ISPSoft</text>
+              <text x="105" y="113" text-anchor="middle" font-size="9.2" fill="#334155">• Proyecto Demo PID (docente)</text>
+              <text x="105" y="128" text-anchor="middle" font-size="9.2" fill="#334155">• Compilar sin modificar lógica</text>
+              <text x="105" y="143" text-anchor="middle" font-size="9.2" fill="#334155">• Descargar en STOP → RUN</text>
+              <text x="105" y="159" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1D4ED8">Enlace Ethernet / USB</text>
+
+              <!-- Flecha PC -> PLC -->
+              <line x1="190" y1="112" x2="236" y2="112" stroke="#1B4F8A" stroke-width="2.5" marker-end="url(#ar-b)"/>
+              <text x="213" y="103" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1B4F8A">Carga</text>
+
+              <!-- PLC Delta DVP-SE -->
+              <rect x="242" y="54" width="186" height="118" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.2"/>
+              <rect x="242" y="54" width="186" height="24" rx="6" fill="#4F46E5"/>
+              <text x="335" y="70" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">2. PLC Delta DVP-SE</text>
+              <text x="335" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#312E81">Algoritmo PID + DVP-06XA-S</text>
+              <text x="335" y="113" text-anchor="middle" font-size="9.2" fill="#334155">• Lee PV nivel (V1+ · 4–20 mA)</text>
+              <text x="335" y="128" text-anchor="middle" font-size="9.2" fill="#334155">• Calcula e(t) = SP − PV</text>
+              <text x="335" y="143" text-anchor="middle" font-size="9.2" fill="#334155">• Ejecuta P + I + D → MV</text>
+              <text x="335" y="159" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4338CA">Habilita Y20 · Salida I6+ / I5+</text>
+
+              <!-- Flechas bidireccionales PLC <-> HMI -->
+              <line x1="428" y1="96" x2="474" y2="96" stroke="#0F766E" stroke-width="2.2" marker-end="url(#ar-g)"/>
+              <line x1="478" y1="128" x2="432" y2="128" stroke="#D97706" stroke-width="2.2" marker-end="url(#ar-o)"/>
+              <text x="453" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0F766E">PV, MV</text>
+              <text x="453" y="144" text-anchor="middle" font-size="8.5" font-weight="700" fill="#B45309">SP, PID</text>
+
+              <!-- Pantalla HMI -->
+              <rect x="480" y="54" width="174" height="118" rx="8" fill="#ECFDF5" stroke="#0F766E" stroke-width="2.2"/>
+              <rect x="480" y="54" width="174" height="24" rx="6" fill="#0F766E"/>
+              <text x="567" y="70" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">3. Pantalla HMI Delta</text>
+              <text x="567" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#134E4A">Operación y Tendencias</text>
+              <text x="567" y="113" text-anchor="middle" font-size="9.2" fill="#334155">• Ajuste de SP, Kp, Ti/Ki, Td/Kd</text>
+              <text x="567" y="128" text-anchor="middle" font-size="9.2" fill="#334155">• Selector Manual / Automático</text>
+              <text x="567" y="143" text-anchor="middle" font-size="9.2" fill="#334155">• Gráfica Trend (SP, PV, MV)</text>
+              <text x="567" y="159" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F766E">Botón Marcha / Paro Seguro</text>
+
+              <!-- Flechas PLC <-> Banco -->
+              <line x1="654" y1="112" x2="684" y2="112" stroke="#D97706" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#ar-o)"/>
+
+              <!-- Banco de Nivel -->
+              <rect x="690" y="54" width="152" height="118" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+              <rect x="690" y="54" width="152" height="24" rx="6" fill="#D97706"/>
+              <text x="766" y="70" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">4. Banco de Nivel</text>
+              <text x="766" y="96" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400E">Planta Física (N1 / N2)</text>
+              <text x="766" y="113" text-anchor="middle" font-size="9" fill="#334155">• Sensor nivel BUS002C</text>
+              <text x="766" y="128" text-anchor="middle" font-size="9" fill="#334155">• VDF + Bomba PK60 / VM1</text>
+              <text x="766" y="143" text-anchor="middle" font-size="9" fill="#334155">• Descarga VM3 (perturbación)</text>
+              <text x="766" y="159" text-anchor="middle" font-size="8.8" font-weight="700" fill="#B91C1C">Zona muerta 100 mm!</text>
+
+              <!-- Pie de nota -->
+              <rect x="20" y="185" width="822" height="28" rx="5" fill="#E8F2FC" stroke="#93C5FD" stroke-width="1"/>
+              <text x="431" y="203" text-anchor="middle" font-size="9.8" font-weight="600" fill="#0F2D52">Continuidad con Parte 1: El cableado de 18 hilos (V1+, I5+, I6+, Y20, puente rojo +24V→COM) enlaza físicamente el Bloque 2 con el Bloque 4.</text>
+            </svg>
+            <div class="diagram-caption">Figura 1. Relación entre la estación de carga (COMMGR + ISPSoft), el PLC Delta DVP-SE, la pantalla HMI y el Banco de Control de Nivel.</div>
+          </div>
+
+          <h3>Rol físico de cada término PID al modificarlo desde la HMI</h3>
+          <div class="pid-grid">
+            <div class="pid-card p-prop">
+              <h4>Acción Proporcional (<code>Kp</code>)</h4>
+              <p style="margin:4px 0;">Responde al <strong>error presente</strong>: <code>u<sub>P</sub> = Kp · e(t)</code>.</p>
+              <ul>
+                <li><strong><code>Kp</code> muy baja:</strong> respuesta lenta y gran error permanente (<em>offset</em>).</li>
+                <li><strong><code>Kp</code> moderada:</strong> acelera la subida y reduce el <em>offset</em> (sin eliminarlo por completo).</li>
+                <li><strong><code>Kp</code> excesiva:</strong> genera fuerte sobrepaso (<em>overshoot</em>) y oscilación sostenida.</li>
+              </ul>
+            </div>
+
+            <div class="pid-card p-int">
+              <h4>Acción Integral (<code>Ti</code> o <code>Ki</code>)</h4>
+              <p style="margin:4px 0;">Responde al <strong>error acumulado en el tiempo</strong>.</p>
+              <ul>
+                <li><strong>Función clave:</strong> <strong>elimina el error en estado estacionario (<em>offset</em>)</strong> llevando <code>PV → SP</code>.</li>
+                <li><strong>¡Cuidado con la convención!</strong> Si la HMI usa <strong><code>Ki</code></strong>, subir el número hace la acción más fuerte; si usa <strong><code>Ti</code></strong> (tiempo integral), <strong>bajar</strong> <code>Ti</code> hace la acción más fuerte (<code>Ti = 0</code> la desactiva en Delta).</li>
+                <li><strong>Exceso de acción I:</strong> provoca sobrepaso grande y oscilación lenta (<em>windup</em>).</li>
+              </ul>
+            </div>
+
+            <div class="pid-card p-der">
+              <h4>Acción Derivativa (<code>Td</code> o <code>Kd</code>)</h4>
+              <p style="margin:4px 0;">Anticipa la <strong>velocidad de cambio</strong> del error (<code>de/dt</code>).</p>
+              <ul>
+                <li><strong>Función clave:</strong> actúa como <strong>freno anticipado</strong>; reduce el sobrepaso y acorta el tiempo de establecimiento.</li>
+                <li><strong>No elimina el <em>offset</em> por sí sola:</strong> si el error es constante, su derivada vale cero.</li>
+                <li><strong>Exceso de acción D:</strong> amplifica el ruido de las ondas en el agua leídas por el sensor <code>BUS002C</code>, haciendo vibrar bruscamente <code>MV</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- SVG 2: Panel de 4 curvas de respuesta -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 860 355" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel de cuatro gráficas con métricas de respuesta al escalón y efecto individual de Kp, Integral y Derivativo">
+              <rect x="0" y="0" width="860" height="355" rx="8" fill="#F8FAFC"/>
+              <rect x="0" y="0" width="860" height="30" rx="8" fill="#0F2D52"/>
+              <text x="430" y="20" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="Segoe UI, Arial">Curvas de Referencia en Tendencia HMI · Métricas y Efecto de las Ganancias</text>
+
+              <!-- Panel A: Métricas de la respuesta -->
+              <rect x="16" y="42" width="406" height="146" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="219" y="59" text-anchor="middle" font-size="11" font-weight="800" fill="#0F2D52">A) Anatomía de la Respuesta al Escalón (PV vs SP)</text>
+              <!-- Ejes A -->
+              <line x1="48" y1="168" x2="395" y2="168" stroke="#475569" stroke-width="1.5"/>
+              <line x1="48" y1="68" x2="48" y2="168" stroke="#475569" stroke-width="1.5"/>
+              <text x="36" y="74" font-size="8.5" fill="#475569">PV</text>
+              <text x="392" y="180" font-size="8.5" fill="#475569">t</text>
+              <!-- SP -->
+              <line x1="48" y1="104" x2="395" y2="104" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="5 3"/>
+              <text x="53" y="99" font-size="8.5" font-weight="700" fill="#DC2626">SP (Consigna)</text>
+              <!-- Curva subamortiguada -->
+              <path d="M 48 164 C 82 162, 100 76, 134 78 C 168 80, 184 122, 220 112 C 254 103, 280 110, 392 109" fill="none" stroke="#1D4ED8" stroke-width="2.4"/>
+              <!-- Cotas Mp, tr, ts, ess -->
+              <line x1="134" y1="78" x2="134" y2="104" stroke="#D97706" stroke-width="1.6"/>
+              <text x="150" y="88" font-size="8.5" font-weight="700" fill="#B45309">Sobrepaso (Mp%)</text>
+              <line x1="94" y1="104" x2="94" y2="168" stroke="#64748B" stroke-width="1" stroke-dasharray="2 2"/>
+              <text x="72" y="162" font-size="8.2" font-weight="700" fill="#334155">tr</text>
+              <line x1="258" y1="104" x2="258" y2="168" stroke="#0F766E" stroke-width="1.2" stroke-dasharray="2 2"/>
+              <text x="262" y="162" font-size="8.2" font-weight="700" fill="#0F766E">ts (Establecimiento)</text>
+              <line x1="365" y1="104" x2="365" y2="112" stroke="#DC2626" stroke-width="2"/>
+              <text x="328" y="126" font-size="8.3" font-weight="700" fill="#991B1B">ess (offset)</text>
+
+              <!-- Panel B: Efecto de Kp -->
+              <rect x="438" y="42" width="406" height="146" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="641" y="59" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">B) Efecto de Variar Kp (Solo Proporcional · I=0, D=0)</text>
+              <line x1="470" y1="168" x2="818" y2="168" stroke="#475569" stroke-width="1.5"/>
+              <line x1="470" y1="68" x2="470" y2="168" stroke="#475569" stroke-width="1.5"/>
+              <line x1="470" y1="98" x2="818" y2="98" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <!-- Kp baja -->
+              <path d="M 470 165 Q 560 144, 815 134" fill="none" stroke="#64748B" stroke-width="2"/>
+              <text x="748" y="148" font-size="8.3" font-weight="700" fill="#475569">Kp baja (gran offset)</text>
+              <!-- Kp media -->
+              <path d="M 470 165 C 515 158, 535 112, 595 114 C 660 116, 730 113, 815 113" fill="none" stroke="#2563EB" stroke-width="2.2"/>
+              <text x="734" y="124" font-size="8.3" font-weight="700" fill="#1D4ED8">Kp media (menor offset)</text>
+              <!-- Kp alta -->
+              <path d="M 470 165 C 492 150, 505 70, 528 74 C 550 78, 560 128, 584 124 C 608 120, 616 78, 642 82 C 668 86, 678 122, 704 118 C 728 114, 742 84, 768 88 C 790 92, 800 116, 815 110" fill="none" stroke="#EA580C" stroke-width="2"/>
+              <text x="646" y="79" font-size="8.3" font-weight="700" fill="#C2410C">Kp alta (oscilación)</text>
+
+              <!-- Panel C: Efecto de Integral -->
+              <rect x="16" y="198" width="406" height="146" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="219" y="215" text-anchor="middle" font-size="11" font-weight="800" fill="#0F766E">C) Efecto de Agregar Acción Integral (P → PI)</text>
+              <line x1="48" y1="324" x2="395" y2="324" stroke="#475569" stroke-width="1.5"/>
+              <line x1="48" y1="224" x2="48" y2="324" stroke="#475569" stroke-width="1.5"/>
+              <line x1="48" y1="258" x2="395" y2="258" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <!-- Solo P referencia -->
+              <path d="M 48 320 C 95 312, 125 276, 200 278 L 392 278" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="3 3"/>
+              <text x="315" y="292" font-size="8.2" font-weight="700" fill="#64748B">Solo P (con offset)</text>
+              <!-- PI adecuado -->
+              <path d="M 48 320 C 86 310, 108 242, 146 244 C 184 246, 210 264, 255 259 L 392 258" fill="none" stroke="#0F766E" stroke-width="2.4"/>
+              <text x="278" y="252" font-size="8.4" font-weight="700" fill="#0F766E">PI óptimo (ess = 0)</text>
+              <!-- PI excesivo -->
+              <path d="M 48 320 C 78 308, 102 224, 145 228 C 192 232, 206 292, 254 286 C 296 280, 316 238, 360 245 C 378 248, 386 266, 392 268" fill="none" stroke="#B45309" stroke-width="1.8"/>
+              <text x="168" y="232" font-size="8.2" font-weight="700" fill="#92400E">Integral excesiva (oscila lento)</text>
+
+              <!-- Panel D: Efecto de Derivativo -->
+              <rect x="438" y="198" width="406" height="146" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="641" y="215" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">D) Efecto de Agregar Acción Derivativa (PI → PID)</text>
+              <line x1="470" y1="324" x2="818" y2="324" stroke="#475569" stroke-width="1.5"/>
+              <line x1="470" y1="224" x2="470" y2="324" stroke="#475569" stroke-width="1.5"/>
+              <line x1="470" y1="258" x2="818" y2="258" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <!-- PI referencia con sobrepaso -->
+              <path d="M 470 320 C 504 310, 524 232, 562 234 C 600 236, 622 272, 668 262 C 708 254, 745 258, 815 258" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <text x="572" y="237" font-size="8.2" font-weight="700" fill="#64748B">PI (mayor sobrepaso)</text>
+              <!-- PID amortiguado -->
+              <path d="M 470 320 C 508 312, 534 252, 578 254 C 618 256, 650 258, 815 258" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+              <text x="652" y="251" font-size="8.4" font-weight="700" fill="#0F766E">PID bien ajustado (amortiguado)</text>
+              <!-- D excesiva: ruido en salida -->
+              <polyline points="470,318 492,306 508,288 520,275 530,262 542,272 554,252 566,268 578,250 590,267 602,251 614,265 626,253 638,266 650,252 662,265 674,253 686,264 698,254 710,264 722,254 734,263" fill="none" stroke="#DC2626" stroke-width="1.4"/>
+              <text x="688" y="286" font-size="8.2" font-weight="700" fill="#991B1B">D excesiva (ruido/nerviosismo)</text>
+            </svg>
+            <div class="diagram-caption">Figura 2. Comportamiento esperado al variar individualmente cada término del PID en el banco de nivel. Usa estas curvas como hipótesis para contrastar tus tendencias reales en HMI.</div>
+          </div>
+
+          <!-- Preguntas automáticas P01 - P04 -->
+          <div class="q-item" data-gii-question="P01">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P01</span> Antes de transferir el programa demo de control PID desde <code>ISPSoft</code> al PLC Delta <code>DVP-SE</code> y operar el banco de nivel, ¿qué condición previa es obligatoria?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P01" value="A"> <span><strong>A)</strong> Desconectar el sensor ultrasónico <code>BUS002C</code> para evitar que envíe 4–20 mA durante la descarga.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="B"> <span><strong>B)</strong> Verificar el cableado auditado en Parte 1, agua suficiente en el estanque principal, VDF en modo remoto (<code>02.00 = 2</code>), enlace activo en <code>COMMGR</code> y permiso docente para pasar a <code>STOP → Descarga → RUN</code>.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="C"> <span><strong>C)</strong> Cerrar completamente todas las válvulas del banco y llevar <code>Kp</code>, <code>Ti</code> y <code>Td</code> al valor máximo posible antes de encender.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="D"> <span><strong>D)</strong> Reescribir todo el programa Ladder del demo desde cero antes de probar la comunicación con la pantalla HMI.</span></label>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P02">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P02</span> En un ensayo con control <strong>solo Proporcional</strong> (acción integral y derivativa desactivadas), ¿qué ocurre físicamente con el nivel <code>PV</code> cuando se aumenta <code>Kp</code> de manera excesiva?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P02" value="A"> <span><strong>A)</strong> El nivel sube cada vez más lento y jamás alcanza siquiera el 20% de la consigna.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="B"> <span><strong>B)</strong> El error permanente se vuelve exactamente cero sin ningún tipo de sobrepaso ni oscilación.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="C"> <span><strong>C)</strong> La respuesta se vuelve muy agresiva, aumenta el sobrepaso (<em>overshoot</em>) y el nivel entra en oscilación sostenida o inestabilidad.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="D"> <span><strong>D)</strong> El VDF pasa automáticamente a control manual por teclado y bloquea la pantalla HMI.</span></label>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P03">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P03</span> ¿Cuál es el principal beneficio de activar la <strong>acción Integral (I)</strong> en un lazo de control de nivel y qué efecto adverso aparece si su peso es excesivo?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P03" value="A"> <span><strong>A)</strong> Elimina el error en estado estacionario (<em>offset</em>) llevando <code>PV</code> exactamente a <code>SP</code>; pero en exceso incrementa el sobrepaso y genera oscilaciones lentas.</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="B"> <span><strong>B)</strong> Filtra el ruido de alta frecuencia del sensor ultrasónico; en exceso detiene permanentemente la bomba.</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="C"> <span><strong>C)</strong> Convierte la válvula proporcional VM1 en un actuador ON-OFF de 24 VDC; en exceso quema la bobina del relé.</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="D"> <span><strong>D)</strong> Aumenta deliberadamente el error permanente para ahorrar energía eléctrica en el VDF.</span></label>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P04">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P04</span> Marca <strong>todas</strong> las afirmaciones técnicamente correctas sobre las métricas de respuesta y la acción derivativa <code>D</code> (selección múltiple):</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="checkbox" name="P04" value="a"> <span><strong>a)</strong> El sobrepaso porcentual (<code>Mp%</code>) mide cuánto excede el pico máximo <code>PV<sub>máx</sub></code> respecto a la consigna <code>SP</code>.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="b"> <span><strong>b)</strong> La acción derivativa bien ajustada anticipa la tendencia de <code>PV</code>, amortigua el sobrepaso y ayuda a estabilizar más rápido el transitorio.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="c"> <span><strong>c)</strong> Una ganancia derivativa excesiva amplifica pequeñas fluctuaciones/ruido del sensor ultrasónico <code>BUS002C</code>, produciendo variaciones bruscas en <code>MV</code>.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="d"> <span><strong>d)</strong> Activar solo la acción derivativa (sin acción integral) elimina por completo el error en estado estacionario (<em>offset</em>).</span></label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="S1">Verificar Sección 1</button>
+        </section>
+
+        <!-- SECCIÓN 2: MÉTRICAS, CONVENCIÓN HMI Y SEGURIDAD -->
+        <section class="sec-card print-break-before" data-gii-section="S2">
+          <div class="sec-header">
+            <h2 class="sec-title">2. Lectura de la Pantalla HMI, Cálculo de Métricas y Límites Seguros</h2>
+            <span class="badge badge-auto">Verificación automática: P05–P06 (10 pts)</span>
+          </div>
+
+          <!-- SVG 3: Mapa referencial de pantalla HMI -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema referencial de una pantalla HMI para control PID de nivel">
+              <rect x="0" y="0" width="820" height="265" rx="10" fill="#1E293B"/>
+              <rect x="14" y="14" width="792" height="237" rx="6" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+              <!-- Barra HMI -->
+              <rect x="14" y="14" width="792" height="28" rx="4" fill="#0F2D52"/>
+              <text x="30" y="33" font-size="11.5" font-weight="800" fill="#FDE68A">HMI CONTROL DE NIVEL · PANTALLA DE OPERACIÓN Y SINTONÍA PID (REFERENCIAL)</text>
+              <rect x="698" y="19" width="96" height="18" rx="9" fill="#22C55E"/>
+              <text x="746" y="31" text-anchor="middle" font-size="9.5" font-weight="800" fill="#052E16">AUTO · RUN</text>
+
+              <!-- Izquierda: Indicador de estanque + variables -->
+              <rect x="28" y="54" width="160" height="184" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="108" y="71" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F2D52">Nivel Actual (PV)</text>
+              <!-- Barra tanque -->
+              <rect x="44" y="80" width="46" height="114" rx="4" fill="#E2E8F0" stroke="#334155" stroke-width="1.6"/>
+              <rect x="46" y="126" width="42" height="66" fill="#38BDF8"/>
+              <line x1="40" y1="126" x2="96" y2="126" stroke="#DC2626" stroke-width="2" stroke-dasharray="3 2"/>
+              <text x="102" y="102" font-size="9" font-weight="700" fill="#DC2626">SP: 60,0%</text>
+              <text x="102" y="124" font-size="9.5" font-weight="800" fill="#0369A1">PV: 59,8%</text>
+              <text x="102" y="146" font-size="9" font-weight="700" fill="#B45309">MV: 48,5%</text>
+              <text x="102" y="168" font-size="8.5" fill="#475569">e = +0,2%</text>
+              <rect x="38" y="204" width="66" height="24" rx="4" fill="#16A34A"/>
+              <text x="71" y="220" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">MARCHA</text>
+              <rect x="110" y="204" width="66" height="24" rx="4" fill="#DC2626"/>
+              <text x="143" y="220" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">PARO</text>
+
+              <!-- Centro: Gráfico Trend -->
+              <rect x="200" y="54" width="376" height="184" rx="6" fill="#0F172A" stroke="#334155" stroke-width="1.4"/>
+              <text x="214" y="72" font-size="10" font-weight="700" fill="#E2E8F0">Tendencia en Tiempo Real (Trend)</text>
+              <text x="410" y="72" font-size="9" font-weight="700" fill="#F87171">— SP</text>
+              <text x="455" y="72" font-size="9" font-weight="700" fill="#38BDF8">— PV</text>
+              <text x="500" y="72" font-size="9" font-weight="700" fill="#FBBF24">— MV</text>
+              <!-- Grilla -->
+              <line x1="218" y1="90" x2="562" y2="90" stroke="#334155" stroke-width="0.8"/>
+              <line x1="218" y1="125" x2="562" y2="125" stroke="#334155" stroke-width="0.8"/>
+              <line x1="218" y1="160" x2="562" y2="160" stroke="#334155" stroke-width="0.8"/>
+              <line x1="218" y1="195" x2="562" y2="195" stroke="#334155" stroke-width="0.8"/>
+              <line x1="218" y1="224" x2="562" y2="224" stroke="#64748B" stroke-width="1.2"/>
+              <!-- SP escalón -->
+              <polyline points="218,192 270,192 270,122 560,122" fill="none" stroke="#F87171" stroke-width="1.8" stroke-dasharray="5 3"/>
+              <!-- PV respuesta -->
+              <path d="M 218 192 L 270 192 C 296 190, 314 104, 344 108 C 374 112, 396 128, 434 123 L 560 122" fill="none" stroke="#38BDF8" stroke-width="2.4"/>
+              <!-- MV salida -->
+              <path d="M 218 205 L 270 205 L 278 96 C 304 118, 336 160, 376 148 C 414 138, 444 146, 560 144" fill="none" stroke="#FBBF24" stroke-width="1.8"/>
+              <text x="220" y="236" font-size="8.2" fill="#94A3B8">Observa en la HMI real: SP, PV, MV, sobrepaso y tiempo de estabilización</text>
+
+              <!-- Derecha: Panel de parámetros PID -->
+              <rect x="588" y="54" width="204" height="184" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+              <text x="690" y="72" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F2D52">Parámetros de Sintonía</text>
+
+              <rect x="602" y="82" width="176" height="28" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+              <text x="612" y="100" font-size="10" font-weight="700" fill="#1E3A8A">Consigna SP (%)</text>
+              <text x="768" y="100" text-anchor="end" font-size="10.5" font-weight="800" fill="#1D4ED8">60.0</text>
+
+              <rect x="602" y="116" width="176" height="28" rx="4" fill="#EFF6FF" stroke="#93C5FD"/>
+              <text x="612" y="134" font-size="10" font-weight="700" fill="#1E3A8A">Ganancia Kp</text>
+              <text x="768" y="134" text-anchor="end" font-size="10.5" font-weight="800" fill="#1D4ED8">...</text>
+
+              <rect x="602" y="150" width="176" height="28" rx="4" fill="#ECFDF5" stroke="#6EE7B7"/>
+              <text x="612" y="168" font-size="10" font-weight="700" fill="#0F766E">Integral (Ti / Ki)</text>
+              <text x="768" y="168" text-anchor="end" font-size="10.5" font-weight="800" fill="#0F766E">...</text>
+
+              <rect x="602" y="184" width="176" height="28" rx="4" fill="#FFFBEB" stroke="#FCD34D"/>
+              <text x="612" y="202" font-size="10" font-weight="700" fill="#92400E">Derivativo (Td / Kd)</text>
+              <text x="768" y="202" text-anchor="end" font-size="10.5" font-weight="800" fill="#B45309">...</text>
+
+              <text x="690" y="229" text-anchor="middle" font-size="8.2" fill="#64748B">Selector: Manual / Automático</text>
+            </svg>
+            <div class="diagram-caption">Figura 3. Esquema referencial de los elementos a localizar en la pantalla HMI del proyecto demo (la distribución exacta depende del archivo provisto por el docente en tu estación).</div>
+          </div>
+
+          <div class="formula-grid">
+            <div class="formula-box">
+              e<sub>ss</sub> = SP − PV<sub>estable</sub>
+              <span class="formula-sub">Error en estado estacionario (offset). Ideal: e<sub>ss</sub> ≈ 0%</span>
+            </div>
+            <div class="formula-box">
+              M<sub>p</sub>% = [(PV<sub>máx</sub> − SP) / SP] × 100
+              <span class="formula-sub">Sobrepaso máximo porcentual respecto a la consigna SP</span>
+            </div>
+            <div class="formula-box">
+              Nivel (mm) = (SP% / 100) × 240 mm
+              <span class="formula-sub">Equivalencia sobre rango útil del sensor BUS002C</span>
+            </div>
+          </div>
+
+          <!-- Preguntas automáticas P05a-d y P06 -->
+          <div class="q-item">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P05</span> Cálculo de métricas de respuesta y convención de parámetros PID (4 sub-ítems · 2 pts cada uno):</p>
+              <span class="q-pts">8 pts · Automática</span>
+            </div>
+            <div class="pred-grid">
+              <div data-gii-question="P05a" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05a" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05a)</strong> En un control solo P con consigna <code>SP = 50%</code>, el nivel se estabiliza en <code>PV = 43%</code>. ¿Cuánto vale el error estacionario <code>e<sub>ss</sub></code> (en <code>%</code>)?
+                </label>
+                <input type="text" id="P05a" name="P05a" placeholder="Ej. 7%">
+              </div>
+
+              <div data-gii-question="P05b" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05b" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05b)</strong> Con <code>SP = 60%</code>, la curva en HMI alcanza un pico de <code>PV<sub>máx</sub> = 69%</code>. Calcula el sobrepaso porcentual <code>M<sub>p</sub>%</code>:
+                </label>
+                <input type="text" id="P05b" name="P05b" placeholder="Ej. 15%">
+              </div>
+
+              <div data-gii-question="P05c" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05c" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05c)</strong> Sobre el rango útil de <code>240 mm</code> del sensor <code>BUS002C</code>, ¿a cuántos <strong>mm</strong> equivale fijar una consigna <code>SP = 75%</code> en la HMI?
+                </label>
+                <input type="text" id="P05c" name="P05c" placeholder="Ej. 180 mm">
+              </div>
+
+              <div data-gii-question="P05d" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05d" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05d)</strong> Si la pantalla HMI utiliza <strong>Tiempo Integral <code>Ti</code></strong> (no ganancia <code>Ki</code>), ¿qué cambio hace <strong>más fuerte/rápida</strong> la acción integral?
+                </label>
+                <select id="P05d" name="P05d">
+                  <option value="">Seleccionar respuesta...</option>
+                  <option value="A">Aumentar Ti hacia un valor muy grande</option>
+                  <option value="B">Disminuir Ti (sin llevarlo a 0, ya que 0 la desactiva en Delta)</option>
+                  <option value="C">Cambiar Ti a un número negativo</option>
+                  <option value="D">Dejar Ti = 0 para máxima integración</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P06">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P06</span> Durante una prueba con ganancias elevadas, observas que el nivel <code>PV</code> supera el 90% (acercándose a la zona muerta de 100 mm del sensor <code>BUS002C</code>) y sigue subiendo hacia el borde del estanque superior. ¿Cuál es la acción inmediata correcta?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P06" value="A"> <span><strong>A)</strong> Subir aún más <code>Kp</code> en la HMI para que el controlador reaccione más fuerte.</span></label>
+              <label class="opt-label"><input type="radio" name="P06" value="B"> <span><strong>B)</strong> Esperar 2 minutos para ver si el término integral logra devolver el nivel aunque el estanque rebalse.</span></label>
+              <label class="opt-label"><input type="radio" name="P06" value="C"> <span><strong>C)</strong> Pulsar <strong>PARO</strong> en la HMI (o pasar a Manual con <code>MV = 0%</code>), abrir la válvula manual de descarga <code>VM3</code> para bajar el nivel con seguridad y avisar al docente si se requiere corte de emergencia.</span></label>
+              <label class="opt-label"><input type="radio" name="P06" value="D"> <span><strong>D)</strong> Desconectar en caliente el cable 4 del sensor de nivel en la bornera del PLC.</span></label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="S2">Verificar Sección 2</button>
+        </section>
+
+        <!-- SECCIÓN 3: PROTOCOLO DE CARGA Y REGISTRO HMI (P07) -->
+        <section class="sec-card sec-keep" data-gii-section="S3">
+          <div class="sec-header">
+            <h2 class="sec-title">3. Carga del Programa Demo y Verificación de Enlace PLC ↔ HMI</h2>
+            <span class="badge badge-docente">Revisión docente: P07 (6 pts)</span>
+          </div>
+
+          <div class="callout callout-danger">
+            <div class="callout-title">Secuencia Segura de Carga y Puesta en Marcha (CE 3.3, CE 5.2 y CE 5.3)</div>
+            <ol>
+              <li><strong>Verificación previa:</strong> confirma nivel de agua en el estanque principal, ausencia de fugas, válvula de descarga <code>VM3</code> abierta en una posición intermedia fija (aprox. 25–30%, <strong>sin moverla</strong> durante los Ensayos 1 a 5) y parámetros VDF en modo remoto.</li>
+              <li><strong>Comunicación en <code>COMMGR</code>:</strong> configura o selecciona el driver Ethernet/USB del PLC Delta <code>DVP-SE</code> y comprueba estado conectado.</li>
+              <li><strong>Carga en <code>ISPSoft</code>:</strong> abre el <strong>archivo demo PID de nivel entregado por el docente</strong> (no modifiques las redes de lógica base), compila sin errores y descarga al PLC (<code>STOP → Transfer → RUN</code>) con autorización del profesor.</li>
+              <li><strong>Validación HMI en reposo/manual:</strong> verifica que la pantalla HMI muestre lectura coherente de <code>PV</code>, que el botón <code>PARO</code> detenga inmediatamente la bomba (<code>Y20 = OFF</code>) y mantén tus consignas <code>SP</code> dentro de la banda segura <strong>25% a 75%</strong> (nunca sobre 85%).</li>
+            </ol>
+          </div>
+
+          <div class="q-item" data-gii-question="P07">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P07</span> <strong>Tabla 1 · Registro de Carga del Programa Demo y Mapa Real de la Pantalla HMI:</strong> documenta los datos reales de tu estación al completar la descarga y enlazar la HMI.</p>
+              <span class="q-pts">6 pts · Docente</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:32%;">Elemento / Verificación</th>
+                    <th style="width:48%;">Dato real registrado en tu estación</th>
+                    <th style="width:20%;">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Archivo demo PLC recibido (ISPSoft)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_arch" data-extra-field placeholder="Nombre exacto del archivo provisto por el docente"></td>
+                    <td><select class="tbl-input center" id="t1_e1" data-extra-field><option value="">--</option><option value="Cargado OK">Cargado OK</option><option value="Con obs.">Con obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Driver COMMGR / IP o Puerto del DVP-SE</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_comm" data-extra-field placeholder="Ej. Ethernet 192.168.1.5 / USB COM..."></td>
+                    <td><select class="tbl-input center" id="t1_e2" data-extra-field><option value="">--</option><option value="Enlazado">Enlazado</option><option value="Con obs.">Con obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Convención de parámetros en la HMI</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_conv" data-extra-field placeholder="Ej. Kp, Ti (seg/0,1s), Td — o bien Kp, Ki, Kd"></td>
+                    <td><select class="tbl-input center" id="t1_e3" data-extra-field><option value="">--</option><option value="Verificado">Verificado</option><option value="Con obs.">Con obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Lectura inicial en HMI (reposo / prueba breve)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_ini" data-extra-field placeholder="Ej. PV inicial ___% · MV ___% · Paro verificado OK"></td>
+                    <td><select class="tbl-input center" id="t1_e4" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Con obs.">Con obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Condición fija de ensayos (escalón SP y apertura VM3)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_cond" data-extra-field placeholder="Ej. Escalón SP: 30% → 60% · VM3 fija en ~30% abierta"></td>
+                    <td><select class="tbl-input center" id="t1_e5" data-extra-field><option value="">--</option><option value="Fijado">Fijado</option><option value="Con obs.">Con obs.</option></select></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <textarea id="P07_obs" name="P07" placeholder="Anota las pantallas o controles que identificaste en la HMI real, el visto bueno del docente para iniciar los ensayos y cualquier ajuste de comunicación que debiste resolver..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 4: ENSAYOS EXPERIMENTALES EN HMI (P08 y P09) -->
+        <section class="sec-card print-break-before" data-gii-section="S4">
+          <div class="sec-header">
+            <h2 class="sec-title">4. Experimentación en Pantalla HMI: Efecto de las Ganancias Kp, I y D</h2>
+            <span class="badge badge-docente">Revisión docente: P08–P09 (18 pts)</span>
+          </div>
+
+          <div class="callout callout-warn">
+            <div class="callout-title">Regla de Oro Experimental: ¡Cambia UNA ganancia a la vez!</div>
+            Para comparar de forma válida el efecto de cada parámetro en la tendencia HMI, ejecuta los <strong>Ensayos 1 a 5</strong> partiendo del <strong>mismo nivel inicial</strong> (ej. 30%), aplicando el <strong>mismo escalón de consigna <code>SP</code></strong> (ej. 30% → 60%) y manteniendo <strong>sin mover la válvula de descarga <code>VM3</code></strong>. Solo en el <strong>Ensayo 6</strong> abrirás brevemente <code>VM3</code> para provocar una perturbación externa y observar cómo la rechaza tu mejor ajuste PID.
+          </div>
+
+          <!-- P08: Tabla 2 Bitácora experimental -->
+          <div class="q-item" data-gii-question="P08">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P08</span> <strong>Tabla 2 · Bitácora Experimental de Sintonía en HMI (6 Ensayos):</strong> ingresa los parámetros indicados con el docente, observa la tendencia real durante al menos 60–90 s por prueba y registra todas las métricas medidas.</p>
+              <span class="q-pts">10 pts · Docente</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:15%;">Ensayo / Modo</th>
+                    <th style="width:8%;">SP (%)</th>
+                    <th style="width:8%;">Kp</th>
+                    <th style="width:9%;">Ti / Ki</th>
+                    <th style="width:9%;">Td / Kd</th>
+                    <th style="width:9%;">PV estable (%)</th>
+                    <th style="width:8%;">e<sub>ss</sub> (%)</th>
+                    <th style="width:10%;">PV<sub>máx</sub> / M<sub>p</sub>%</th>
+                    <th style="width:7%;">t<sub>s</sub> (s)</th>
+                    <th style="width:17%;">Comportamiento observado (PV y MV)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>E1 · Solo P (Kp baja)</strong></td>
+                    <td><input type="text" class="tbl-input center" id="e1_sp" data-extra-field placeholder="60"></td>
+                    <td><input type="text" class="tbl-input center" id="e1_kp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e1_ti" data-extra-field placeholder="OFF/0"></td>
+                    <td><input type="text" class="tbl-input center" id="e1_td" data-extra-field placeholder="OFF/0"></td>
+                    <td><input type="text" class="tbl-input center" id="e1_pv" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e1_ess" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e1_mp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e1_ts" data-extra-field></td>
+                    <td><input type="text" class="tbl-input" id="e1_obs" data-extra-field placeholder="Lento, offset alto..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>E2 · Solo P (Kp media)</strong></td>
+                    <td><input type="text" class="tbl-input center" id="e2_sp" data-extra-field placeholder="60"></td>
+                    <td><input type="text" class="tbl-input center" id="e2_kp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e2_ti" data-extra-field placeholder="OFF/0"></td>
+                    <td><input type="text" class="tbl-input center" id="e2_td" data-extra-field placeholder="OFF/0"></td>
+                    <td><input type="text" class="tbl-input center" id="e2_pv" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e2_ess" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e2_mp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e2_ts" data-extra-field></td>
+                    <td><input type="text" class="tbl-input" id="e2_obs" data-extra-field placeholder="Más rápido, menor offset..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>E3 · Solo P (Kp alta)</strong></td>
+                    <td><input type="text" class="tbl-input center" id="e3_sp" data-extra-field placeholder="60"></td>
+                    <td><input type="text" class="tbl-input center" id="e3_kp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e3_ti" data-extra-field placeholder="OFF/0"></td>
+                    <td><input type="text" class="tbl-input center" id="e3_td" data-extra-field placeholder="OFF/0"></td>
+                    <td><input type="text" class="tbl-input center" id="e3_pv" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e3_ess" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e3_mp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e3_ts" data-extra-field></td>
+                    <td><input type="text" class="tbl-input" id="e3_obs" data-extra-field placeholder="Sobrepaso / oscilación..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>E4 · PI (Kp media + I)</strong></td>
+                    <td><input type="text" class="tbl-input center" id="e4_sp" data-extra-field placeholder="60"></td>
+                    <td><input type="text" class="tbl-input center" id="e4_kp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e4_ti" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e4_td" data-extra-field placeholder="OFF/0"></td>
+                    <td><input type="text" class="tbl-input center" id="e4_pv" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e4_ess" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e4_mp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e4_ts" data-extra-field></td>
+                    <td><input type="text" class="tbl-input" id="e4_obs" data-extra-field placeholder="Offset ≈ 0, sobrepaso..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>E5 · PID (Kp + I + D)</strong></td>
+                    <td><input type="text" class="tbl-input center" id="e5_sp" data-extra-field placeholder="60"></td>
+                    <td><input type="text" class="tbl-input center" id="e5_kp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e5_ti" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e5_td" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e5_pv" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e5_ess" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e5_mp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e5_ts" data-extra-field></td>
+                    <td><input type="text" class="tbl-input" id="e5_obs" data-extra-field placeholder="Amortiguado / ruido MV..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>E6 · PID + Perturbación VM3</strong></td>
+                    <td><input type="text" class="tbl-input center" id="e6_sp" data-extra-field placeholder="60"></td>
+                    <td><input type="text" class="tbl-input center" id="e6_kp" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e6_ti" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e6_td" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e6_pv" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e6_ess" data-extra-field></td>
+                    <td><input type="text" class="tbl-input center" id="e6_mp" data-extra-field placeholder="Caída máx."></td>
+                    <td><input type="text" class="tbl-input center" id="e6_ts" data-extra-field placeholder="t recup."></td>
+                    <td><input type="text" class="tbl-input" id="e6_obs" data-extra-field placeholder="Recuperación ante VM3..."></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <textarea id="P08_notas" name="P08" placeholder="Describe brevemente cuál combinación de ganancias entregó la mejor respuesta en tu estación y cómo se comportó la señal de salida MV (suave, saturada o nerviosa)..."></textarea>
+          </div>
+
+          <!-- P09: 3 Evidencias HMI -->
+          <div class="q-item" data-gii-question="P09">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P09</span> <strong>Evidencias de Pantalla HMI (3 Capturas / Fotografías Verificables):</strong> en laboratorios PID, cada captura debe permitir distinguir <strong>los parámetros cargados, la consigna <code>SP</code> y la curva real de <code>PV</code>/<code>MV</code></strong>, acompañada de su explicación técnica.</p>
+              <span class="q-pts">8 pts · Docente</span>
+            </div>
+
+            <div class="photo-grid-3">
+              <!-- Foto 1 -->
+              <div class="photo-card">
+                <h4>Captura 1 · Ensayo Solo Proporcional (E1, E2 o E3)</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> pantalla HMI con <code>I</code> y <code>D</code> desactivados mostrando <code>SP</code>, <code>PV</code> estable y el <em>offset</em> (o la oscilación si corresponde a E3).</div>
+                <div class="photo-card-inner">
+                  <div>
+                    <div class="photo-controls no-print">
+                      <input type="file" id="foto1_input" accept="image/*">
+                      <button type="button" class="btn btn-light" onclick="removePhoto('foto1')">Quitar</button>
+                    </div>
+                    <div class="photo-preview-box" id="foto1_box"><div class="photo-placeholder">Sin captura cargada todavía.</div></div>
+                    <div class="photo-status" id="foto1_status">Estado: sin archivo seleccionado</div>
+                  </div>
+                  <div>
+                    <label for="foto1_desc" style="display:block;font-size:12.5px;font-weight:700;color:#0F2D52;margin-bottom:4px;">Explicación técnica de Captura 1 (Solo P):</label>
+                    <textarea id="foto1_desc" name="P09_f1" data-extra-field style="min-height:145px;" placeholder="Indica ensayo (E1/E2/E3), valores de SP y Kp visibles, y explica por qué el nivel queda por debajo de SP (offset) o por qué oscila..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Foto 2 -->
+              <div class="photo-card">
+                <h4>Captura 2 · Ensayo Control PI (E4)</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> pantalla HMI con acción integral activa mostrando los valores de <code>Kp</code> y <code>Ti/Ki</code>, la eliminación del <em>offset</em> (<code>PV ≈ SP</code>) y el sobrepaso transitorio.</div>
+                <div class="photo-card-inner">
+                  <div>
+                    <div class="photo-controls no-print">
+                      <input type="file" id="foto2_input" accept="image/*">
+                      <button type="button" class="btn btn-light" onclick="removePhoto('foto2')">Quitar</button>
+                    </div>
+                    <div class="photo-preview-box" id="foto2_box"><div class="photo-placeholder">Sin captura cargada todavía.</div></div>
+                    <div class="photo-status" id="foto2_status">Estado: sin archivo seleccionado</div>
+                  </div>
+                  <div>
+                    <label for="foto2_desc" style="display:block;font-size:12.5px;font-weight:700;color:#0F2D52;margin-bottom:4px;">Explicación técnica de Captura 2 (PI):</label>
+                    <textarea id="foto2_desc" name="P09_f2" data-extra-field style="min-height:145px;" placeholder="Explica cómo cambió el error estacionario respecto al ensayo solo P y qué ocurrió con el sobrepaso o el tiempo de estabilización..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Foto 3 -->
+              <div class="photo-card">
+                <h4>Captura 3 · Ensayo Control PID / Respuesta a Perturbación (E5 o E6)</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> pantalla HMI con los tres términos activos (<code>Kp</code>, <code>Ti/Ki</code>, <code>Td/Kd</code>), tendencia amortiguada frente al escalón o recuperación tras abrir la descarga <code>VM3</code>.</div>
+                <div class="photo-card-inner">
+                  <div>
+                    <div class="photo-controls no-print">
+                      <input type="file" id="foto3_input" accept="image/*">
+                      <button type="button" class="btn btn-light" onclick="removePhoto('foto3')">Quitar</button>
+                    </div>
+                    <div class="photo-preview-box" id="foto3_box"><div class="photo-placeholder">Sin captura cargada todavía.</div></div>
+                    <div class="photo-status" id="foto3_status">Estado: sin archivo seleccionado</div>
+                  </div>
+                  <div>
+                    <label for="foto3_desc" style="display:block;font-size:12.5px;font-weight:700;color:#0F2D52;margin-bottom:4px;">Explicación técnica de Captura 3 (PID / Perturbación):</label>
+                    <textarea id="foto3_desc" name="P09_f3" data-extra-field style="min-height:145px;" placeholder="Explica el aporte real del término derivativo (amortiguamiento y ruido en MV) y cómo respondió el lazo frente a la perturbación en VM3..."></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <input type="hidden" id="P09_tracker" name="P09" value="">
+          </div>
+        </section>
+
+        <!-- SECCIÓN 5: ANÁLISIS COMPARATIVO Y DIAGNÓSTICO DE SINTONÍA -->
+        <section class="sec-card print-break-before" data-gii-section="S5">
+          <div class="sec-header">
+            <h2 class="sec-title">5. Análisis Experimental de Ganancias y Diagnóstico de Sintonía</h2>
+            <span class="badge badge-docente">Revisión asistida / docente: P10–P11 (10 pts)</span>
+          </div>
+
+          <div class="q-item" data-gii-question="P10">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P10</span> <strong>Análisis causal basado en tu Bitácora HMI (Tabla 2 y Capturas 1–3):</strong> fundamenta con datos reales de tus ensayos:<br>
+              a) Al comparar <strong>E1 → E2 → E3</strong> (solo P), ¿qué relación observaste entre el aumento de <code>Kp</code>, la magnitud del <em>offset</em> (<code>e<sub>ss</sub></code>) y la estabilidad/oscilación del nivel?<br>
+              b) Al pasar de <strong>E2 (P) a E4 (PI)</strong>, ¿cómo demostró la tendencia que la acción integral elimina el <em>offset</em> y qué costo pagaste en sobrepaso o tiempo de establecimiento?<br>
+              c) Al pasar de <strong>E4 (PI) a E5 (PID)</strong>, ¿qué mejora o dificultad real observaste al incorporar la acción derivativa sobre <code>PV</code> y sobre el esfuerzo del actuador <code>MV</code>?</p>
+              <span class="q-pts">6 pts · Análisis</span>
+            </div>
+            <textarea id="P10" name="P10" style="min-height:115px;" placeholder="Responde ordenadamente a), b) y c) citando tus valores reales medidos en Tabla 2..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P11">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P11</span> <strong>Diagnóstico de problemas de sintonía y puente hacia la Parte 3:</strong><br>
+              a) En la estación vecina, la salida <code>MV</code> hacia el VDF/válvula vibra bruscamente segundo a segundo aunque <code>PV</code> esté casi en <code>SP</code>. ¿Qué parámetro PID está mal ajustado y cómo lo corregirías en la HMI?<br>
+              b) En otro banco, tras activar la acción integral, el nivel presenta oscilaciones lentas y amplias por encima y por debajo de <code>SP</code>. ¿Qué ajuste aplicarías sobre la acción integral (indica según la convención <code>Ti</code> o <code>Ki</code> de tu HMI)?<br>
+              c) Para preparar la <strong>Parte 3 (Análisis detallado de técnicas ON-OFF, P, PI y PID)</strong>, ¿qué criterio técnico usarías para elegir entre un control ON-OFF (solenoide <code>VM2</code>) y un control PI/PID en una planta industrial real?</p>
+              <span class="q-pts">4 pts · Comunicación</span>
+            </div>
+            <textarea id="P11" name="P11" style="min-height:110px;" placeholder="Responde a), b) y c) con lenguaje técnico preciso..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 6: AUTOEVALUACIÓN METACOGNITIVA -->
+        <section class="sec-card sec-keep">
+          <div class="sec-header">
+            <h2 class="sec-title">6. Autoevaluación Metacognitiva del Aprendizaje</h2>
+            <span class="badge badge-formativa">Formativa · No afecta puntaje</span>
+          </div>
+          <p style="font-size:13.5px;color:#475569;">Marca tu grado de dominio actual. Este registro es formativo y no descuenta puntaje.</p>
+          <div class="table-wrap">
+            <table class="auto-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Afirmación observable</th>
+                  <th>Sí</th>
+                  <th>Con ayuda</th>
+                  <th>Todavía no</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Puedo establecer comunicación en <code>COMMGR</code>, cargar el programa demo en <code>ISPSoft</code> al PLC <code>DVP-SE</code> y verificar el enlace con la HMI.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Puedo predecir qué ocurrirá con la curva de nivel al aumentar o disminuir <code>Kp</code> en un lazo solo proporcional.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Comprendo cómo la acción integral elimina el <em>offset</em> y sé aplicar correctamente la convención <code>Ti</code> o <code>Ki</code> de mi HMI.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Puedo identificar el efecto amortiguador de la acción derivativa y detectar cuándo un exceso introduce ruido en <code>MV</code>.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Puedo calcular <code>e<sub>ss</sub></code> y <code>M<sub>p</sub>%</code> a partir de una gráfica de tendencia HMI y detener la planta con seguridad ante sobrepasos críticos.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_5" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_5" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_5" value="Todavia no" data-extra-field></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="field-group" style="margin-top:10px;">
+            <label for="auto_reflexion">Reflexión breve: ¿qué ganancia te resultó más clara al verla en vivo en la HMI, qué dificultad apareció y qué quieres comprobar en la Parte 3?</label>
+            <textarea id="auto_reflexion" data-extra-field placeholder="Escribe tu reflexión personal sobre la sesión..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 7: EVALUACIÓN Y ENTREGA -->
+        <section class="sec-card sec-keep">
+          <div class="sec-header">
+            <h2 class="sec-title">7. Resumen de Criterios de Evaluación e Instrucciones de Entrega</h2>
+            <span class="badge badge-info">Puntaje total: 52 puntos</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ítems</th>
+                  <th>Dimensión / Foco evaluativo</th>
+                  <th>Modalidad de corrección</th>
+                  <th>Puntaje</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center;"><strong>P01 – P04</strong></td>
+                  <td>Comprensión del protocolo de carga demo y del efecto físico de las acciones P, I y D</td>
+                  <td style="text-align:center;">Automática (GIIEngine) + validación docente</td>
+                  <td style="text-align:center;"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P05a – P05d, P06</strong></td>
+                  <td>Cálculo de métricas (<code>e<sub>ss</sub></code>, <code>M<sub>p</sub>%</code>, mm útiles), convención <code>Ti</code> y paro seguro</td>
+                  <td style="text-align:center;">Automática (GIIEngine) + validación docente</td>
+                  <td style="text-align:center;"><strong>10 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P07</strong></td>
+                  <td>Registro de carga en <code>COMMGR</code>/<code>ISPSoft</code> y mapa real de variables y convención en HMI</td>
+                  <td style="text-align:center;">Revisión docente</td>
+                  <td style="text-align:center;"><strong>6 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P08</strong></td>
+                  <td>Bitácora experimental de los 6 ensayos (Solo P, PI, PID y perturbación con <code>VM3</code>)</td>
+                  <td style="text-align:center;">Revisión docente</td>
+                  <td style="text-align:center;"><strong>10 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P09</strong></td>
+                  <td>3 capturas/fotografías verificables de pantalla HMI (P, PI y PID) con explicación técnica</td>
+                  <td style="text-align:center;">Revisión docente</td>
+                  <td style="text-align:center;"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P10 – P11</strong></td>
+                  <td>Análisis causal desde tus tendencias reales, diagnóstico de sintonía y puente hacia Parte 3</td>
+                  <td style="text-align:center;">Asistida / revisión docente</td>
+                  <td style="text-align:center;"><strong>10 pts</strong></td>
+                </tr>
+                <tr class="row-group">
+                  <td colspan="3" style="text-align:right;">PUNTAJE MÁXIMO TOTAL DEL INSTRUMENTO G-M9-N2 (Porcentaje de logro = 100 × puntos obtenidos / puntos máximos aplicables)</td>
+                  <td style="text-align:center;"><strong>52 pts</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <div class="callout-title">Cómo guardar, respaldar y entregar tu Guía GII</div>
+            <ul>
+              <li><strong>Autoguardado local:</strong> respuestas y tablas se almacenan en el navegador y las 3 capturas HMI en <code>IndexedDB</code>. Cerrar la pestaña <strong>no envía</strong> la entrega al docente.</li>
+              <li><strong>Respaldo <code>.json</code>:</strong> descarga siempre un archivo con <strong>Respaldo .json</strong> al cierre del bloque para trasladar o recuperar tus respuestas y capturas mediante <strong>Restaurar</strong>.</li>
+              <li><strong>Entrega PDF:</strong> pulsa <strong>Imprimir / PDF</strong> → <em>Guardar como PDF</em> y revisa que se vean completas las respuestas en azul oscuro, la bitácora de 6 ensayos y las 3 capturas HMI.</li>
+            </ul>
+          </div>
+
+          <div class="summary-bar" data-gii-summary>Completa las secciones y presiona "Verificar todo" para comprobar tus preguntas objetivas.</div>
+        </section>
+
+      </form>
+
+      <footer class="doc-footer">
+        Colegio Industrial Las Nieves (CILAN) · Especialidad de Electrónica · Módulo Nº 9: Automatización Industrial (4° D · 2027) · Instrumento <strong>G-M9-N2 v1.0</strong> (Parte 2 de 3)
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox para ampliación de capturas -->
+  <div class="lightbox no-print" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar imagen">&times;</button>
+    <img id="lightboxImg" src="" alt="Vista ampliada">
+  </div>
+
+  <script src="gii-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GUIDE_ID = 'G-M9-N2';
+      const GUIDE_VERSION = 1;
+      const EXTRA_KEY = 'gii-extra:' + GUIDE_ID + ':v' + GUIDE_VERSION;
+      const DB_NAME = 'GII_PHOTOS_' + GUIDE_ID;
+      const STORE_NAME = 'photos';
+      const PHOTO_KEYS = ['foto1', 'foto2', 'foto3'];
+      const saveStateEl = document.getElementById('saveState');
+
+      // 1. Motor GIIEngine
+      const motor = GIIEngine.init({
+        guideId: GUIDE_ID,
+        guideVersion: GUIDE_VERSION,
+        form: '#giiForm',
+        autoSave: true,
+        autoInjectFeedback: true,
+        answerRevealDefault: false,
+        questions: {
+          P01: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Revisa el protocolo seguro antes de energizar y cargar: cableado de Parte 1, agua en el estanque principal, VDF en modo remoto y enlace COMMGR.',
+              'La descarga al DVP-SE se realiza en modo STOP → Transfer → RUN tras comprobar enlace COMMGR y condiciones físicas seguras.'
+            ],
+            feedback: {
+              correct: 'Correcto. Verificaste las condiciones físicas, de comunicación COMMGR y de modo STOP → Descarga → RUN antes de operar.'
+            }
+          },
+          P02: {
+            type: 'choice',
+            answer: 'C',
+            hints: [
+              'Observa la Figura 2B (Efecto de variar Kp en control solo P).',
+              'Un valor excesivo de Kp hace que el controlador corrija con demasiada energía, produciendo gran sobrepaso y oscilación sostenida.'
+            ],
+            feedback: {
+              correct: 'Correcto. Un Kp excesivo reduce el tiempo de subida pero incrementa fuertemente el sobrepaso y lleva el lazo a oscilar.'
+            }
+          },
+          P03: {
+            type: 'choice',
+            answer: 'A',
+            hints: [
+              'Revisa la Figura 2C (P → PI): ¿qué ocurre con el offset y qué pasa si la acción integral es demasiado fuerte?',
+              'La acción integral acumula el error hasta eliminar el offset (PV = SP), pero en exceso produce sobrepaso y oscilación lenta.'
+            ],
+            feedback: {
+              correct: 'Correcto. La acción integral elimina el error estacionario, pero un exceso deteriora la estabilidad con sobrepaso y oscilación lenta.'
+            }
+          },
+          P04: {
+            type: 'multiselect',
+            answer: ['a', 'b', 'c'],
+            hints: [
+              'Piensa en la derivada de un error constante en estado estacionario: si e(t) no cambia con el tiempo, ¿cuánto vale de/dt?',
+              'a), b) y c) son correctas; d) es falsa porque la acción derivativa responde solo a la velocidad de cambio del error y no elimina el offset por sí sola.'
+            ],
+            feedback: {
+              correct: 'Correcto. Dominas las métricas de sobrepaso, el efecto amortiguador de D y su sensibilidad frente al ruido del sensor.'
+            }
+          },
+          P05a: {
+            type: 'number',
+            answer: 7,
+            tolerance: 0.5,
+            units: ['%'],
+            hints: [
+              'Aplica ess = SP − PV_estable.',
+              'Con SP = 50% y PV = 43%, el error en estado estacionario es 50 − 43 = 7%.'
+            ],
+            feedback: {
+              correct: 'Correcto. El error en estado estacionario (offset) es ess = 50% − 43% = 7%.'
+            }
+          },
+          P05b: {
+            type: 'number',
+            answer: 15,
+            tolerance: 0.5,
+            units: ['%'],
+            hints: [
+              'Usa Mp% = [(PV_máx − SP) / SP] × 100.',
+              'Mp% = [(69 − 60) / 60] × 100 = (9 / 60) × 100 = 15%.'
+            ],
+            feedback: {
+              correct: 'Correcto. Un pico de 69% frente a SP = 60% corresponde a un sobrepaso del 15%.'
+            }
+          },
+          P05c: {
+            type: 'number',
+            answer: 180,
+            tolerance: 2,
+            units: ['mm', 'MM'],
+            hints: [
+              'Multiplica el porcentaje por el rango útil de 240 mm del BUS002C.',
+              '0,75 × 240 mm = 180 mm (aún con 60 mm de margen por debajo del tope de 240 mm y lejos de la zona muerta de 100 mm).'
+            ],
+            feedback: {
+              correct: 'Correcto. 75% de 240 mm equivale a 180 mm de columna útil.'
+            }
+          },
+          P05d: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'En la ecuación estándar del PID, el término integral divide por Ti (1 / Ti).',
+              'Por eso, disminuir Ti (sin llevarlo a 0, que en Delta lo apaga) hace más fuerte y rápida la acción integral.'
+            ],
+            feedback: {
+              correct: 'Correcto. A menor Tiempo Integral Ti (distinto de 0), más intensa es la corrección integral.'
+            }
+          },
+          P06: {
+            type: 'choice',
+            answer: 'C',
+            hints: [
+              'Nunca se deja rebalsar un estanque ni se desconecta un sensor en caliente durante una falla de control.',
+              'La respuesta segura inmediata es pulsar PARO / bajar MV a 0% en Manual, aliviar nivel con VM3 y avisar al docente.'
+            ],
+            feedback: {
+              correct: 'Correcto. Ante riesgo de rebalse se detiene de inmediato la impulsión (PARO / MV = 0%) y se descarga por VM3 de forma controlada.'
+            }
+          },
+          P07: { type: 'manual' },
+          P08: { type: 'manual' },
+          P09: { type: 'manual' },
+          P10: { type: 'manual' },
+          P11: { type: 'manual' }
+        }
+      });
+
+      // 2. Campos adicionales (identificación, tablas, autoevaluación)
+      function getExtraControls() {
+        return Array.from(document.querySelectorAll('[data-extra-field]'));
+      }
+
+      function serializeExtra() {
+        const data = {};
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio') {
+            if (el.checked) data['radio:' + el.name] = el.value;
+          } else if (el.type === 'checkbox') {
+            data[el.id] = el.checked;
+          } else {
+            data[el.id] = el.value;
+          }
+        });
+        return data;
+      }
+
+      function hydrateExtra(data) {
+        if (!data || typeof data !== 'object') return;
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio') {
+            el.checked = data['radio:' + el.name] === el.value;
+          } else if (el.type === 'checkbox') {
+            el.checked = Boolean(data[el.id]);
+          } else if (el.id in data) {
+            el.value = data[el.id];
+          }
+        });
+        syncP09Tracker();
+      }
+
+      function saveExtraLocal() {
+        try {
+          localStorage.setItem(EXTRA_KEY, JSON.stringify(serializeExtra()));
+          if (saveStateEl) saveStateEl.textContent = 'Guardado localmente (' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) + ')';
+        } catch (_) {
+          if (saveStateEl) saveStateEl.textContent = 'Aviso: almacenamiento local lleno';
+        }
+      }
+
+      function loadExtraLocal() {
+        try {
+          const raw = localStorage.getItem(EXTRA_KEY);
+          if (raw) hydrateExtra(JSON.parse(raw));
+        } catch (_) {}
+      }
+
+      getExtraControls().forEach(el => {
+        const evt = (el.tagName === 'SELECT' || el.type === 'radio' || el.type === 'checkbox') ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          syncP09Tracker();
+          saveExtraLocal();
+        });
+      });
+
+      // 3. Fotografías / Capturas HMI en IndexedDB (foto1, foto2, foto3)
+      const photoMemory = { foto1: null, foto2: null, foto3: null };
+
+      function syncP09Tracker() {
+        const tr = document.getElementById('P09_tracker');
+        if (!tr) return;
+        const hasAny = PHOTO_KEYS.some(k => {
+          const d = document.getElementById(k + '_desc');
+          return Boolean(photoMemory[k] || (d && d.value.trim()));
+        });
+        tr.value = hasAny ? 'evidencia_registrada' : '';
+        if (motor && typeof motor.refresh === 'function') motor.refresh();
+      }
+
+      function openPhotoDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function savePhotoDB(key, payload) {
+        try {
+          const db = await openPhotoDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            if (payload) tx.objectStore(STORE_NAME).put(payload, key);
+            else tx.objectStore(STORE_NAME).delete(key);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadPhotoDB(key) {
+        try {
+          const db = await openPhotoDB();
+          const val = await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return val;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Imagen no válida'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round(h * (maxWidth / w));
+                w = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve({ name: file.name, dataUrl: canvas.toDataURL('image/jpeg', quality), savedAt: new Date().toISOString() });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderPhoto(key, payload, persisted) {
+        const box = document.getElementById(key + '_box');
+        const status = document.getElementById(key + '_status');
+        if (!box || !status) return;
+        box.innerHTML = '';
+        if (payload && payload.dataUrl) {
+          const img = document.createElement('img');
+          img.src = payload.dataUrl;
+          img.alt = 'Evidencia HMI ' + key + ' (' + (payload.name || 'imagen') + ')';
+          img.title = 'Clic o toque para ampliar';
+          img.addEventListener('click', () => openLightbox(payload.dataUrl));
+          box.appendChild(img);
+          status.style.color = persisted ? '#0F766E' : '#B45309';
+          status.textContent = persisted
+            ? 'Almacenada localmente e incluida en respaldo .json (' + (payload.name || 'imagen') + ')'
+            : 'Cargada solo en esta sesión (descarga respaldo .json para conservarla)';
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'photo-placeholder';
+          ph.textContent = 'Sin captura cargada todavía.';
+          box.appendChild(ph);
+          status.style.color = '#64748B';
+          status.textContent = 'Estado: sin archivo seleccionado';
+        }
+        syncP09Tracker();
+      }
+
+      PHOTO_KEYS.forEach(key => {
+        const input = document.getElementById(key + '_input');
+        if (!input) return;
+        input.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const payload = await compressImageFile(file);
+            photoMemory[key] = payload;
+            const ok = await savePhotoDB(key, payload);
+            renderPhoto(key, payload, ok);
+            saveExtraLocal();
+          } catch (err) {
+            alert('No fue posible procesar la captura: ' + err.message);
+          }
+        });
+      });
+
+      window.removePhoto = async function (key) {
+        if (!photoMemory[key]) return;
+        if (!confirm('¿Seguro que deseas quitar esta captura?')) return;
+        photoMemory[key] = null;
+        await savePhotoDB(key, null);
+        const inp = document.getElementById(key + '_input');
+        if (inp) inp.value = '';
+        renderPhoto(key, null, false);
+      };
+
+      loadExtraLocal();
+      (async () => {
+        for (const key of PHOTO_KEYS) {
+          const saved = await loadPhotoDB(key);
+          if (saved) {
+            photoMemory[key] = saved;
+            renderPhoto(key, saved, true);
+          }
+        }
+      })();
+
+      // 4. Lightbox
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        lightbox.classList.add('open');
+      }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+      // 5. Botones barra superior
+      document.getElementById('manualSaveBtn').addEventListener('click', () => {
+        motor.saveLocal();
+        saveExtraLocal();
+      });
+
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        const bundle = {
+          format: 'GII-FULL-BACKUP-v1',
+          instrumento_id: GUIDE_ID,
+          version: GUIDE_VERSION,
+          exportedAt: new Date().toISOString(),
+          giiState: motor.exportState(),
+          extraFields: serializeExtra(),
+          photos: { foto1: photoMemory.foto1, foto2: photoMemory.foto2, foto3: photoMemory.foto3 }
+        };
+        const nombreEst = (document.getElementById('est_nombre1').value || 'Dupla_Nivel').trim().replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ_-]+/g, '_');
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Respaldo_' + GUIDE_ID + '_' + nombreEst + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        if (saveStateEl) saveStateEl.textContent = 'Respaldo .json descargado';
+      });
+
+      const restoreFile = document.getElementById('restoreFile');
+      document.getElementById('restoreBtn').addEventListener('click', () => restoreFile.click());
+      restoreFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!confirm('Restaurar un respaldo reemplazará tus respuestas, tablas y capturas actuales. ¿Deseas continuar?')) {
+          restoreFile.value = '';
+          return;
+        }
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (parsed.format === 'GII-FULL-BACKUP-v1') {
+            if (parsed.instrumento_id !== GUIDE_ID || parsed.version !== GUIDE_VERSION) {
+              throw new Error('Este respaldo pertenece a otra guía o versión (' + parsed.instrumento_id + ').');
+            }
+            if (parsed.giiState) {
+              motor.state = parsed.giiState;
+              motor.hydrateAnswers(parsed.giiState.answers || {});
+              motor.refresh();
+              motor.saveLocal();
+            }
+            if (parsed.extraFields) {
+              hydrateExtra(parsed.extraFields);
+              saveExtraLocal();
+            }
+            if (parsed.photos) {
+              for (const key of PHOTO_KEYS) {
+                photoMemory[key] = parsed.photos[key] || null;
+                const ok = await savePhotoDB(key, photoMemory[key]);
+                renderPhoto(key, photoMemory[key], ok);
+              }
+            }
+            if (saveStateEl) saveStateEl.textContent = 'Respaldo completo restaurado';
+          } else {
+            await motor.restoreBackupFile(file);
+          }
+        } catch (err) {
+          alert('No fue posible restaurar el respaldo: ' + err.message);
+        } finally {
+          restoreFile.value = '';
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', async () => {
+        if (!confirm('Se borrarán todas tus respuestas, bitácora y capturas guardadas en esta guía. ¿Confirmas que deseas limpiar todo?')) return;
+        motor.reset();
+        try { localStorage.removeItem(EXTRA_KEY); } catch (_) {}
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+          else if (el.id === 'est_curso') el.value = '4° D · Dupla G';
+          else el.value = '';
+        });
+        for (const key of PHOTO_KEYS) {
+          photoMemory[key] = null;
+          await savePhotoDB(key, null);
+          const inp = document.getElementById(key + '_input');
+          if (inp) inp.value = '';
+          renderPhoto(key, null, false);
+        }
+        syncP09Tracker();
+        if (saveStateEl) saveStateEl.textContent = 'Formulario limpiado';
+      });
+
+      // Impresión completa
+      function injectExtraPrintValues() {
+        document.querySelectorAll('.extra-print-mirror').forEach(n => n.remove());
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') return;
+          if (el.closest('[data-gii-question]') && el.name && el.name.startsWith('P')) return;
+          const mirror = document.createElement('div');
+          mirror.className = 'gii-print-value extra-print-mirror';
+          let val = el.value || '';
+          if (el.tagName === 'SELECT' && el.selectedIndex >= 0) {
+            val = el.value ? el.options[el.selectedIndex].text : '';
+          }
+          mirror.textContent = val || '—';
+          mirror.style.display = 'none';
+          el.classList.add('no-print');
+          el.insertAdjacentElement('afterend', mirror);
+        });
+      }
+
+      function removeExtraPrintValues() {
+        document.querySelectorAll('.extra-print-mirror').forEach(n => n.remove());
+        getExtraControls().forEach(el => el.classList.remove('no-print'));
+      }
+
+      window.addEventListener('beforeprint', () => {
+        motor.preparePrintValues();
+        injectExtraPrintValues();
+      });
+      window.addEventListener('afterprint', () => {
+        motor.removePrintValues();
+        removeExtraPrintValues();
+      });
+      document.getElementById('printBtn').addEventListener('click', () => {
+        motor.preparePrintValues();
+        injectExtraPrintValues();
+        window.print();
+        setTimeout(() => {
+          motor.removePrintValues();
+          removeExtraPrintValues();
+        }, 500);
+      });
+    })();
+  </script>
+</body>
+</html>

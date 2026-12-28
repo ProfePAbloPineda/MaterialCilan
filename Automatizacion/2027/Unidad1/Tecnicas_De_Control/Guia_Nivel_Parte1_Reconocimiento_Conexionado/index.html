@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía G-M9-N1 · Control de Nivel (Parte 1 de 3): Reconocimiento y Conexionado · CILAN 2027</title>
+  <link rel="stylesheet" href="gii-engine.css">
+  <style>
+    :root {
+      --cilan-navy: #0F2D52;
+      --cilan-blue: #1B4F8A;
+      --cilan-sky: #E8F2FC;
+      --cilan-gold: #E6A817;
+      --cilan-gold-soft: #FFF8E1;
+      --texto: #1F2937;
+      --muted: #4B5563;
+      --respuesta: #1D4ED8;
+      --papel: #FFFFFF;
+      --fondo: #F1F5F9;
+      --borde: #CBD5E1;
+      --ok: #0F766E;
+      --ok-bg: #ECFDF5;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--texto);
+      background: var(--fondo);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* Barra fija de control GII */
+    .gii-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0B2240;
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--cilan-gold);
+      box-shadow: 0 4px 14px rgba(15, 45, 82, 0.22);
+      padding: 10px 16px;
+    }
+    .gii-toolbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .gii-meters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .meter-group { min-width: 170px; }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #DBEAFE;
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-track span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    #meterBar { background: #38BDF8; }
+    #masteryBar { background: #22C55E; }
+    .save-pill {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #F8FAFC;
+    }
+    .gii-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--cilan-gold); color: #111827; }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-light { background: #E2E8F0; color: #0F172A; }
+    .btn-danger { background: #DC2626; color: #FFFFFF; }
+    .btn-section {
+      background: var(--cilan-blue);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    /* Hoja principal */
+    .page-wrap {
+      max-width: 1040px;
+      margin: 20px auto 40px auto;
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .page-body { padding: 26px 32px 36px 32px; }
+
+    /* Encabezado institucional CILAN */
+    .inst-header {
+      background: linear-gradient(135deg, var(--cilan-navy) 0%, var(--cilan-blue) 100%);
+      color: #FFFFFF;
+      padding: 20px 28px;
+      border-bottom: 4px solid var(--cilan-gold);
+      display: grid;
+      grid-template-columns: 82px 1fr 94px;
+      align-items: center;
+      gap: 16px;
+    }
+    .inst-logo {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .inst-logo img {
+      max-height: 66px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .inst-title-block { text-align: center; }
+    .inst-school {
+      font-size: 12.5px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+    .inst-module {
+      font-size: 14px;
+      color: #E0F2FE;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .inst-main-title {
+      font-size: 20.5px;
+      font-weight: 800;
+      margin: 6px 0 4px 0;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .inst-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: #F8FAFC;
+    }
+
+    /* Barra de serie de 3 partes */
+    .series-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 6px 0;
+    }
+    .series-step {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      font-size: 12.5px;
+      color: #475569;
+    }
+    .series-step.active {
+      border-color: var(--cilan-blue);
+      background: var(--cilan-sky);
+      color: var(--cilan-navy);
+      box-shadow: 0 2px 8px rgba(27, 79, 138, 0.12);
+    }
+    .series-step .step-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .series-step.active .step-kicker { color: var(--cilan-blue); }
+    .step-pill {
+      font-size: 10.5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #E2E8F0;
+      color: #475569;
+    }
+    .series-step.active .step-pill {
+      background: var(--cilan-gold);
+      color: #111827;
+    }
+
+    /* Secciones y títulos */
+    .sec-card {
+      margin-top: 22px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 20px 22px;
+      background: #FFFFFF;
+    }
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--cilan-sky);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 17.5px;
+      color: var(--cilan-navy);
+      font-weight: 800;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-auto { background: #DCFCE7; color: #166534; }
+    .badge-docente { background: #DBEAFE; color: #1E40AF; }
+    .badge-info { background: var(--cilan-gold-soft); color: #92400E; }
+    .badge-formativa { background: #F3E8FF; color: #6B21A8; }
+
+    h3 {
+      color: var(--cilan-blue);
+      font-size: 15.5px;
+      margin: 18px 0 8px 0;
+    }
+    p { margin: 8px 0; }
+    ul, ol { margin: 6px 0 10px 22px; padding: 0; }
+    li { margin: 4px 0; }
+    code {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Tarjetas funcionales de subsistemas */
+    .func-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .func-card {
+      border: 1.5px solid #CBD5E1;
+      border-top: 4px solid var(--cilan-blue);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #FCFDFE;
+    }
+    .func-card.c-planta { border-top-color: #0284C7; }
+    .func-card.c-sensor { border-top-color: #0F766E; }
+    .func-card.c-actuador { border-top-color: #D97706; }
+    .func-card.c-ctrl { border-top-color: #4F46E5; }
+    .func-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 14.5px;
+      color: var(--cilan-navy);
+    }
+    .func-card ul {
+      margin: 4px 0 0 18px;
+      font-size: 13.5px;
+    }
+
+    /* Cajas destacadas */
+    .callout {
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin: 12px 0;
+      border-left: 4px solid var(--cilan-blue);
+      background: var(--cilan-sky);
+    }
+    .callout-warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    .callout-danger { border-left-color: var(--danger); background: var(--danger-bg); }
+    .callout-ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--cilan-navy);
+    }
+    .callout-danger .callout-title { color: #991B1B; }
+    .callout-warn .callout-title { color: #92400E; }
+
+    /* Fórmulas */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .formula-box {
+      background: #F8FAFC;
+      border: 1.5px solid #93C5FD;
+      border-radius: 8px;
+      padding: 11px 14px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+    }
+    .formula-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Identificación */
+    .id-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 16px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cilan-navy);
+      margin-bottom: 4px;
+    }
+
+    /* Respuestas del estudiante SIEMPRE en azul oscuro #1D4ED8 */
+    .respuesta-estudiante,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--respuesta);
+      font-weight: 600;
+      background: #F8FAFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 7px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--respuesta);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      background: #FFFFFF;
+    }
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.48;
+    }
+    .gii-print-value,
+    .respuesta-impresa {
+      color: #1D4ED8 !important;
+      font-weight: 600;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    /* Preguntas GII */
+    .q-item {
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      background: #FCFDFE;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .q-code {
+      display: inline-block;
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .q-pts {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .q-prompt {
+      font-weight: 600;
+      color: var(--texto);
+      margin: 0;
+    }
+    .opt-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .opt-label:hover { background: #F1F5F9; }
+    .opt-label input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--respuesta);
+      flex-shrink: 0;
+    }
+    .opt-label:has(input:checked) {
+      border-color: var(--respuesta);
+      background: #EFF6FF;
+      color: var(--respuesta);
+      font-weight: 600;
+    }
+    .pred-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Diagramas e imágenes técnicas */
+    .two-diagrams {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+      align-items: stretch;
+    }
+    .diagram-box {
+      background: #FFFFFF;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin: 12px 0;
+    }
+    .two-diagrams .diagram-box { margin: 0; }
+    .diagram-box img {
+      max-width: 100%;
+      max-height: 290px;
+      object-fit: contain;
+      margin: 0 auto;
+      border-radius: 6px;
+      cursor: zoom-in;
+      border: 1px solid #E2E8F0;
+    }
+    .diagram-caption {
+      font-size: 12.2px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+    svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #94A3B8;
+      padding: 6px 7px;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--cilan-navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    .tbl-input {
+      padding: 5px 6px !important;
+      font-size: 12.5px !important;
+      text-align: left;
+    }
+    .tbl-input.center { text-align: center; }
+    .row-group td {
+      background: #E8F2FC !important;
+      color: var(--cilan-navy);
+      font-weight: 800;
+      text-align: left;
+      font-size: 12.5px;
+      letter-spacing: 0.3px;
+    }
+    .wire-tag {
+      display: inline-block;
+      background: #E0F2FE;
+      color: #0C4A6E;
+      border: 1px solid #7DD3FC;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-weight: 700;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    .wire-tag.green {
+      background: #DCFCE7;
+      color: #166534;
+      border-color: #86EFAC;
+    }
+    .wire-tag.red {
+      background: #FEE2E2;
+      color: #991B1B;
+      border-color: #FCA5A5;
+    }
+
+    /* Evidencias fotográficas */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 10px;
+      padding: 14px;
+      background: #F8FAFC;
+    }
+    .photo-card h4 {
+      margin: 0 0 6px 0;
+      color: var(--cilan-navy);
+      font-size: 14.5px;
+    }
+    .photo-req {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .photo-preview-box {
+      margin: 10px 0;
+      min-height: 150px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .photo-preview-box img {
+      max-height: 240px;
+      max-width: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+      border-radius: 4px;
+    }
+    .photo-placeholder {
+      color: #64748B;
+      font-size: 13px;
+      text-align: center;
+      padding: 16px;
+    }
+    .photo-status {
+      font-size: 12px;
+      color: var(--ok);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .photo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .photo-controls input[type="file"] {
+      width: auto;
+      max-width: 100%;
+      font-size: 12.5px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--texto);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      background: #FFFFFF;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: none;
+      border-radius: 999px;
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Autoevaluación */
+    .auto-table td.radio-cell { text-align: center; width: 96px; }
+    .auto-table input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--respuesta);
+      cursor: pointer;
+    }
+
+    .summary-bar {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .doc-footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 2px solid var(--cilan-sky);
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Responsive solo en pantalla */
+    @media screen and (max-width: 820px) {
+      .inst-header { grid-template-columns: 64px 1fr 72px; padding: 14px; }
+      .page-body { padding: 16px; }
+      .series-strip, .func-grid, .two-diagrams, .photo-grid, .pred-grid, .id-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Impresión / PDF */
+    @media print {
+      @page { size: letter portrait; margin: 12mm 11mm; }
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        font-size: 11pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print, .gii-toolbar, .btn, .photo-controls, .lightbox {
+        display: none !important;
+      }
+      .page-wrap {
+        max-width: none;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+      }
+      .page-body { padding: 10px 4px 12px 4px; }
+      .inst-header { padding: 12px 16px; }
+      .sec-card {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-color: #94A3B8;
+      }
+      .sec-header, h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .sec-keep {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+      .q-item, .diagram-box, .callout, .photo-card, .func-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      input[type="text"], input[type="number"], input[type="date"], textarea, select {
+        color: #1D4ED8 !important;
+        border-color: #94A3B8;
+        background: #FFFFFF !important;
+      }
+      .gii-print-value, .respuesta-impresa {
+        color: #1D4ED8 !important;
+        display: block !important;
+        min-height: 18px;
+        border: 1px solid #CBD5E1;
+        border-radius: 4px;
+        padding: 4px 6px;
+        background: #F8FAFF !important;
+      }
+      .diagram-box img { max-height: 220px; }
+      .photo-preview-box { min-height: 110px; }
+      .photo-preview-box img { max-height: 185px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra fija de herramientas GII -->
+  <div class="gii-toolbar no-print" role="region" aria-label="Controles de la Guía Interactiva Imprimible">
+    <div class="gii-toolbar-inner">
+      <div class="gii-meters">
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Avance</span>
+            <span><strong id="progressText">0%</strong> (<span id="answeredText">0/0</span>)</span>
+          </div>
+          <div class="meter-track"><span id="meterBar"></span></div>
+        </div>
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Dominio verificado</span>
+            <span><strong id="masteryText">0%</strong> (<span id="verifiedText">0/0</span>)</span>
+          </div>
+          <div class="meter-track"><span id="masteryBar"></span></div>
+        </div>
+        <span class="save-pill" id="saveState">Listo para trabajar</span>
+      </div>
+      <div class="gii-actions">
+        <button type="button" class="btn btn-primary" data-gii-verify-all>Verificar todo</button>
+        <button type="button" class="btn btn-blue" id="manualSaveBtn">Guardar</button>
+        <button type="button" class="btn btn-light" id="backupBtn">Respaldo .json</button>
+        <button type="button" class="btn btn-light" id="restoreBtn">Restaurar</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" style="display:none;">
+        <button type="button" class="btn btn-blue" id="printBtn">Imprimir / PDF</button>
+        <button type="button" class="btn btn-danger" id="resetBtn">Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- Encabezado institucional CILAN -->
+    <header class="inst-header">
+      <div class="inst-logo">
+        <img src="escudo_cilan.png" alt="Escudo Colegio Industrial Las Nieves">
+      </div>
+      <div class="inst-title-block">
+        <div class="inst-school">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+        <div class="inst-module">Módulo Nº 9: Automatización Industrial · Curso 4° D · Año 2027</div>
+        <h1 class="inst-main-title">Guía G-M9-N1 · Banco de Procesos de Control de Nivel (Parte 1 de 3)<br>Reconocimiento por Función de Componentes y Conexionado a Maqueta PLC Delta SE</h1>
+        <div class="inst-meta">
+          <span class="meta-tag">OA 7 · AE 0, AE 1 y AE 5</span>
+          <span class="meta-tag">Guía Interactiva Imprimible (GII)</span>
+          <span class="meta-tag">Estaciones de Nivel N1 / N2</span>
+          <span class="meta-tag">48 puntos · 160 min</span>
+        </div>
+      </div>
+      <div class="inst-logo">
+        <img src="logo_electronica.png" alt="Logo Especialidad de Electrónica CILAN">
+      </div>
+    </header>
+
+    <main class="page-body">
+      <div data-gii-live class="sr-only" aria-live="polite" style="position:absolute;left:-9999px;"></div>
+
+      <!-- Ruta de la serie de 3 partes -->
+      <div class="series-strip" aria-label="Ruta del laboratorio de control de nivel en tres partes">
+        <div class="series-step active">
+          <div class="step-kicker"><span>Parte 1 · G-M9-N1</span><span class="step-pill">ACTIVA</span></div>
+          <strong>Reconocimiento por función y conexionado</strong><br>
+          Identificación de planta, sensores 4–20 mA, actuadores y cableado de 18 hilos hacia la maqueta PLC Delta SE.
+        </div>
+        <div class="series-step">
+          <div class="step-kicker"><span>Parte 2 · G-M9-N2</span><span class="step-pill">SIGUIENTE</span></div>
+          <strong>Programa demo PID y análisis en HMI</strong><br>
+          Carga del programa demo de nivel y análisis experimental desde la pantalla HMI del efecto de las ganancias <code>Kp</code>, <code>Ti</code> y <code>Td</code>.
+        </div>
+        <div class="series-step">
+          <div class="step-kicker"><span>Parte 3 · G-M9-N3</span><span class="step-pill">CIERRE</span></div>
+          <strong>Análisis detallado de técnicas de control</strong><br>
+          Comparación cuantitativa en planta física de control ON-OFF, P, PI y PID frente a cambios de consigna y perturbaciones.
+        </div>
+      </div>
+
+      <form id="giiForm" autocomplete="off">
+
+        <!-- IDENTIFICACIÓN -->
+        <section class="sec-card">
+          <div class="sec-header">
+            <h2 class="sec-title">Identificación de la Dupla y Estación de Trabajo</h2>
+            <span class="badge badge-info">Completar antes de iniciar</span>
+          </div>
+          <div class="id-grid">
+            <div class="field-group">
+              <label for="est_nombre1">Integrante 1 (Nombre y Apellido)</label>
+              <input type="text" id="est_nombre1" data-extra-field placeholder="Ej. Benjamín Rojas Soto">
+            </div>
+            <div class="field-group">
+              <label for="est_nombre2">Integrante 2 (Nombre y Apellido)</label>
+              <input type="text" id="est_nombre2" data-extra-field placeholder="Ej. Sofía Paredes Díaz">
+            </div>
+            <div class="field-group">
+              <label for="est_curso">Curso / Grupo</label>
+              <input type="text" id="est_curso" data-extra-field value="4° D">
+            </div>
+            <div class="field-group">
+              <label for="est_dupla">Dupla asignada (Pista Nivel)</label>
+              <select id="est_dupla" data-extra-field>
+                <option value="">Seleccionar dupla...</option>
+                <option value="G1">G1 — Pista Nivel</option>
+                <option value="G2">G2 — Pista Nivel</option>
+                <option value="G3">G3 — Pista Nivel</option>
+                <option value="G4">G4 — Pista Nivel</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="est_estacion">Estación física utilizada</label>
+              <select id="est_estacion" data-extra-field>
+                <option value="">Seleccionar banco...</option>
+                <option value="Banco Nivel N1">Banco Nivel N1</option>
+                <option value="Banco Nivel N2">Banco Nivel N2</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="est_fecha">Fecha de laboratorio</label>
+              <input type="date" id="est_fecha" data-extra-field>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:12px;">
+            <div class="callout-title">Contexto Técnico y Propósito de la Parte 1</div>
+            Antes de cargar un programa PID o ajustar ganancias desde la pantalla HMI (Parte 2), todo técnico en automatización debe <strong>comprender la planta física</strong>, clasificar cada elemento según su <strong>función en el lazo de control cerrado</strong> y <strong>auditar el conexionado eléctrico</strong> entre el banco de procesos y el PLC. Un solo hilo invertido o un puente faltante impide que el sistema responda o puede provocar el rebalse del estanque de pruebas.
+          </div>
+          <div class="callout callout-ok" style="margin-top:8px;">
+            <div class="callout-title">Aprendizajes Esperados y Criterios de Evaluación (OA 7 · Módulo Nº 9)</div>
+            <ul>
+              <li><strong>AE 0 (Continuidad Unidad 1):</strong> Relaciona sensores, actuadores ON-OFF/lineales, carga y perturbaciones del banco con la arquitectura del lazo cerrado.</li>
+              <li><strong>AE 1 (CE 1.1, CE 1.2, CE 1.3 y CE 1.4):</strong> Reconoce hardware y especificaciones según manuales técnicos, verifica el montaje y audita el conexionado de alimentación <code>24 VDC</code>, salidas digitales (<code>Y20</code>, <code>Y21</code>) y canales analógicos (<code>V1+–V4+</code>, <code>I5+–I6+</code>) del PLC Delta <code>DVP-SE</code> + módulo <code>DVP-06XA-S</code>.</li>
+              <li><strong>AE 5 (CE 5.2):</strong> Aplica protocolos de seguridad eléctrica (<code>220 VAC</code> / <code>24 VDC</code>) e hidráulica antes de energizar la estación.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 1: RECONOCIMIENTO POR FUNCIÓN -->
+        <section class="sec-card" data-gii-section="S1">
+          <div class="sec-header">
+            <h2 class="sec-title">1. Reconocimiento por Función de los Componentes del Banco de Procesos</h2>
+            <span class="badge badge-auto">Verificación automática: P01–P04 (8 pts)</span>
+          </div>
+
+          <p>El <strong>Banco de Procesos Industriales (Microtec)</strong> es una planta piloto de fluidos diseñada para estudiar circuitos hidráulicos de primer orden (variables <strong>Nivel</strong>, <strong>Presión</strong> y <strong>Caudal</strong>) desde control discreto <strong>ON-OFF</strong> hasta lazos modulantes <strong>P, PI y PID</strong>. En lugar de memorizar piezas sueltas, agruparemos los <strong>10 elementos del banco</strong> según la función exacta que cumplen dentro del lazo de control cerrado estudiado en el Apunte Teórico de la Unidad 1.</p>
+
+          <!-- SVG 1: P&ID y Arquitectura Funcional -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 860 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama funcional P&ID del Banco de Procesos de Control de Nivel">
+              <defs>
+                <marker id="arr-water" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+                </marker>
+                <marker id="arr-sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+                </marker>
+                <marker id="arr-cmd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+                </marker>
+              </defs>
+
+              <!-- Título interno -->
+              <rect x="0" y="0" width="860" height="390" rx="8" fill="#F8FAFC"/>
+              <rect x="0" y="0" width="860" height="32" rx="8" fill="#0F2D52"/>
+              <text x="430" y="21" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Segoe UI, Arial">Diagrama P&amp;ID y Arquitectura Funcional · Banco de Procesos de Control de Nivel</text>
+
+              <!-- Leyenda colores -->
+              <rect x="16" y="40" width="12" height="12" rx="2" fill="#0284C7"/>
+              <text x="33" y="50" font-size="11" fill="#1F2937" font-weight="600">Circuito hidráulico (Planta/Carga)</text>
+              <rect x="235" y="40" width="12" height="12" rx="2" fill="#0F766E"/>
+              <text x="252" y="50" font-size="11" fill="#1F2937" font-weight="600">Sensores 4–20 mA (Hacia PLC)</text>
+              <rect x="445" y="40" width="12" height="12" rx="2" fill="#D97706"/>
+              <text x="462" y="50" font-size="11" fill="#1F2937" font-weight="600">Actuadores / Comandos (Desde PLC)</text>
+              <rect x="680" y="40" width="12" height="12" rx="2" fill="#4F46E5"/>
+              <text x="697" y="50" font-size="11" fill="#1F2937" font-weight="600">Controlador PLC SE</text>
+
+              <!-- Estanque Superior (Pruebas) -->
+              <rect x="38" y="102" width="114" height="118" rx="4" fill="#FFFFFF" stroke="#0F2D52" stroke-width="2.2"/>
+              <rect x="41" y="148" width="108" height="69" fill="#BAE6FD" opacity="0.85"/>
+              <line x1="41" y1="148" x2="149" y2="148" stroke="#0284C7" stroke-width="2" stroke-dasharray="4 3"/>
+              <!-- Placa deflectora -->
+              <line x1="56" y1="204" x2="134" y2="204" stroke="#475569" stroke-width="3"/>
+              <text x="95" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F2D52">Estanque Pruebas</text>
+              <text x="95" y="167" text-anchor="middle" font-size="9.5" fill="#0369A1">500×200×200 mm</text>
+              <text x="95" y="198" text-anchor="middle" font-size="8.5" fill="#334155">Placa deflectora</text>
+
+              <!-- Sensor de Nivel LIT arriba -->
+              <rect x="78" y="74" width="34" height="24" rx="4" fill="#CCFBF1" stroke="#0F766E" stroke-width="2"/>
+              <text x="95" y="90" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F766E">LIT</text>
+              <line x1="95" y1="98" x2="95" y2="112" stroke="#0F766E" stroke-width="2"/>
+              <path d="M 86 116 Q 95 123 104 116" fill="none" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="2 2"/>
+              <text x="157" y="84" font-size="9.5" font-weight="700" fill="#0F766E">BUS002C (Ultrasónico)</text>
+              <text x="157" y="96" font-size="9" fill="#334155">4–20 mA → V1+ (Cable 4)</text>
+
+              <!-- Válvula manual descarga VM3 (Perturbación) -->
+              <line x1="95" y1="220" x2="95" y2="294" stroke="#0284C7" stroke-width="4" marker-end="url(#arr-water)"/>
+              <polygon points="84,244 106,244 95,257" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8"/>
+              <polygon points="84,270 106,270 95,257" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8"/>
+              <line x1="95" y1="257" x2="116" y2="257" stroke="#B45309" stroke-width="2"/>
+              <line x1="116" y1="248" x2="116" y2="266" stroke="#B45309" stroke-width="2.5"/>
+              <text x="122" y="253" font-size="9.5" font-weight="700" fill="#92400E">VM3 (Manual 1")</text>
+              <text x="122" y="265" font-size="8.8" fill="#78350F">Perturbación / vaciado</text>
+
+              <!-- Estanque Principal (Inferior) -->
+              <rect x="38" y="298" width="134" height="74" rx="4" fill="#FFFFFF" stroke="#0F2D52" stroke-width="2.2"/>
+              <rect x="41" y="324" width="128" height="45" fill="#7DD3FC" opacity="0.85"/>
+              <text x="105" y="317" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F2D52">Estanque Principal</text>
+              <text x="105" y="348" text-anchor="middle" font-size="9.5" fill="#0C4A6E">500×300×300 mm (Reserva)</text>
+
+              <!-- Succión a Bomba Centrífuga -->
+              <line x1="172" y1="344" x2="252" y2="344" stroke="#0284C7" stroke-width="4" marker-end="url(#arr-water)"/>
+              <circle cx="282" cy="344" r="24" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+              <polygon points="274,333 297,344 274,355" fill="#D97706"/>
+              <text x="282" y="381" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400E">Bomba PK60 (0,5 HP 3Φ)</text>
+
+              <!-- VDF conectado a Bomba -->
+              <rect x="358" y="314" width="128" height="58" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+              <text x="422" y="332" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400E">VDF Delta VFD-EL</text>
+              <text x="422" y="346" text-anchor="middle" font-size="9" fill="#78350F">VFD004EL21A (220V 1Φ→3Φ)</text>
+              <text x="422" y="360" text-anchor="middle" font-size="8.8" fill="#B45309">Marcha Y20 · SP 4–20 mA (I6+)</text>
+              <line x1="358" y1="344" x2="310" y2="344" stroke="#D97706" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#arr-cmd)"/>
+
+              <!-- Tubería impulsión: Bomba → FIT → PIT → Ramas VM1 / VM2 → Estanque Superior -->
+              <polyline points="282,320 282,256 392,256" fill="none" stroke="#0284C7" stroke-width="4" marker-end="url(#arr-water)"/>
+              <!-- FIT Caudalímetro -->
+              <circle cx="422" cy="256" r="22" fill="#CCFBF1" stroke="#0F766E" stroke-width="2.2"/>
+              <text x="422" y="254" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F766E">FIT</text>
+              <text x="422" y="266" text-anchor="middle" font-size="8.2" fill="#115E59">SM7100</text>
+              <text x="422" y="290" text-anchor="middle" font-size="8.8" fill="#0F766E" font-weight="600">0–50 L/min · V3+ (C.8)</text>
+
+              <!-- Tramo hacia PIT y derivación -->
+              <polyline points="444,256 544,256 544,178" fill="none" stroke="#0284C7" stroke-width="4"/>
+              <!-- PIT Presión -->
+              <line x1="544" y1="226" x2="572" y2="226" stroke="#0284C7" stroke-width="2.5"/>
+              <circle cx="596" cy="226" r="22" fill="#CCFBF1" stroke="#0F766E" stroke-width="2.2"/>
+              <text x="596" y="224" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F766E">PIT</text>
+              <text x="596" y="236" text-anchor="middle" font-size="8.2" fill="#115E59">BSP0015</text>
+              <text x="596" y="260" text-anchor="middle" font-size="8.8" fill="#0F766E" font-weight="600">0–5 bar · V2+ (C.7)</text>
+
+              <!-- Dos ramas en paralelo: Superior VM1 (Modulante) e Inferior VM2 (Solenoide) -->
+              <polyline points="544,178 544,132 456,132" fill="none" stroke="#0284C7" stroke-width="3.5"/>
+              <polyline points="384,132 232,132 232,188 156,188" fill="none" stroke="#0284C7" stroke-width="3.5" marker-end="url(#arr-water)"/>
+
+              <!-- VM1 Válvula Proporcional -->
+              <rect x="384" y="110" width="72" height="44" rx="5" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>
+              <text x="420" y="126" text-anchor="middle" font-size="10" font-weight="800" fill="#92400E">VM1 (M)</text>
+              <text x="420" y="138" text-anchor="middle" font-size="8.5" fill="#78350F">NTE-03ED Prop.</text>
+              <text x="420" y="149" text-anchor="middle" font-size="8" fill="#B45309">SP: I5+ · PV: V4+</text>
+
+              <!-- Rama inferior VM2 Solenoide -->
+              <polyline points="544,188 456,188" fill="none" stroke="#0284C7" stroke-width="3.5"/>
+              <polyline points="384,188 232,188" fill="none" stroke="#0284C7" stroke-width="3.5"/>
+              <rect x="384" y="166" width="72" height="44" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.2"/>
+              <text x="420" y="182" text-anchor="middle" font-size="10" font-weight="800" fill="#991B1B">VM2 (S)</text>
+              <text x="420" y="194" text-anchor="middle" font-size="8.5" fill="#7F1D1D">Solenoide ON-OFF</text>
+              <text x="420" y="205" text-anchor="middle" font-size="8" fill="#B91C1C">24 VDC NC · Y21</text>
+
+              <!-- Bloque Controlador Maqueta PLC Delta SE -->
+              <rect x="668" y="88" width="176" height="278" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.5"/>
+              <rect x="668" y="88" width="176" height="32" rx="6" fill="#4F46E5"/>
+              <text x="756" y="109" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">MAQUETA PLC DELTA SE</text>
+
+              <text x="680" y="137" font-size="10" font-weight="800" fill="#312E81">1. Alimentación (C.5 / Verde)</text>
+              <text x="686" y="151" font-size="9.2" fill="#374151">• 24 VDC hacia sensores y relés</text>
+
+              <text x="680" y="172" font-size="10" font-weight="800" fill="#0F766E">2. Entradas Analógicas (06XA)</text>
+              <text x="686" y="186" font-size="9.2" fill="#374151">• V1+ / COM1 ← Nivel (LIT)</text>
+              <text x="686" y="199" font-size="9.2" fill="#374151">• V2+ / COM2 ← Presión (PIT)</text>
+              <text x="686" y="212" font-size="9.2" fill="#374151">• V3+ / COM3 ← Caudal (FIT)</text>
+              <text x="686" y="225" font-size="9.2" fill="#374151">• V4+ / COM4 ← Actuador PV</text>
+
+              <text x="680" y="247" font-size="10" font-weight="800" fill="#B45309">3. Salidas Analógicas (06XA)</text>
+              <text x="686" y="261" font-size="9.2" fill="#374151">• I5+ / COM5 → Actuador SP</text>
+              <text x="686" y="274" font-size="9.2" fill="#374151">• I6+ / COM6 → VDF SP (4–20 mA)</text>
+
+              <text x="680" y="296" font-size="10" font-weight="800" fill="#B91C1C">4. Salidas Digitales (EXT)</text>
+              <text x="686" y="310" font-size="9.2" fill="#374151">• Y20 → Relé Marcha VDF</text>
+              <text x="686" y="323" font-size="9.2" fill="#374151">• Y21 → Relé Solenoide VM2</text>
+              <rect x="678" y="333" width="156" height="24" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+              <text x="756" y="349" text-anchor="middle" font-size="9" font-weight="700" fill="#991B1B">Puente rojo: +24V → COM (EXT)</text>
+
+              <!-- Flechas de enlace lógico entre banco y PLC -->
+              <line x1="622" y1="215" x2="664" y2="215" stroke="#0F766E" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-sig)"/>
+              <line x1="668" y1="274" x2="626" y2="274" stroke="#D97706" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-cmd)"/>
+              <text x="645" y="207" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0F766E">PV</text>
+              <text x="645" y="287" text-anchor="middle" font-size="8.5" font-weight="700" fill="#B45309">MV</text>
+            </svg>
+            <div class="diagram-caption">Figura 1. Esquema funcional P&amp;ID del Banco de Procesos (Control de Nivel) y su interfaz de señales con la Maqueta PLC Delta SE + módulo analógico DVP-06XA-S.</div>
+          </div>
+
+          <h3>Clasificación por función en el lazo de control cerrado</h3>
+          <div class="func-grid">
+            <div class="func-card c-planta">
+              <h4>A. Planta / Proceso Hidráulico (Carga)</h4>
+              <ul>
+                <li><strong>Estanque principal (inferior, 500×300×300 mm):</strong> reservorio acrílico de agua que alimenta la succión de la bomba y recibe el retorno.</li>
+                <li><strong>Estanque de pruebas (superior, 500×200×200 mm):</strong> estanque donde se controla la columna de agua. Posee una <strong>placa deflectora inferior</strong> para calmar turbulencias bajo el sensor ultrasónico.</li>
+                <li><strong>Bomba centrífuga Pedrollo PK 60:</strong> motor trifásico de inducción <code>0,5 HP (0,37 kW)</code>, conexión triángulo <code>220 VAC 3Φ</code>. Caudal máximo de catálogo <code>40 L/min</code> a <code>5 m</code> (en el banco alcanza <code>30–35 L/min</code>).</li>
+                <li><strong>Válvula manual de descarga <code>VM3</code> (bola 1"):</strong> simula el consumo o <strong>perturbación externa</strong> del proceso al vaciar agua hacia el estanque inferior.</li>
+              </ul>
+            </div>
+
+            <div class="func-card c-sensor">
+              <h4>B. Sensores / Transmisores (Medición 4–20 mA)</h4>
+              <ul>
+                <li><strong>Nivel (<code>LIT</code>) · Balluff <code>BUS002C</code>:</strong> ultrasónico sin contacto (<code>10–30 VDC</code>, <code>4–20 mA</code>, resolución <code>0,070 mm</code>). Rango nominal <code>30–350 mm</code>, acotado en el banco a <strong>240 mm útiles</strong> con <strong>100 mm</strong> de zona muerta superior.</li>
+                <li><strong>Presión (<code>PIT</code>) · Balluff <code>BSP0015</code>:</strong> membrana cerámica piezoresistiva (<code>16–36 VDC</code>, <code>0–5 bar</code>, <code>4–20 mA</code>, 12 bits, display 4 dígitos).</li>
+                <li><strong>Caudal (<code>FIT</code>) · IFM <code>SM7100</code>:</strong> magneto-inductivo por Ley de Faraday (<code>18–30 VDC</code>, <code>0–50 L/min</code>, <code>4–20 mA</code>, display 4 dígitos).</li>
+                <li><strong>Posición válvula (<code>ACTUADOR PV</code>):</strong> realimentación <code>4–20 mA</code> entregada por el actuador modulante <code>NTE-03ED</code> para confirmar apertura real.</li>
+              </ul>
+            </div>
+
+            <div class="func-card c-actuador">
+              <h4>C. Actuadores (ON-OFF y Lineales / Proporcionales)</h4>
+              <ul>
+                <li><strong>Válvula Solenoide <code>VM2</code> (ON-OFF):</strong> Micro <code>EA2VG14006DC24V</code>, <code>3/4"</code>, <strong>Normalmente Cerrada (NC)</strong>, bobina <code>24 VDC / 8 W</code>, <code>0–10 bar</code>. Solo abre (100%) o cierra (0%).</li>
+                <li><strong>Variador de Frecuencia (Lineal · Velocidad):</strong> Delta <code>VFD004EL21A</code>, alimentación <code>220 VAC 1Φ</code> y salida <code>220 VAC 3Φ</code>. Recibe marcha externa (<code>Y20</code>) y consigna de frecuencia remota <code>4–20 mA</code> (<code>VDF SP</code>).</li>
+                <li><strong>Válvula Modulante <code>VM1</code> (Lineal · Apertura):</strong> actuador eléctrico rotante proporcional Micro <code>NTE-03ED</code> (<code>220 VAC</code> potencia, ángulo <code>0–90°</code>, precisión <code>1%</code>). Comanda apertura con <code>4–20 mA</code> (<code>ACTUADOR SP</code>) y devuelve posición (<code>ACTUADOR PV</code>).</li>
+              </ul>
+            </div>
+
+            <div class="func-card c-ctrl">
+              <h4>D. Tablero del Banco y Controlador (PLC Delta SE)</h4>
+              <ul>
+                <li><strong>Protecciones 220 VAC:</strong> automático general bifásico <code>10 A</code> y monofásico <code>2 A</code> (energizan VDF y actuador modulante) + bornes <code>L+N+T</code>.</li>
+                <li><strong>Relés de interfaz 24 VDC:</strong> dos relés (2 inversores) que aíslan las salidas del PLC para comandar la <strong>marcha del VDF</strong> y la <strong>válvula solenoide</strong>.</li>
+                <li><strong>Maqueta PLC Delta <code>DVP-SE</code>:</strong> CPU + expansión digital (<code>Y20</code>, <code>Y21</code>) + módulo analógico <strong><code>DVP-06XA-S</code></strong> (4 entradas analógicas <code>CH1–CH4</code> y 2 salidas analógicas <code>CH5–CH6</code>).</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Dos figuras técnicas: Estanque BUS002C + Parámetros VFD -->
+          <div class="two-diagrams">
+            <div class="diagram-box">
+              <svg viewBox="0 0 420 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Perfil geométrico del estanque superior y rango efectivo del sensor ultrasónico BUS002C">
+                <rect x="0" y="0" width="420" height="265" rx="6" fill="#F8FAFC"/>
+                <text x="210" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#0F2D52">Sensor Ultrasónico Balluff BUS002C · Rango en Estanque</text>
+                <!-- Sensor arriba -->
+                <rect x="118" y="32" width="24" height="26" rx="3" fill="#0F766E"/>
+                <rect x="114" y="54" width="32" height="6" rx="2" fill="#334155"/>
+                <text x="130" y="48" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">LIT</text>
+                <!-- Estanque -->
+                <rect x="70" y="60" width="120" height="186" rx="6" fill="#FFFFFF" stroke="#0F2D52" stroke-width="2.2"/>
+                <!-- Zona muerta 100 mm -->
+                <rect x="72" y="62" width="116" height="44" fill="#FEF2F2" opacity="0.85"/>
+                <line x1="70" y1="106" x2="190" y2="106" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5 3"/>
+                <text x="58" y="110" text-anchor="end" font-size="10.5" font-weight="800" fill="#DC2626">20 mA</text>
+                <!-- Rango efectivo 240 mm -->
+                <rect x="72" y="106" width="116" height="86" fill="#BAE6FD" opacity="0.75"/>
+                <line x1="70" y1="192" x2="190" y2="192" stroke="#0369A1" stroke-width="1.8" stroke-dasharray="5 3"/>
+                <text x="58" y="196" text-anchor="end" font-size="10.5" font-weight="800" fill="#0369A1">4 mA</text>
+                <!-- Zona fondo 145 mm + placa deflectora -->
+                <rect x="72" y="192" width="116" height="52" fill="#E2E8F0" opacity="0.85"/>
+                <line x1="86" y1="226" x2="174" y2="226" stroke="#475569" stroke-width="3.5"/>
+                <text x="130" y="240" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">Placa deflectora</text>
+
+                <!-- Llaves / cotas derecha -->
+                <path d="M 196 63 L 204 63 L 204 104 L 196 104" fill="none" stroke="#DC2626" stroke-width="1.6"/>
+                <text x="212" y="81" font-size="10" font-weight="700" fill="#991B1B">Zona muerta de seguridad</text>
+                <text x="212" y="94" font-size="9.2" fill="#7F1D1D">100 mm (no sobrepasar)</text>
+
+                <path d="M 196 108 L 204 108 L 204 190 L 196 190" fill="none" stroke="#0284C7" stroke-width="1.8"/>
+                <text x="212" y="143" font-size="10.5" font-weight="800" fill="#0369A1">Rango efectivo: 240 mm</text>
+                <text x="212" y="157" font-size="9.2" fill="#1E3A8A">4 mA = 0% · 12 mA = 50%</text>
+                <text x="212" y="170" font-size="9.2" fill="#1E3A8A">20 mA = 100% (columna útil)</text>
+
+                <path d="M 196 194 L 204 194 L 204 244 L 196 244" fill="none" stroke="#475569" stroke-width="1.6"/>
+                <text x="212" y="216" font-size="10" font-weight="700" fill="#334155">Nivel mínimo de referencia</text>
+                <text x="212" y="229" font-size="9.2" fill="#475569">145 mm (fondo + deflector)</text>
+              </svg>
+              <div class="diagram-caption">Figura 2. Acotación del sensor ultrasónico Balluff BUS002C en el estanque de pruebas (manual técnico del banco).</div>
+            </div>
+
+            <div class="diagram-box">
+              <img src="comando_vfd_parametros.jpg" alt="Parámetros de operación del Grupo 2 del variador Delta VFD-EL" class="zoomable-img">
+              <div class="diagram-caption">Figura 3. Parámetros Grupo 2 del VDF Delta VFD004EL21A (clic o toque para ampliar). Para control remoto desde PLC con <code>VDF SP</code> (4–20 mA) y <code>MARCHA VDF</code> (Y20): <code>02.00 = 2</code> (ACI) y <code>02.01 = 1</code> ó <code>2</code> (terminales externos).</div>
+            </div>
+          </div>
+
+          <div class="formula-grid">
+            <div class="formula-box">
+              Magnitud = (Rango<sub>máx</sub> / 16 mA) × (I<sub>mA</sub> − 4 mA)
+              <span class="formula-sub">Escalamiento lineal 4–20 mA válido para Nivel (0–240 mm o 0–100%), Presión (0–5 bar) y Caudal (0–50 L/min)</span>
+            </div>
+            <div class="formula-box">
+              I<sub>mA</sub> = 4 mA + (Porcentaje / 100) × 16 mA
+              <span class="formula-sub">Corriente esperada del transmisor (4 mA = 0% · 12 mA = 50% · 20 mA = 100%)</span>
+            </div>
+          </div>
+
+          <!-- Preguntas automáticas P01 - P04 -->
+          <div class="q-item" data-gii-question="P01">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P01</span> Según la función que cumplen dentro del lazo cerrado de control de nivel del banco, ¿cuál de las siguientes clasificaciones es completamente correcta?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P01" value="A"> <span><strong>A)</strong> Sensor: VDF Delta VFD-EL · Actuador: Balluff BUS002C · Perturbación: PLC Delta SE.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="B"> <span><strong>B)</strong> Sensor: Balluff BUS002C (nivel) · Actuador: VDF + Bomba PK60 o válvula VM1/VM2 · Perturbación: válvula manual de descarga VM3.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="C"> <span><strong>C)</strong> Sensor: válvula solenoide VM2 · Actuador: caudalímetro IFM SM7100 · Carga: relé de 24 VDC.</span></label>
+              <label class="opt-label"><input type="radio" name="P01" value="D"> <span><strong>D)</strong> Sensor: placa deflectora inferior · Actuador: estanque principal · Controlador: válvula manual VM3.</span></label>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P02">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P02</span> ¿Qué diferencia funcional clave existe entre la válvula <code>VM2</code> (solenoide) y la válvula <code>VM1</code> (actuador eléctrico <code>NTE-03ED</code>) montadas en el banco?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P02" value="A"> <span><strong>A)</strong> Ambas son actuadores ON-OFF de 24 VDC, pero VM1 tiene mayor diámetro de tubería.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="B"> <span><strong>B)</strong> VM2 mide presión en 4–20 mA mientras VM1 mide caudal por efecto Faraday.</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="C"> <span><strong>C)</strong> VM2 es un actuador ON-OFF de 24 VDC (solo abre o cierra por Y21), mientras VM1 es un actuador lineal/proporcional alimentado en 220 VAC que regula apertura continua con 4–20 mA (<code>ACTUADOR SP</code>) y entrega realimentación de posición (<code>ACTUADOR PV</code>).</span></label>
+              <label class="opt-label"><input type="radio" name="P02" value="D"> <span><strong>D)</strong> VM1 solo puede operarse manualmente con palanca y VM2 recibe una señal analógica 0–10 V desde el VDF.</span></label>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P03">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P03</span> Observando la <strong>Figura 3</strong> (parámetros del Grupo 2 del VDF Delta <code>VFD004EL21A</code>), si deseamos que el PLC controle la <strong>velocidad de la bomba</strong> mediante la señal <code>VDF SP</code> (4–20 mA desde <code>I6+</code>) y arranque la bomba con la salida digital <code>Y20</code> (<code>MARCHA VDF</code>), ¿cómo deben quedar configurados los parámetros <code>02.00</code> y <code>02.01</code>?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P03" value="A"> <span><strong>A)</strong> <code>02.00 = 4</code> (potenciómetro del teclado) y <code>02.01 = 0</code> (teclado digital).</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="B"> <span><strong>B)</strong> <code>02.00 = 1</code> (0 a +10 V de AVI) y <code>02.01 = 3</code> (comunicación RS-485).</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="C"> <span><strong>C)</strong> <code>02.00 = 2</code> (4 a 20 mA desde ACI) y <code>02.01 = 1</code> ó <code>2</code> (terminales externos).</span></label>
+              <label class="opt-label"><input type="radio" name="P03" value="D"> <span><strong>D)</strong> <code>02.00 = 0</code> (teclas arriba/abajo) y <code>02.01 = 4</code> (RS-485 sin STOP).</span></label>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P04">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P04</span> Marca <strong>todas</strong> las afirmaciones técnicamente correctas sobre la instrumentación del banco de procesos (selección múltiple):</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="checkbox" name="P04" value="a"> <span><strong>a)</strong> El sensor ultrasónico <code>BUS002C</code> tiene una zona muerta de seguridad superior de 100 mm y un rango útil efectivo de 240 mm entre 4 mA y 20 mA.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="b"> <span><strong>b)</strong> El caudalímetro <code>IFM SM7100</code> es magneto-inductivo (Ley de Faraday), opera en rango 0–50 L/min y transmite su lectura como corriente 4–20 mA.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="c"> <span><strong>c)</strong> El transmisor de presión <code>Balluff BSP0015</code> mide entre 0 y 5 bar con salida analógica normalizada 4–20 mA.</span></label>
+              <label class="opt-label"><input type="checkbox" name="P04" value="d"> <span><strong>d)</strong> Los tres transmisores (nivel, presión y caudal) se alimentan directamente con 220 VAC y envían sus mediciones por el bus RS-485 del cable de 18 hilos.</span></label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="S1">Verificar Sección 1</button>
+        </section>
+
+        <!-- SECCIÓN 2: CONEXIONADO BANCO ↔ PLC DELTA SE -->
+        <section class="sec-card" data-gii-section="S2">
+          <div class="sec-header">
+            <h2 class="sec-title">2. Conexionado Banco de Procesos ↔ Maqueta PLC Delta SE (18 Hilos)</h2>
+            <span class="badge badge-auto">Verificación automática: P05–P06 (10 pts)</span>
+          </div>
+
+          <p>El banco de procesos y la maqueta del <strong>PLC Delta DVP-SE</strong> se interconectan mediante un <strong>cable multifilar de 18 hilos</strong> (9 pares activos: alimentación <code>24 VDC</code>, 2 salidas digitales por relé, 4 entradas analógicas y 2 salidas analógicas). La bornera <code>RS485</code> del banco queda sin asignar en este cableado.</p>
+
+          <!-- Fotos reales de ambas borneras -->
+          <div class="two-diagrams">
+            <div class="diagram-box">
+              <img src="foto_bornera_banco.png" alt="Fotografía real de la bornera del Banco de Procesos Control de Nivel" class="zoomable-img">
+              <div class="diagram-caption">Figura 4. Fotografía real de la regleta de instrumentos del Banco de Trabajo (clic o toque para ampliar).</div>
+            </div>
+            <div class="diagram-box">
+              <img src="foto_bornera_plc.png" alt="Fotografía real de la bornera de la Maqueta PLC Delta SE" class="zoomable-img">
+              <div class="diagram-caption">Figura 5. Fotografía real de la bornera de la Maqueta PLC Delta SE + DVP-06XA-S (clic o toque para ampliar).</div>
+            </div>
+          </div>
+
+          <!-- Diagrama rotulado bornera banco -->
+          <div class="diagram-box">
+            <img src="bornera_banco_rotulada.png" alt="Bornera del Banco de Trabajo Control de Nivel con conductores rotulados" class="zoomable-img" style="max-height:330px;">
+            <div class="diagram-caption">Figura 6. Identificación de los 18 conductores del cable multifilar en la bornera del Banco de Trabajo (clic o toque para ampliar).</div>
+          </div>
+
+          <!-- SVG 3: Bornera exacta PLC SE con etiquetas reales y puente rojo -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 920 305" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema exacto de conexionado en la bornera de la Maqueta PLC Delta SE con los 18 hilos y puente rojo de 24 VDC">
+              <rect x="0" y="0" width="920" height="305" rx="8" fill="#F8FAFC"/>
+              <rect x="0" y="0" width="920" height="30" rx="8" fill="#0F2D52"/>
+              <text x="460" y="20" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="Segoe UI, Arial">Esquema de Conexionado en Bornera Maqueta PLC Delta SE + DVP-06XA-S (18 Hilos + Puente +24V)</text>
+
+              <!-- Puente rojo +24V → COM OUTPUT EXT -->
+              <path d="M 86 92 L 86 48 L 365 48 L 365 92" fill="none" stroke="#DC2626" stroke-width="4" stroke-linejoin="round"/>
+              <circle cx="86" cy="92" r="4.5" fill="#DC2626"/>
+              <circle cx="365" cy="92" r="4.5" fill="#DC2626"/>
+              <rect x="135" y="36" width="182" height="20" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.3"/>
+              <text x="226" y="50" text-anchor="middle" font-size="10" font-weight="800" fill="#991B1B">PUENTE ROJO: +24 VDC → COM</text>
+
+              <!-- Bloque 1: 24 VDC -->
+              <rect x="24" y="76" width="128" height="104" rx="5" fill="#FFFFFF" stroke="#EA580C" stroke-width="2"/>
+              <rect x="24" y="76" width="128" height="22" rx="4" fill="#1E293B"/>
+              <text x="88" y="91" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">24 VDC</text>
+              <rect x="34" y="106" width="44" height="62" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+              <text x="56" y="135" text-anchor="middle" font-size="12" font-weight="800" fill="#991B1B">(+) 24V</text>
+              <text x="56" y="153" text-anchor="middle" font-size="9" fill="#7F1D1D">Borne +</text>
+              <rect x="86" y="106" width="56" height="62" rx="3" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.4"/>
+              <text x="114" y="135" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">(-) 0V</text>
+              <text x="114" y="153" text-anchor="middle" font-size="9" fill="#1E40AF">Común 0V</text>
+
+              <!-- Bloque 2: CPU / INPUT EXT (referencia sin cable del multifilar) -->
+              <rect x="164" y="76" width="168" height="104" rx="5" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <rect x="164" y="76" width="168" height="22" rx="4" fill="#64748B"/>
+              <text x="248" y="91" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FFFFFF">CPU / IN EXT (Sin uso aquí)</text>
+              <text x="248" y="122" text-anchor="middle" font-size="9.5" fill="#475569" font-weight="700">INPUT CPU: S/S, X0–X7</text>
+              <text x="248" y="140" text-anchor="middle" font-size="9.5" fill="#475569" font-weight="700">OUTPUT CPU: Y0–Y3, UP, ZP</text>
+              <text x="248" y="158" text-anchor="middle" font-size="9.5" fill="#475569" font-weight="700">INPUT EXT: S/S, X20–X27</text>
+
+              <!-- Bloque 3: OUTPUT EXT -->
+              <rect x="344" y="76" width="144" height="104" rx="5" fill="#FFFFFF" stroke="#EA580C" stroke-width="2"/>
+              <rect x="344" y="76" width="144" height="22" rx="4" fill="#B91C1C"/>
+              <text x="416" y="91" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFFFF">OUTPUT EXT (Digital)</text>
+              <rect x="352" y="106" width="36" height="62" rx="3" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.4"/>
+              <text x="370" y="138" text-anchor="middle" font-size="10" font-weight="800" fill="#991B1B">COM</text>
+              <text x="370" y="154" text-anchor="middle" font-size="8.2" fill="#991B1B">+24V</text>
+              <rect x="394" y="106" width="40" height="62" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+              <text x="414" y="138" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400E">Y20</text>
+              <text x="414" y="154" text-anchor="middle" font-size="8" fill="#78350F">VDF</text>
+              <rect x="440" y="106" width="40" height="62" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+              <text x="460" y="138" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400E">Y21</text>
+              <text x="460" y="154" text-anchor="middle" font-size="8" fill="#78350F">Solen.</text>
+
+              <!-- Bloque 4: ANALOG IN (DVP-06XA-S CH1–CH4) -->
+              <rect x="500" y="76" width="256" height="104" rx="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+              <rect x="500" y="76" width="256" height="22" rx="4" fill="#0F766E"/>
+              <text x="628" y="91" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFFFF">ANALOG IN · DVP-06XA-S (CH1–CH4)</text>
+              <!-- CH1 -->
+              <rect x="507" y="106" width="56" height="62" rx="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.3"/>
+              <text x="535" y="124" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F766E">V1+ / COM1</text>
+              <text x="535" y="140" text-anchor="middle" font-size="8.5" fill="#115E59">Nivel</text>
+              <text x="535" y="154" text-anchor="middle" font-size="7.8" fill="#0F766E">(V1+↔I1+)</text>
+              <!-- CH2 -->
+              <rect x="569" y="106" width="56" height="62" rx="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.3"/>
+              <text x="597" y="124" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F766E">V2+ / COM2</text>
+              <text x="597" y="140" text-anchor="middle" font-size="8.5" fill="#115E59">Presión</text>
+              <text x="597" y="154" text-anchor="middle" font-size="7.8" fill="#0F766E">(V2+↔I2+)</text>
+              <!-- CH3 -->
+              <rect x="631" y="106" width="56" height="62" rx="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.3"/>
+              <text x="659" y="124" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F766E">V3+ / COM3</text>
+              <text x="659" y="140" text-anchor="middle" font-size="8.5" fill="#115E59">Caudal</text>
+              <text x="659" y="154" text-anchor="middle" font-size="7.8" fill="#0F766E">(V3+↔I3+)</text>
+              <!-- CH4 -->
+              <rect x="693" y="106" width="56" height="62" rx="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.3"/>
+              <text x="721" y="124" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F766E">V4+ / COM4</text>
+              <text x="721" y="140" text-anchor="middle" font-size="8.5" fill="#115E59">Act. PV</text>
+              <text x="721" y="154" text-anchor="middle" font-size="7.8" fill="#0F766E">(V4+↔I4+)</text>
+
+              <!-- Bloque 5: ANALOG OUT (DVP-06XA-S CH5–CH6) -->
+              <rect x="768" y="76" width="132" height="104" rx="5" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+              <rect x="768" y="76" width="132" height="22" rx="4" fill="#B45309"/>
+              <text x="834" y="91" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFFFF">ANALOG OUT</text>
+              <rect x="775" y="106" width="56" height="62" rx="3" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+              <text x="803" y="126" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400E">I5+ / COM5</text>
+              <text x="803" y="144" text-anchor="middle" font-size="8.5" fill="#78350F">Act. SP</text>
+              <text x="803" y="157" text-anchor="middle" font-size="7.8" fill="#B45309">4–20 mA</text>
+              <rect x="837" y="106" width="56" height="62" rx="3" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+              <text x="865" y="126" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400E">I6+ / COM6</text>
+              <text x="865" y="144" text-anchor="middle" font-size="8.5" fill="#78350F">VDF SP</text>
+              <text x="865" y="157" text-anchor="middle" font-size="7.8" fill="#B45309">4–20 mA</text>
+
+              <!-- Líneas de bajada y etiquetas de los 18 conductores -->
+              <!-- 5 -->
+              <line x1="56" y1="168" x2="56" y2="210" stroke="#1E3A8A" stroke-width="2"/>
+              <rect x="34" y="210" width="44" height="24" rx="5" fill="#E0F2FE" stroke="#1B4F8A" stroke-width="1.5"/>
+              <text x="56" y="226" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F2D52">5</text>
+
+              <!-- Verde / COM1 / COM2 -->
+              <line x1="114" y1="168" x2="114" y2="246" stroke="#166534" stroke-width="2"/>
+              <rect x="44" y="246" width="144" height="24" rx="5" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
+              <text x="116" y="262" text-anchor="middle" font-size="10" font-weight="800" fill="#166534">Verde / COM1 / COM2</text>
+
+              <!-- Y20: 11 -->
+              <line x1="414" y1="168" x2="414" y2="210" stroke="#B45309" stroke-width="2"/>
+              <rect x="394" y="210" width="40" height="24" rx="5" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+              <text x="414" y="226" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400E">11</text>
+
+              <!-- Y21: 10 -->
+              <line x1="460" y1="168" x2="460" y2="246" stroke="#B45309" stroke-width="2"/>
+              <rect x="440" y="246" width="40" height="24" rx="5" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+              <text x="460" y="262" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400E">10</text>
+
+              <!-- CH1: 4 / COM6 -->
+              <line x1="535" y1="168" x2="535" y2="210" stroke="#0F766E" stroke-width="2"/>
+              <rect x="506" y="210" width="58" height="24" rx="5" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+              <text x="535" y="226" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F766E">4 / COM6</text>
+
+              <!-- CH2: 7 / COM7 -->
+              <line x1="597" y1="168" x2="597" y2="246" stroke="#0F766E" stroke-width="2"/>
+              <rect x="568" y="246" width="58" height="24" rx="5" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+              <text x="597" y="262" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F766E">7 / COM7</text>
+
+              <!-- CH3: 8 / COM8 -->
+              <line x1="659" y1="168" x2="659" y2="210" stroke="#0F766E" stroke-width="2"/>
+              <rect x="630" y="210" width="58" height="24" rx="5" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+              <text x="659" y="226" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F766E">8 / COM8</text>
+
+              <!-- CH4: 3 / COM3 -->
+              <line x1="721" y1="168" x2="721" y2="246" stroke="#0F766E" stroke-width="2"/>
+              <rect x="692" y="246" width="58" height="24" rx="5" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+              <text x="721" y="262" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F766E">3 / COM3</text>
+
+              <!-- CH5: 12 / COM4 -->
+              <line x1="803" y1="168" x2="803" y2="210" stroke="#B45309" stroke-width="2"/>
+              <rect x="772" y="210" width="62" height="24" rx="5" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+              <text x="803" y="226" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400E">12 / COM4</text>
+
+              <!-- CH6: 9 / COM5 -->
+              <line x1="865" y1="168" x2="865" y2="246" stroke="#B45309" stroke-width="2"/>
+              <rect x="836" y="246" width="58" height="24" rx="5" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+              <text x="865" y="262" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400E">9 / COM5</text>
+
+              <text x="460" y="294" text-anchor="middle" font-size="9.8" fill="#475569" font-style="italic">Nota técnica: en DVP-06XA-S modo corriente (4–20 mA), cada entrada analógica opera con puente interno/bornera entre V+ e I+.</text>
+            </svg>
+            <div class="diagram-caption">Figura 7. Mapeo exacto de la bornera de la Maqueta PLC Delta SE según la documentación de conexionado (18 hilos) y fotografía real del tablero.</div>
+          </div>
+
+          <h3>Tabla Maestra de Conexionado (Cable Multifilar de 18 Hilos)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Función / Grupo</th>
+                  <th>Borne Banco de Proceso</th>
+                  <th>Nº de Cable</th>
+                  <th>Borne Maqueta PLC SE</th>
+                  <th>Tipo de señal y sentido</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-group"><td colspan="5">1. Alimentación DC de Instrumentación y Relés</td></tr>
+                <tr>
+                  <td>Energía (+)</td>
+                  <td style="text-align:center;">24 VDC <code>(+)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">5</span></td>
+                  <td style="text-align:center;"><code>(+) 24V</code></td>
+                  <td>Alimentación +24 VDC (PLC → Banco)</td>
+                </tr>
+                <tr>
+                  <td>Energía (−)</td>
+                  <td style="text-align:center;">24 VDC <code>(−)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag green">Verde</span></td>
+                  <td style="text-align:center;"><code>(−) 0V</code></td>
+                  <td>Referencia 0 VDC (PLC ↔ Banco)</td>
+                </tr>
+
+                <tr class="row-group"><td colspan="5">2. Salidas Digitales (PLC → Relés de Interfaz del Banco · requiere puente rojo +24V → COM en OUTPUT EXT)</td></tr>
+                <tr>
+                  <td>Marcha VDF (+)</td>
+                  <td style="text-align:center;">MARCHA VDF <code>(+)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">11</span></td>
+                  <td style="text-align:center;"><code>Y20</code></td>
+                  <td>Salida digital 24 VDC → Relé marcha VDF</td>
+                </tr>
+                <tr>
+                  <td>Marcha VDF (−)</td>
+                  <td style="text-align:center;">MARCHA VDF <code>(−)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">COM1</span></td>
+                  <td style="text-align:center;"><code>(−) 0V</code></td>
+                  <td>Retorno bobina relé marcha VDF</td>
+                </tr>
+                <tr>
+                  <td>Solenoide (+)</td>
+                  <td style="text-align:center;">SOLENOIDE <code>(+)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">10</span></td>
+                  <td style="text-align:center;"><code>Y21</code></td>
+                  <td>Salida digital 24 VDC → Relé válvula VM2</td>
+                </tr>
+                <tr>
+                  <td>Solenoide (−)</td>
+                  <td style="text-align:center;">SOLENOIDE <code>(−)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">COM2</span></td>
+                  <td style="text-align:center;"><code>(−) 0V</code></td>
+                  <td>Retorno bobina relé válvula VM2</td>
+                </tr>
+
+                <tr class="row-group"><td colspan="5">3. Entradas Analógicas al PLC (Sensores y Realimentación → DVP-06XA-S CH1–CH4 · 4–20 mA)</td></tr>
+                <tr>
+                  <td>Sensor de Nivel (+) / (−)</td>
+                  <td style="text-align:center;">SENSOR DE NIVEL <code>(+)</code> / <code>(−)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">4</span> / <span class="wire-tag">COM6</span></td>
+                  <td style="text-align:center;"><code>V1+</code> / <code>COM1</code></td>
+                  <td>Entrada analógica CH1 · BUS002C (PV nivel)</td>
+                </tr>
+                <tr>
+                  <td>Sensor de Presión (+) / (−)</td>
+                  <td style="text-align:center;">SENSOR DE PRESIÓN <code>(+)</code> / <code>(−)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">7</span> / <span class="wire-tag">COM7</span></td>
+                  <td style="text-align:center;"><code>V2+</code> / <code>COM2</code></td>
+                  <td>Entrada analógica CH2 · BSP0015 (0–5 bar)</td>
+                </tr>
+                <tr>
+                  <td>Sensor de Caudal (+) / (−)</td>
+                  <td style="text-align:center;">SENSOR DE CAUDAL <code>(+)</code> / <code>(−)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">8</span> / <span class="wire-tag">COM8</span></td>
+                  <td style="text-align:center;"><code>V3+</code> / <code>COM3</code></td>
+                  <td>Entrada analógica CH3 · IFM SM7100 (0–50 L/min)</td>
+                </tr>
+                <tr>
+                  <td>Actuador PV (+) / (−)</td>
+                  <td style="text-align:center;">ACTUADOR PV <code>(+)</code> / <code>(−)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">3</span> / <span class="wire-tag">COM3</span></td>
+                  <td style="text-align:center;"><code>V4+</code> / <code>COM4</code></td>
+                  <td>Entrada analógica CH4 · Posición real válvula VM1</td>
+                </tr>
+
+                <tr class="row-group"><td colspan="5">4. Salidas Analógicas desde el PLC (DVP-06XA-S CH5–CH6 → Actuadores Lineales · 4–20 mA)</td></tr>
+                <tr>
+                  <td>Actuador SP (+) / (−)</td>
+                  <td style="text-align:center;">ACTUADOR SP <code>(+)</code> / <code>(−)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">12</span> / <span class="wire-tag">COM4</span></td>
+                  <td style="text-align:center;"><code>I5+</code> / <code>COM5</code></td>
+                  <td>Salida analógica CH5 · Consigna apertura válvula VM1</td>
+                </tr>
+                <tr>
+                  <td>VDF SP (+) / (−)</td>
+                  <td style="text-align:center;">VDF SP <code>(+)</code> / <code>(−)</code></td>
+                  <td style="text-align:center;"><span class="wire-tag">9</span> / <span class="wire-tag">COM5</span></td>
+                  <td style="text-align:center;"><code>I6+</code> / <code>COM6</code></td>
+                  <td>Salida analógica CH6 · Consigna frecuencia VDF</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-warn">
+            <div class="callout-title">Atención con los dos detalles críticos de la bornera PLC SE</div>
+            <ol>
+              <li><strong>Puente rojo <code>+24 V → COM (OUTPUT EXT)</code>:</strong> las salidas digitales <code>Y20</code> y <code>Y21</code> actúan como contactos que transfieren el voltaje presente en su borne <code>COM</code>. Sin ese puente, aunque el LED del PLC encienda, los relés del banco no recibirán 24 VDC.</li>
+              <li><strong>Modo corriente en <code>DVP-06XA-S</code>:</strong> la tabla de conexionado lleva los hilos positivos de los sensores a <code>V1+</code>, <code>V2+</code>, <code>V3+</code> y <code>V4+</code> porque en el módulo analógico Delta <code>DVP-06XA-S</code> la medición de <code>4–20 mA</code> se realiza puenteando <code>V+</code> con <code>I+</code> en cada canal de entrada (verifica en la Figura 5 los puentes grises sobre cada canal).</li>
+            </ol>
+          </div>
+
+          <!-- Preguntas automáticas P05 (4 subítems) y P06 -->
+          <div class="q-item">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P05</span> Verificación de conexionado y escalamiento 4–20 mA (4 sub-ítems · 2 pts cada uno):</p>
+              <span class="q-pts">8 pts · Automática</span>
+            </div>
+            <div class="pred-grid">
+              <div data-gii-question="P05a" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05a" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05a)</strong> ¿Qué borne del PLC y número de hilo reciben la señal positiva del <strong>Sensor de Nivel</strong>?
+                </label>
+                <select id="P05a" name="P05a">
+                  <option value="">Seleccionar respuesta...</option>
+                  <option value="A">V1+ / Cable 4</option>
+                  <option value="B">V2+ / Cable 7</option>
+                  <option value="C">I5+ / Cable 12</option>
+                  <option value="D">Y20 / Cable 11</option>
+                </select>
+              </div>
+
+              <div data-gii-question="P05b" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05b" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05b)</strong> ¿Qué borne del PLC y número de hilo entregan la consigna analógica de frecuencia <strong>VDF SP</strong>?
+                </label>
+                <select id="P05b" name="P05b">
+                  <option value="">Seleccionar respuesta...</option>
+                  <option value="A">V4+ / Cable 3</option>
+                  <option value="B">I5+ / Cable 12</option>
+                  <option value="C">I6+ / Cable 9</option>
+                  <option value="D">Y21 / Cable 10</option>
+                </select>
+              </div>
+
+              <div data-gii-question="P05c" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05c" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05c)</strong> Sensor de nivel <code>BUS002C</code> (4–20 mA para 0–240 mm útiles): si la columna útil está al <strong>50% (120 mm)</strong>, ¿cuántos <strong>mA</strong> entregará el transmisor?
+                </label>
+                <input type="text" id="P05c" name="P05c" placeholder="Ej. 12,0 mA">
+              </div>
+
+              <div data-gii-question="P05d" style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:6px;padding:10px;">
+                <label for="P05d" style="display:block;font-size:13px;font-weight:700;color:#0F2D52;margin-bottom:6px;">
+                  <strong>P05d)</strong> Sensor de presión <code>BSP0015</code> (4–20 mA para 0–5 bar): si el PLC lee <strong>10,4 mA</strong>, ¿qué presión en <strong>bar</strong> hay en la línea?
+                </label>
+                <input type="text" id="P05d" name="P05d" placeholder="Ej. 2,0 bar">
+              </div>
+            </div>
+          </div>
+
+          <div class="q-item" data-gii-question="P06">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P06</span> Durante la revisión previa de la bornera PLC SE, notas que falta el <strong>puente rojo</strong> entre <code>(+) 24 VDC</code> y el borne <code>COM</code> de <code>OUTPUT EXT</code>. Si el programa activa <code>Y20</code> e <code>Y21</code>, ¿qué ocurrirá físicamente en el banco?</p>
+              <span class="q-pts">2 pts · Automática</span>
+            </div>
+            <div class="opt-list">
+              <label class="opt-label"><input type="radio" name="P06" value="A"> <span><strong>A)</strong> La bomba girará al revés y los sensores leerán corriente negativa.</span></label>
+              <label class="opt-label"><input type="radio" name="P06" value="B"> <span><strong>B)</strong> Los LED indicadores de <code>Y20</code> e <code>Y21</code> encenderán en el PLC, pero ni el relé de marcha del VDF ni la válvula solenoide recibirán 24 VDC porque el común de las salidas queda sin alimentación.</span></label>
+              <label class="opt-label"><input type="radio" name="P06" value="C"> <span><strong>C)</strong> Se producirá un cortocircuito inmediato en el automático general de 220 VAC.</span></label>
+              <label class="opt-label"><input type="radio" name="P06" value="D"> <span><strong>D)</strong> El banco funcionará normalmente porque el cable Verde suple la alimentación positiva de las salidas.</span></label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-section no-print" data-gii-verify-section="S2">Verificar Sección 2</button>
+        </section>
+
+        <!-- SECCIÓN 3: SEGURIDAD Y PROTOCOLO -->
+        <section class="sec-card sec-keep">
+          <div class="sec-header">
+            <h2 class="sec-title">3. Protocolo de Seguridad Eléctrica e Hidráulica (Obligatorio · CE 5.2)</h2>
+            <span class="badge badge-info">Cumplir antes de tocar borneras o energizar</span>
+          </div>
+          <div class="callout callout-danger">
+            <div class="callout-title">Reglas de Seguridad No Negociables en Estaciones de Nivel N1 / N2</div>
+            <ol>
+              <li><strong>Inspección y trazado SIN ENERGÍA:</strong> verifica que el automático general de <code>220 VAC</code> del banco y la alimentación de la maqueta PLC estén <strong>desenergizados</strong> antes de revisar, apretar o comprobar continuidad en borneras.</li>
+              <li><strong>Riesgo de tensión 220 VAC:</strong> el VDF Delta, el motor trifásico de la bomba y la alimentación de potencia del actuador modulante <code>NTE-03ED</code> operan con <code>220 VAC</code>. Nunca abras la tapa del actuador ni manipules bornes <code>L+N+T</code> con energía.</li>
+              <li><strong>Protección hidráulica de la bomba:</strong> comprueba que el estanque principal inferior tenga agua suficiente (sobre el nivel de succión). <strong>Nunca</strong> se debe encender la bomba en seco ni con todas las válvulas de impulsión completamente cerradas.</li>
+              <li><strong>Agua y electricidad separadas:</strong> seca cualquier salpicadura en la mesa antes de energizar y mantén el cable multifilar fuera de zonas húmedas.</li>
+              <li><strong>Autorización docente:</strong> solicita visto bueno del profesor antes de subir el automático y realizar las mediciones en vacío de la Etapa B (en esta Parte 1 <strong>no se opera todavía el lazo PID ni se carga programa nuevo</strong>).</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 4: ACTIVIDAD PRÁCTICA EN ESTACIÓN -->
+        <section class="sec-card print-break-before" data-gii-section="S3">
+          <div class="sec-header">
+            <h2 class="sec-title">4. Actividad Práctica en Banco de Procesos (Reconocimiento, Auditoría y Evidencias)</h2>
+            <span class="badge badge-docente">Revisión docente: P07–P09 (22 pts)</span>
+          </div>
+
+          <!-- ETAPA A: P07 -->
+          <div class="q-item" data-gii-question="P07">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P07</span> <strong>Etapa A · Reconocimiento físico por función en tu estación:</strong> recorre físicamente el banco asignado (<code>N1</code> o <code>N2</code>) sin energía y completa la tabla registrando la función en el lazo, el tipo de señal/energía y un dato real verificado en la placa, cuerpo o ubicación física de cada equipo.</p>
+              <span class="q-pts">8 pts · Docente</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:19%;">Componente físico</th>
+                    <th style="width:20%;">Función en el lazo cerrado</th>
+                    <th style="width:22%;">Energía / señal observada</th>
+                    <th style="width:27%;">Dato real leído en tu estación (modelo, placa, rango o ubicación)</th>
+                    <th style="width:12%;">Estado físico</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Estanque superior y placa deflectora</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_f1" data-extra-field placeholder="Ej. Planta / carga de nivel"></td>
+                    <td><input type="text" class="tbl-input" id="t1_s1" data-extra-field placeholder="Columna de agua (mm)"></td>
+                    <td><input type="text" class="tbl-input" id="t1_d1" data-extra-field placeholder="Ej. Deflector inferior, descarga VM3..."></td>
+                    <td><select class="tbl-input center" id="t1_e1" data-extra-field><option value="">--</option><option value="OK">OK</option><option value="Obs">Obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Bomba centrífuga (PK60)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_f2" data-extra-field placeholder="Impulsión / planta"></td>
+                    <td><input type="text" class="tbl-input" id="t1_s2" data-extra-field placeholder="220 VAC 3Φ desde VDF"></td>
+                    <td><input type="text" class="tbl-input" id="t1_d2" data-extra-field placeholder="Potencia / modelo en placa..."></td>
+                    <td><select class="tbl-input center" id="t1_e2" data-extra-field><option value="">--</option><option value="OK">OK</option><option value="Obs">Obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Variador de Frecuencia (Delta VFD-EL)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_f3" data-extra-field placeholder="Actuador lineal velocidad"></td>
+                    <td><input type="text" class="tbl-input" id="t1_s3" data-extra-field placeholder="220V 1Φ→3Φ, Y20, 4–20 mA"></td>
+                    <td><input type="text" class="tbl-input" id="t1_d3" data-extra-field placeholder="Modelo exacto / ubicación tablero..."></td>
+                    <td><select class="tbl-input center" id="t1_e3" data-extra-field><option value="">--</option><option value="OK">OK</option><option value="Obs">Obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Sensor de Nivel (BUS002C)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_f4" data-extra-field placeholder="Sensor / transmisor PV"></td>
+                    <td><input type="text" class="tbl-input" id="t1_s4" data-extra-field placeholder="24 VDC · 4–20 mA"></td>
+                    <td><input type="text" class="tbl-input" id="t1_d4" data-extra-field placeholder="Ubicación superior / modelo..."></td>
+                    <td><select class="tbl-input center" id="t1_e4" data-extra-field><option value="">--</option><option value="OK">OK</option><option value="Obs">Obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>5. Sensor de Presión (BSP0015)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_f5" data-extra-field placeholder="Sensor / transmisor"></td>
+                    <td><input type="text" class="tbl-input" id="t1_s5" data-extra-field placeholder="24 VDC · 4–20 mA"></td>
+                    <td><input type="text" class="tbl-input" id="t1_d5" data-extra-field placeholder="Pinout / display / rango..."></td>
+                    <td><select class="tbl-input center" id="t1_e5" data-extra-field><option value="">--</option><option value="OK">OK</option><option value="Obs">Obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>6. Caudalímetro (IFM SM7100)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_f6" data-extra-field placeholder="Sensor / transmisor"></td>
+                    <td><input type="text" class="tbl-input" id="t1_s6" data-extra-field placeholder="24 VDC · 4–20 mA"></td>
+                    <td><input type="text" class="tbl-input" id="t1_d6" data-extra-field placeholder="Sentido flecha flujo / display..."></td>
+                    <td><select class="tbl-input center" id="t1_e6" data-extra-field><option value="">--</option><option value="OK">OK</option><option value="Obs">Obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>7. Válvula Solenoide (VM2)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_f7" data-extra-field placeholder="Actuador ON-OFF"></td>
+                    <td><input type="text" class="tbl-input" id="t1_s7" data-extra-field placeholder="24 VDC NC vía relé Y21"></td>
+                    <td><input type="text" class="tbl-input" id="t1_d7" data-extra-field placeholder="Código bobina / rama inferior..."></td>
+                    <td><select class="tbl-input center" id="t1_e7" data-extra-field><option value="">--</option><option value="OK">OK</option><option value="Obs">Obs.</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><strong>8. Válvula Proporcional (VM1 · NTE-03ED)</strong></td>
+                    <td><input type="text" class="tbl-input" id="t1_f8" data-extra-field placeholder="Actuador lineal apertura"></td>
+                    <td><input type="text" class="tbl-input" id="t1_s8" data-extra-field placeholder="220 VAC + SP/PV 4–20 mA"></td>
+                    <td><input type="text" class="tbl-input" id="t1_d8" data-extra-field placeholder="Indicador de posición / rama sup..."></td>
+                    <td><select class="tbl-input center" id="t1_e8" data-extra-field><option value="">--</option><option value="OK">OK</option><option value="Obs">Obs.</option></select></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <textarea id="P07_obs" name="P07" placeholder="Observaciones generales del recorrido físico (nivel de agua en estanque principal, posición de válvula manual VM3, estado de protecciones 220 VAC y relés de interfaz en el tablero)..."></textarea>
+          </div>
+
+          <!-- ETAPA B: P08 -->
+          <div class="q-item" data-gii-question="P08">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P08</span> <strong>Etapa B · Auditoría de conexionado (18 hilos) y comprobación eléctrica supervisada:</strong> con el sistema <strong>desenergizado</strong>, audita cada par del cable multifilar entre la bornera del banco y la maqueta PLC SE (comprueba apriete, rotulación y correspondencia). Luego, <strong>solo con visto bueno del docente</strong>, energiza la alimentación de control y registra las lecturas en reposo.</p>
+              <span class="q-pts">8 pts · Docente</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:19%;">Par / Señal</th>
+                    <th style="width:18%;">Borne Banco</th>
+                    <th style="width:16%;">Hilos esperados</th>
+                    <th style="width:17%;">Borne PLC SE</th>
+                    <th style="width:14%;">Verificado</th>
+                    <th style="width:16%;">Hallazgo / Apriete</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Energía 24 VDC</strong></td>
+                    <td style="text-align:center;">24 VDC (+) / (−)</td>
+                    <td style="text-align:center;"><code>5</code> / <code>Verde</code></td>
+                    <td style="text-align:center;">(+)24V / (−)0V</td>
+                    <td><select class="tbl-input center" id="t2_v1" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h1" data-extra-field placeholder="OK / detalle..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Puente OUTPUT EXT</strong></td>
+                    <td style="text-align:center;"><em>(En maqueta PLC)</em></td>
+                    <td style="text-align:center;"><span class="wire-tag red">Puente rojo</span></td>
+                    <td style="text-align:center;">+24V → COM</td>
+                    <td><select class="tbl-input center" id="t2_v2" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h2" data-extra-field placeholder="Presente / OK..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Marcha VDF</strong></td>
+                    <td style="text-align:center;">MARCHA VDF (+)/(−)</td>
+                    <td style="text-align:center;"><code>11</code> / <code>COM1</code></td>
+                    <td style="text-align:center;">Y20 / (−)0V</td>
+                    <td><select class="tbl-input center" id="t2_v3" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h3" data-extra-field placeholder="OK / detalle..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Solenoide VM2</strong></td>
+                    <td style="text-align:center;">SOLENOIDE (+)/(−)</td>
+                    <td style="text-align:center;"><code>10</code> / <code>COM2</code></td>
+                    <td style="text-align:center;">Y21 / (−)0V</td>
+                    <td><select class="tbl-input center" id="t2_v4" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h4" data-extra-field placeholder="OK / detalle..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sensor de Nivel</strong></td>
+                    <td style="text-align:center;">NIVEL (+)/(−)</td>
+                    <td style="text-align:center;"><code>4</code> / <code>COM6</code></td>
+                    <td style="text-align:center;">V1+ / COM1</td>
+                    <td><select class="tbl-input center" id="t2_v5" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h5" data-extra-field placeholder="Puente V1+↔I1+..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sensor de Presión</strong></td>
+                    <td style="text-align:center;">PRESIÓN (+)/(−)</td>
+                    <td style="text-align:center;"><code>7</code> / <code>COM7</code></td>
+                    <td style="text-align:center;">V2+ / COM2</td>
+                    <td><select class="tbl-input center" id="t2_v6" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h6" data-extra-field placeholder="Puente V2+↔I2+..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sensor de Caudal</strong></td>
+                    <td style="text-align:center;">CAUDAL (+)/(−)</td>
+                    <td style="text-align:center;"><code>8</code> / <code>COM8</code></td>
+                    <td style="text-align:center;">V3+ / COM3</td>
+                    <td><select class="tbl-input center" id="t2_v7" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h7" data-extra-field placeholder="Puente V3+↔I3+..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Actuador PV</strong></td>
+                    <td style="text-align:center;">ACTUADOR PV (+)/(−)</td>
+                    <td style="text-align:center;"><code>3</code> / <code>COM3</code></td>
+                    <td style="text-align:center;">V4+ / COM4</td>
+                    <td><select class="tbl-input center" id="t2_v8" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h8" data-extra-field placeholder="Puente V4+↔I4+..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Actuador SP</strong></td>
+                    <td style="text-align:center;">ACTUADOR SP (+)/(−)</td>
+                    <td style="text-align:center;"><code>12</code> / <code>COM4</code></td>
+                    <td style="text-align:center;">I5+ / COM5</td>
+                    <td><select class="tbl-input center" id="t2_v9" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h9" data-extra-field placeholder="OK / detalle..."></td>
+                  </tr>
+                  <tr>
+                    <td><strong>VDF SP</strong></td>
+                    <td style="text-align:center;">VDF SP (+)/(−)</td>
+                    <td style="text-align:center;"><code>9</code> / <code>COM5</code></td>
+                    <td style="text-align:center;">I6+ / COM6</td>
+                    <td><select class="tbl-input center" id="t2_v10" data-extra-field><option value="">--</option><option value="Conforme">Conforme</option><option value="Corregido">Corregido</option><option value="Pendiente">Pendiente</option></select></td>
+                    <td><input type="text" class="tbl-input" id="t2_h10" data-extra-field placeholder="OK / detalle..."></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pred-grid" style="margin-bottom:10px;">
+              <div class="field-group">
+                <label for="med_24v">Tensión medida en bornera 24 VDC del banco (V)</label>
+                <input type="text" id="med_24v" data-extra-field placeholder="Ej. 24,1 V DC (con visto bueno docente)">
+              </div>
+              <div class="field-group">
+                <label for="med_displays">Lecturas en reposo (BSP0015 bar / SM7100 L/min)</label>
+                <input type="text" id="med_displays" data-extra-field placeholder="Ej. Presión 0,00 bar · Caudal 0,0 L/min">
+              </div>
+              <div class="field-group">
+                <label for="med_vfd_p">Parámetros leídos en VDF Delta (<code>02.00</code> y <code>02.01</code>)</label>
+                <input type="text" id="med_vfd_p" data-extra-field placeholder="Ej. 02.00 = 2 (ACI) · 02.01 = 1 (Externos)">
+              </div>
+              <div class="field-group">
+                <label for="med_docente">Visto bueno docente antes de energizar (Iniciales / hora)</label>
+                <input type="text" id="med_docente" data-extra-field placeholder="Registro de autorización docente">
+              </div>
+            </div>
+            <textarea id="P08_resumen" name="P08" placeholder="Explica qué comprobaciones eléctricas realizaste antes y después de energizar, si detectaste algún conductor flojo o diferente a la tabla y cómo verificaste que el banco quedó listo y seguro..."></textarea>
+          </div>
+
+          <!-- ETAPA C: P09 EVIDENCIAS FOTOGRÁFICAS -->
+          <div class="q-item" data-gii-question="P09">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P09</span> <strong>Etapa C · Evidencias fotográficas verificables:</strong> adjunta las 2 fotografías exigidas de tu estación real y redacta la explicación técnica de lo que se observa en cada una (una fotografía sin explicación no acredita comprensión).</p>
+              <span class="q-pts">6 pts · Docente</span>
+            </div>
+            <div class="photo-grid">
+              <div class="photo-card">
+                <h4>Fotografía 1 · Reconocimiento general del Banco de Procesos</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> vista clara del banco asignado (<code>N1</code>/<code>N2</code>) donde se distingan estanque superior con sensor <code>BUS002C</code>, rama de válvulas (<code>VM1</code>/<code>VM2</code>), sensores de presión/caudal y tablero del VDF.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto1_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto1')">Quitar</button>
+                </div>
+                <div class="photo-preview-box" id="foto1_box">
+                  <div class="photo-placeholder">Sin fotografía cargada todavía.</div>
+                </div>
+                <div class="photo-status" id="foto1_status">Estado: sin archivo seleccionado</div>
+                <label for="foto1_desc" style="display:block;font-size:12.5px;font-weight:700;color:#0F2D52;margin:8px 0 4px 0;">Explicación técnica de Fotografía 1:</label>
+                <textarea id="foto1_desc" name="P09_f1" data-extra-field placeholder="Describe qué elementos se observan en tu foto y clasifícalos por función (planta, sensores, actuadores ON-OFF/lineales)..."></textarea>
+              </div>
+
+              <div class="photo-card">
+                <h4>Fotografía 2 · Detalle de bornera auditada (Banco o PLC SE)</h4>
+                <div class="photo-req"><strong>Qué debe verse:</strong> primer plano nítido de la bornera auditada mostrando rotulación de conductores, canales analógicos (<code>V1+–I6+</code>) o el puente rojo <code>+24V → COM</code> en <code>OUTPUT EXT</code>.</div>
+                <div class="photo-controls no-print">
+                  <input type="file" id="foto2_input" accept="image/*">
+                  <button type="button" class="btn btn-light" onclick="removePhoto('foto2')">Quitar</button>
+                </div>
+                <div class="photo-preview-box" id="foto2_box">
+                  <div class="photo-placeholder">Sin fotografía cargada todavía.</div>
+                </div>
+                <div class="photo-status" id="foto2_status">Estado: sin archivo seleccionado</div>
+                <label for="foto2_desc" style="display:block;font-size:12.5px;font-weight:700;color:#0F2D52;margin:8px 0 4px 0;">Explicación técnica de Fotografía 2:</label>
+                <textarea id="foto2_desc" name="P09_f2" data-extra-field placeholder="Explica qué bornes, conductores y puente se verificaron en la imagen y qué señala que el cableado está conforme..."></textarea>
+              </div>
+            </div>
+            <input type="hidden" id="P09_tracker" name="P09" value="">
+          </div>
+        </section>
+
+        <!-- SECCIÓN 5: ANÁLISIS TÉCNICO Y DIAGNÓSTICO -->
+        <section class="sec-card" data-gii-section="S4">
+          <div class="sec-header">
+            <h2 class="sec-title">5. Análisis Técnico, Diagnóstico de Conexionado y Puente hacia la Parte 2</h2>
+            <span class="badge badge-docente">Revisión docente / asistida: P10–P11 (8 pts)</span>
+          </div>
+
+          <div class="q-item" data-gii-question="P10">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P10</span> <strong>Caso de diagnóstico de cableado:</strong> Al conectar el cable multifilar de 18 hilos entre el banco y la maqueta PLC SE, un técnico comete dos errores simultáneos: <strong>(1)</strong> intercambia el hilo <code>4</code> (<code>Sensor de nivel +</code>) con el hilo <code>8</code> (<code>Sensor de caudal +</code>) en la bornera del PLC; y <strong>(2)</strong> deja desconectado el hilo <code>COM4</code> (<code>Actuador SP −</code>). Analiza y fundamenta:<br>
+              a) ¿Qué variable errónea recibirá el lazo de nivel en <code>V1+</code> y qué riesgo físico puede ocurrir en el estanque superior si el controlador intenta mantener el nivel?<br>
+              b) ¿Cómo reaccionará la válvula modulante <code>VM1</code> al quedar abierto el retorno <code>COM4</code> de <code>I5+ / COM5</code>?<br>
+              c) ¿Qué secuencia segura paso a paso seguirías para detectar y corregir ambas fallas?</p>
+              <span class="q-pts">4 pts · Análisis</span>
+            </div>
+            <textarea id="P10" name="P10" placeholder="Responde ordenadamente los puntos a), b) y c) con precisión técnica..."></textarea>
+          </div>
+
+          <div class="q-item" data-gii-question="P11">
+            <div class="q-head">
+              <p class="q-prompt"><span class="q-code">P11</span> <strong>Síntesis integradora (Puente hacia la Parte 2 · Programa Demo PID + HMI):</strong> En la próxima sesión cargarás un programa demo de control PID de nivel y variarás <code>Kp</code>, <code>Ti</code> y <code>Td</code> desde la pantalla HMI. Usando el hardware que verificaste hoy, explica:<br>
+              a) ¿Qué sensor y canal del PLC entregan la Variable de Proceso (<code>PV</code>) de nivel?<br>
+              b) ¿Qué dos opciones de Variable Manipulada (<code>MV</code>) lineal existen en el banco (indica equipo y canal <code>I5+</code> o <code>I6+</code>) y qué salida digital habilita la bomba?<br>
+              c) ¿Cómo generarás una perturbación controlada en la planta para observar la respuesta del PID y qué 2 condiciones de seguridad debes revisar antes de poner el sistema en marcha?</p>
+              <span class="q-pts">4 pts · Comunicación</span>
+            </div>
+            <textarea id="P11" name="P11" placeholder="Redacta una síntesis clara conectando los canales reales verificados hoy con el futuro lazo PID de la Parte 2..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 6: AUTOEVALUACIÓN METACOGNITIVA -->
+        <section class="sec-card">
+          <div class="sec-header">
+            <h2 class="sec-title">6. Autoevaluación Metacognitiva del Aprendizaje</h2>
+            <span class="badge badge-formativa">Formativa · No afecta puntaje</span>
+          </div>
+          <p style="font-size:13.5px;color:#475569;">Marca con honestidad tu nivel de logro actual. Reconocer que necesitaste ayuda no descuenta puntaje: permite orientar el apoyo antes de la Parte 2.</p>
+          <div class="table-wrap">
+            <table class="auto-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Afirmación observable</th>
+                  <th>Sí</th>
+                  <th>Con ayuda</th>
+                  <th>Todavía no</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Puedo localizar en el banco físico la planta hidráulica, los 3 transmisores 4–20 mA, los actuadores ON-OFF/lineales y los relés del tablero.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_1" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Puedo explicar la diferencia entre un actuador ON-OFF (solenoide VM2) y un actuador lineal (VDF Delta o válvula proporcional VM1).</td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_2" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Puedo seguir un conductor del cable de 18 hilos desde la bornera del banco hasta el borne exacto de la maqueta PLC Delta SE.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_3" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Puedo calcular la corriente 4–20 mA o la magnitud física correspondiente de un sensor del banco usando escalamiento lineal.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_4" value="Todavia no" data-extra-field></td>
+                </tr>
+                <tr>
+                  <td>Comprendo los protocolos de seguridad eléctrica (220 VAC / 24 VDC) e hidráulica necesarios antes de operar la planta en la Parte 2.</td>
+                  <td class="radio-cell"><input type="radio" name="auto_5" value="Si" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_5" value="Con ayuda" data-extra-field></td>
+                  <td class="radio-cell"><input type="radio" name="auto_5" value="Todavia no" data-extra-field></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="field-group" style="margin-top:10px;">
+            <label for="auto_reflexion">Reflexión breve: ¿qué comprendiste mejor hoy, qué apoyo necesitaste y qué debes repasar antes de la Parte 2?</label>
+            <textarea id="auto_reflexion" data-extra-field placeholder="Escribe brevemente tu balance personal de la sesión..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 7: EVALUACIÓN Y ENTREGA -->
+        <section class="sec-card sec-keep">
+          <div class="sec-header">
+            <h2 class="sec-title">7. Resumen de Criterios de Evaluación e Instrucciones de Entrega</h2>
+            <span class="badge badge-info">Puntaje total: 48 puntos</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ítems</th>
+                  <th>Dimensión / Foco evaluativo</th>
+                  <th>Modalidad de corrección</th>
+                  <th>Puntaje</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center;"><strong>P01 – P04</strong></td>
+                  <td>Comprensión funcional del banco (lazo cerrado, ON-OFF vs lineal, VDF, sensores 4–20 mA)</td>
+                  <td style="text-align:center;">Automática (GIIEngine) + validación docente</td>
+                  <td style="text-align:center;"><strong>8 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P05a – P05d, P06</strong></td>
+                  <td>Mapeo de borneras (18 hilos), escalamiento lineal 4–20 mA y rol del puente +24V → COM</td>
+                  <td style="text-align:center;">Automática (GIIEngine) + validación docente</td>
+                  <td style="text-align:center;"><strong>10 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P07 – P08</strong></td>
+                  <td>Reconocimiento físico por función (Tabla 1) y auditoría de cableado + mediciones supervisadas (Tabla 2)</td>
+                  <td style="text-align:center;">Revisión docente en taller e informe</td>
+                  <td style="text-align:center;"><strong>16 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P09</strong></td>
+                  <td>2 evidencias fotográficas nítidas y pertinentes con explicación técnica contextualizada</td>
+                  <td style="text-align:center;">Revisión docente</td>
+                  <td style="text-align:center;"><strong>6 pts</strong></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;"><strong>P10 – P11</strong></td>
+                  <td>Diagnóstico de fallas de cableado y síntesis de enlace hacia el lazo PID en HMI (Parte 2)</td>
+                  <td style="text-align:center;">Asistida / revisión docente</td>
+                  <td style="text-align:center;"><strong>8 pts</strong></td>
+                </tr>
+                <tr class="row-group">
+                  <td colspan="3" style="text-align:right;">PUNTAJE MÁXIMO TOTAL DEL INSTRUMENTO G-M9-N1 (Porcentaje de logro = 100 × puntos obtenidos / puntos máximos aplicables)</td>
+                  <td style="text-align:center;"><strong>48 pts</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <div class="callout-title">Cómo guardar, respaldar y entregar tu Guía GII</div>
+            <ul>
+              <li><strong>Autoguardado local:</strong> tus respuestas se guardan automáticamente en este navegador y tus fotografías en <code>IndexedDB</code>. Cerrar la pestaña <strong>no envía</strong> el trabajo al profesor.</li>
+              <li><strong>Respaldo <code>.json</code>:</strong> antes de cambiar de computador o al terminar la clase, pulsa <strong>Respaldo .json</strong> para descargar un archivo completo con tus respuestas, tablas y fotografías; podrás recuperarlo luego con <strong>Restaurar</strong>.</li>
+              <li><strong>Entrega PDF:</strong> cuando todas tus respuestas y fotos estén listas, pulsa <strong>Imprimir / PDF</strong>, elige <em>Guardar como PDF</em> y verifica que todas las respuestas en azul oscuro, tablas y fotografías aparezcan completas antes de entregar.</li>
+            </ul>
+          </div>
+
+          <div class="summary-bar" data-gii-summary>Completa las secciones y presiona "Verificar todo" para revisar tus preguntas objetivas.</div>
+        </section>
+
+      </form>
+
+      <footer class="doc-footer">
+        Colegio Industrial Las Nieves (CILAN) · Especialidad de Electrónica · Módulo Nº 9: Automatización Industrial (4° D · 2027) · Instrumento <strong>G-M9-N1 v1.0</strong> (Parte 1 de 3)
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox para ampliación de imágenes y evidencias -->
+  <div class="lightbox no-print" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar imagen">&times;</button>
+    <img id="lightboxImg" src="" alt="Vista ampliada">
+  </div>
+
+  <script src="gii-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GUIDE_ID = 'G-M9-N1';
+      const GUIDE_VERSION = 1;
+      const EXTRA_KEY = 'gii-extra:' + GUIDE_ID + ':v' + GUIDE_VERSION;
+      const DB_NAME = 'GII_PHOTOS_' + GUIDE_ID;
+      const STORE_NAME = 'photos';
+      const saveStateEl = document.getElementById('saveState');
+
+      // 1. Motor de retroalimentación formativa GIIEngine
+      const motor = GIIEngine.init({
+        guideId: GUIDE_ID,
+        guideVersion: GUIDE_VERSION,
+        form: '#giiForm',
+        autoSave: true,
+        autoInjectFeedback: true,
+        answerRevealDefault: false,
+        questions: {
+          P01: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Recuerda: el sensor mide la variable de proceso (nivel), el actuador modifica el caudal de entrada y la válvula manual de descarga altera el proceso desde fuera.',
+              'El Balluff BUS002C mide nivel (sensor), el VDF+bomba o VM1/VM2 regulan la entrada (actuadores) y VM3 introduce la perturbación.'
+            ],
+            feedback: {
+              correct: 'Correcto. Identificaste con exactitud sensor (BUS002C), actuadores (VDF+bomba / VM1 / VM2) y perturbación externa (VM3).'
+            }
+          },
+          P02: {
+            type: 'choice',
+            answer: 'C',
+            hints: [
+              'Revisa la sección de Actuadores: una válvula solenoide solo tiene dos estados (abierta o cerrada), mientras una modulante regula continuamente entre 0% y 100%.',
+              'VM2 usa bobina 24 VDC (ON-OFF desde Y21); VM1 usa potencia 220 VAC con comando proporcional 4–20 mA (ACTUADOR SP) y retorno 4–20 mA (ACTUADOR PV).'
+            ],
+            feedback: {
+              correct: 'Correcto. Distinguiste claramente el actuador ON-OFF (VM2) del actuador lineal proporcional con realimentación de posición (VM1).'
+            }
+          },
+          P03: {
+            type: 'choice',
+            answer: 'C',
+            hints: [
+              'Amplía la Figura 3 y busca qué número de 02.00 corresponde a 4–20 mA desde ACI y qué valores de 02.01 habilitan terminales externos.',
+              'En el VDF Delta EL, 02.00 = 2 selecciona corriente 4–20 mA (ACI) y 02.01 = 1 ó 2 selecciona marcha por terminales externos.'
+            ],
+            feedback: {
+              correct: 'Correcto. Con 02.00 = 2 (ACI 4–20 mA) y 02.01 = 1 ó 2 (terminales externos), el VDF obedece tanto a Y20 como a I6+ del PLC.'
+            }
+          },
+          P04: {
+            type: 'multiselect',
+            answer: ['a', 'b', 'c'],
+            hints: [
+              'Revisa con qué tensión se alimentan los tres transmisores y si el bus RS-485 está cableado en el multifilar de 18 hilos.',
+              'Las opciones a), b) y c) corresponden a los manuales de BUS002C, SM7100 y BSP0015; la opción d) es falsa porque los sensores operan en 24 VDC y 4–20 mA (no 220 VAC ni RS-485).'
+            ],
+            feedback: {
+              correct: 'Correcto. Verificaste las especificaciones de los tres transmisores y descartaste la afirmación errónea sobre 220 VAC y RS-485.'
+            }
+          },
+          P05a: {
+            type: 'choice',
+            answer: 'A',
+            hints: [
+              'Busca la fila "Sensor de Nivel (+)" en la Tabla Maestra de Conexionado o en la Figura 7.',
+              'El sensor de nivel llega a la primera entrada analógica del módulo DVP-06XA-S (V1+) mediante el conductor número 4.'
+            ],
+            feedback: {
+              correct: 'Correcto. Sensor de Nivel (+) conecta a V1+ mediante el cable 4 (y su retorno COM6 va a COM1).'
+            }
+          },
+          P05b: {
+            type: 'choice',
+            answer: 'C',
+            hints: [
+              'VDF SP es una salida analógica desde el PLC (canales 5 ó 6 del DVP-06XA-S), no una entrada.',
+              'Canal 5 (I5+) comanda Actuador SP (cable 12); Canal 6 (I6+) comanda VDF SP (cable 9).'
+            ],
+            feedback: {
+              correct: 'Correcto. La consigna de frecuencia VDF SP sale desde I6+ por el cable 9 (retorno COM5 a COM6).'
+            }
+          },
+          P05c: {
+            type: 'number',
+            answer: 12,
+            tolerance: 0.2,
+            units: ['mA', 'ma'],
+            hints: [
+              'Usa la fórmula I = 4 mA + (Porcentaje / 100) × 16 mA. El tramo completo de 4 a 20 mA tiene una amplitud de 16 mA.',
+              'Para el 50%: I = 4 + 0,5 × 16 = 4 + 8 = 12 mA.'
+            ],
+            feedback: {
+              correct: 'Correcto. Al 50% del rango útil (120 mm), el transmisor entrega 12,0 mA.'
+            }
+          },
+          P05d: {
+            type: 'number',
+            answer: 2.0,
+            tolerance: 0.1,
+            units: ['bar', 'BAR', 'Bar'],
+            hints: [
+              'Usa Magnitud = (5 bar / 16 mA) × (I − 4 mA). Primero resta los 4 mA del cero vivo: 10,4 − 4 = 6,4 mA.',
+              'Luego calcula (5 / 16) × 6,4 = 32 / 16 = 2,0 bar.'
+            ],
+            feedback: {
+              correct: 'Correcto. 10,4 mA equivalen al 40% del rango 0–5 bar, es decir, exactamente 2,0 bar.'
+            }
+          },
+          P06: {
+            type: 'choice',
+            answer: 'B',
+            hints: [
+              'Observa en la Figura 7 el puente rojo que une (+) 24 VDC con el borne COM de OUTPUT EXT.',
+              'Sin +24 VDC en COM, las salidas Y20 y Y21 no tienen voltaje que entregar hacia las bobinas de los relés del banco.'
+            ],
+            feedback: {
+              correct: 'Correcto. Sin el puente rojo +24 V → COM en OUTPUT EXT, las salidas Y20 y Y21 no energizan los relés de marcha VDF ni solenoide.'
+            }
+          },
+          P07: { type: 'manual' },
+          P08: { type: 'manual' },
+          P09: { type: 'manual' },
+          P10: { type: 'manual' },
+          P11: { type: 'manual' }
+        }
+      });
+
+      // 2. Persistencia de campos adicionales (identificación, tablas, autoevaluación)
+      function getExtraControls() {
+        return Array.from(document.querySelectorAll('[data-extra-field]'));
+      }
+
+      function serializeExtra() {
+        const data = {};
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio') {
+            if (el.checked) data['radio:' + el.name] = el.value;
+          } else if (el.type === 'checkbox') {
+            data[el.id] = el.checked;
+          } else {
+            data[el.id] = el.value;
+          }
+        });
+        return data;
+      }
+
+      function hydrateExtra(data) {
+        if (!data || typeof data !== 'object') return;
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio') {
+            el.checked = data['radio:' + el.name] === el.value;
+          } else if (el.type === 'checkbox') {
+            el.checked = Boolean(data[el.id]);
+          } else if (el.id in data) {
+            el.value = data[el.id];
+          }
+        });
+        syncP09Tracker();
+      }
+
+      function saveExtraLocal() {
+        try {
+          localStorage.setItem(EXTRA_KEY, JSON.stringify(serializeExtra()));
+          if (saveStateEl) saveStateEl.textContent = 'Guardado localmente (' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) + ')';
+        } catch (_) {
+          if (saveStateEl) saveStateEl.textContent = 'Aviso: almacenamiento local lleno';
+        }
+      }
+
+      function loadExtraLocal() {
+        try {
+          const raw = localStorage.getItem(EXTRA_KEY);
+          if (raw) hydrateExtra(JSON.parse(raw));
+        } catch (_) {}
+      }
+
+      getExtraControls().forEach(el => {
+        const evt = (el.tagName === 'SELECT' || el.type === 'radio' || el.type === 'checkbox') ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          syncP09Tracker();
+          saveExtraLocal();
+        });
+      });
+
+      // 3. Almacenamiento de fotografías en IndexedDB + compresión controlada
+      const photoMemory = { foto1: null, foto2: null };
+
+      function syncP09Tracker() {
+        const tr = document.getElementById('P09_tracker');
+        if (!tr) return;
+        const d1 = (document.getElementById('foto1_desc').value || '').trim();
+        const d2 = (document.getElementById('foto2_desc').value || '').trim();
+        const hasAny = Boolean(photoMemory.foto1 || photoMemory.foto2 || d1 || d2);
+        tr.value = hasAny ? 'evidencia_registrada' : '';
+        if (motor && typeof motor.refresh === 'function') motor.refresh();
+      }
+
+      function openPhotoDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function savePhotoDB(key, payload) {
+        try {
+          const db = await openPhotoDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            if (payload) tx.objectStore(STORE_NAME).put(payload, key);
+            else tx.objectStore(STORE_NAME).delete(key);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadPhotoDB(key) {
+        try {
+          const db = await openPhotoDB();
+          const val = await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return val;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Imagen no válida'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round(h * (maxWidth / w));
+                w = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve({ name: file.name, dataUrl: canvas.toDataURL('image/jpeg', quality), savedAt: new Date().toISOString() });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderPhoto(key, payload, persisted) {
+        const box = document.getElementById(key + '_box');
+        const status = document.getElementById(key + '_status');
+        if (!box || !status) return;
+        box.innerHTML = '';
+        if (payload && payload.dataUrl) {
+          const img = document.createElement('img');
+          img.src = payload.dataUrl;
+          img.alt = 'Evidencia ' + key + ' (' + (payload.name || 'imagen') + ')';
+          img.title = 'Clic o toque para ampliar';
+          img.addEventListener('click', () => openLightbox(payload.dataUrl));
+          box.appendChild(img);
+          status.style.color = persisted ? '#0F766E' : '#B45309';
+          status.textContent = persisted
+            ? 'Almacenada localmente e incluida en respaldo .json (' + (payload.name || 'imagen') + ')'
+            : 'Cargada solo en esta sesión (descarga respaldo .json para conservarla)';
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'photo-placeholder';
+          ph.textContent = 'Sin fotografía cargada todavía.';
+          box.appendChild(ph);
+          status.style.color = '#64748B';
+          status.textContent = 'Estado: sin archivo seleccionado';
+        }
+        syncP09Tracker();
+      }
+
+      ['foto1', 'foto2'].forEach(key => {
+        const input = document.getElementById(key + '_input');
+        if (!input) return;
+        input.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const payload = await compressImageFile(file);
+            photoMemory[key] = payload;
+            const ok = await savePhotoDB(key, payload);
+            renderPhoto(key, payload, ok);
+            saveExtraLocal();
+          } catch (err) {
+            alert('No fue posible procesar la fotografía: ' + err.message);
+          }
+        });
+      });
+
+      window.removePhoto = async function (key) {
+        if (!photoMemory[key]) return;
+        if (!confirm('¿Seguro que deseas quitar esta fotografía?')) return;
+        photoMemory[key] = null;
+        await savePhotoDB(key, null);
+        const inp = document.getElementById(key + '_input');
+        if (inp) inp.value = '';
+        renderPhoto(key, null, false);
+      };
+
+      loadExtraLocal();
+      (async () => {
+        for (const key of ['foto1', 'foto2']) {
+          const saved = await loadPhotoDB(key);
+          if (saved) {
+            photoMemory[key] = saved;
+            renderPhoto(key, saved, true);
+          }
+        }
+      })();
+
+      // 4. Lightbox para todas las imágenes técnicas y fotos
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        lightbox.classList.add('open');
+      }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+      document.querySelectorAll('.zoomable-img').forEach(img => {
+        img.title = 'Clic o toque para ampliar';
+        img.addEventListener('click', () => openLightbox(img.src));
+      });
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+      // 5. Botones de barra superior
+      document.getElementById('manualSaveBtn').addEventListener('click', () => {
+        motor.saveLocal();
+        saveExtraLocal();
+      });
+
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        const bundle = {
+          format: 'GII-FULL-BACKUP-v1',
+          instrumento_id: GUIDE_ID,
+          version: GUIDE_VERSION,
+          exportedAt: new Date().toISOString(),
+          giiState: motor.exportState(),
+          extraFields: serializeExtra(),
+          photos: { foto1: photoMemory.foto1, foto2: photoMemory.foto2 }
+        };
+        const nombreEst = (document.getElementById('est_nombre1').value || 'Dupla_Nivel').trim().replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ_-]+/g, '_');
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Respaldo_' + GUIDE_ID + '_' + nombreEst + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        if (saveStateEl) saveStateEl.textContent = 'Respaldo .json descargado';
+      });
+
+      const restoreFile = document.getElementById('restoreFile');
+      document.getElementById('restoreBtn').addEventListener('click', () => restoreFile.click());
+      restoreFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!confirm('Restaurar un respaldo reemplazará tus respuestas y fotografías actuales. ¿Deseas continuar?')) {
+          restoreFile.value = '';
+          return;
+        }
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (parsed.format === 'GII-FULL-BACKUP-v1') {
+            if (parsed.instrumento_id !== GUIDE_ID || parsed.version !== GUIDE_VERSION) {
+              throw new Error('Este respaldo pertenece a otra guía o versión (' + parsed.instrumento_id + ').');
+            }
+            if (parsed.giiState) {
+              motor.state = parsed.giiState;
+              motor.hydrateAnswers(parsed.giiState.answers || {});
+              motor.refresh();
+              motor.saveLocal();
+            }
+            if (parsed.extraFields) {
+              hydrateExtra(parsed.extraFields);
+              saveExtraLocal();
+            }
+            if (parsed.photos) {
+              for (const key of ['foto1', 'foto2']) {
+                photoMemory[key] = parsed.photos[key] || null;
+                const ok = await savePhotoDB(key, photoMemory[key]);
+                renderPhoto(key, photoMemory[key], ok);
+              }
+            }
+            if (saveStateEl) saveStateEl.textContent = 'Respaldo completo restaurado';
+          } else {
+            await motor.restoreBackupFile(file);
+          }
+        } catch (err) {
+          alert('No fue posible restaurar el respaldo: ' + err.message);
+        } finally {
+          restoreFile.value = '';
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', async () => {
+        if (!confirm('Se borrarán todas tus respuestas, tablas y fotografías guardadas en esta guía. ¿Confirmas que deseas limpiar todo?')) return;
+        motor.reset();
+        try { localStorage.removeItem(EXTRA_KEY); } catch (_) {}
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+          else if (el.id === 'est_curso') el.value = '4° D';
+          else el.value = '';
+        });
+        for (const key of ['foto1', 'foto2']) {
+          photoMemory[key] = null;
+          await savePhotoDB(key, null);
+          const inp = document.getElementById(key + '_input');
+          if (inp) inp.value = '';
+          renderPhoto(key, null, false);
+        }
+        syncP09Tracker();
+        if (saveStateEl) saveStateEl.textContent = 'Formulario limpiado';
+      });
+
+      // Preparación de impresión completa (incluyendo controles extra)
+      function injectExtraPrintValues() {
+        document.querySelectorAll('.extra-print-mirror').forEach(n => n.remove());
+        getExtraControls().forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') return;
+          if (el.closest('[data-gii-question]') && el.name && el.name.startsWith('P')) return;
+          const mirror = document.createElement('div');
+          mirror.className = 'gii-print-value extra-print-mirror';
+          let val = el.value || '';
+          if (el.tagName === 'SELECT' && el.selectedIndex >= 0) {
+            val = el.value ? el.options[el.selectedIndex].text : '';
+          }
+          mirror.textContent = val || '—';
+          mirror.style.display = 'none';
+          el.classList.add('no-print');
+          el.insertAdjacentElement('afterend', mirror);
+        });
+      }
+
+      function removeExtraPrintValues() {
+        document.querySelectorAll('.extra-print-mirror').forEach(n => n.remove());
+        getExtraControls().forEach(el => el.classList.remove('no-print'));
+      }
+
+      window.addEventListener('beforeprint', () => {
+        motor.preparePrintValues();
+        injectExtraPrintValues();
+      });
+      window.addEventListener('afterprint', () => {
+        motor.removePrintValues();
+        removeExtraPrintValues();
+      });
+      document.getElementById('printBtn').addEventListener('click', () => {
+        motor.preparePrintValues();
+        injectExtraPrintValues();
+        window.print();
+        setTimeout(() => {
+          motor.removePrintValues();
+          removeExtraPrintValues();
+        }, 500);
+      });
+    })();
+  </script>
+</body>
+</html>

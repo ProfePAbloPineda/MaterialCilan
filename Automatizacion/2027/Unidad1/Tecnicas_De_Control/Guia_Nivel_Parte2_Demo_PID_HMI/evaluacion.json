@@ -1,0 +1,349 @@
+{
+  "estandar_version": "1.0",
+  "instrumento_id": "G-M9-N2",
+  "version": "1.0",
+  "titulo": "Guía G-M9-N2 · Banco de Procesos de Control de Nivel (Parte 2 de 3): Carga de Programa Demo (PID de Nivel) y Análisis en HMI del Efecto de las Ganancias",
+  "tipo": "guia_laboratorio_gii",
+  "institucion": "Colegio Industrial Las Nieves (CILAN)",
+  "area": "Especialidad de Electrónica · Módulo Nº 9: Automatización Industrial (OA 7 · AE 3: CE 3.1, 3.3–3.4; AE 4: CE 4.3–4.4; AE 5: CE 5.2–5.3)",
+  "puntaje_maximo": 52,
+  "fuentes": {
+    "guia": "index.html",
+    "formulario": "index.html"
+  },
+  "dimensiones": [
+    {
+      "id": "DIM_CON",
+      "nombre": "Comprensión conceptual"
+    },
+    {
+      "id": "DIM_APL",
+      "nombre": "Aplicación y ejecución técnica"
+    },
+    {
+      "id": "DIM_ANA",
+      "nombre": "Análisis, interpretación y resolución de problemas"
+    },
+    {
+      "id": "DIM_COM",
+      "nombre": "Comunicación técnica y fundamentación"
+    },
+    {
+      "id": "DIM_PRO",
+      "nombre": "Proceso de trabajo y evidencias"
+    }
+  ],
+  "indicadores": [
+    {
+      "id": "IND_01",
+      "descripcion": "Aplica el protocolo seguro de carga del programa demo en PLC Delta DVP-SE (COMMGR / ISPSoft) y la respuesta inmediata ante riesgo de rebalse en planta energizada.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_02",
+      "descripcion": "Explica el efecto físico de las ganancias proporcional (Kp), integral (Ti/Ki) y derivativa (Td/Kd) sobre la estabilidad, el error estacionario y el esfuerzo de control MV.",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_03",
+      "descripcion": "Interpreta y calcula métricas de respuesta al escalón (error estacionario ess, sobrepaso porcentual Mp% y equivalencia en mm del sensor BUS002C).",
+      "dimension_id": "DIM_CON"
+    },
+    {
+      "id": "IND_04",
+      "descripcion": "Ejecuta la carga del programa demo entregado por el docente, verifica la comunicación PLC ↔ HMI y documenta la convención real de parámetros y límites seguros.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_05",
+      "descripcion": "Ejecuta sistemáticamente los 6 ensayos en HMI (Solo P con Kp baja/media/alta, PI, PID y perturbación con VM3) variando un parámetro a la vez y registrando métricas.",
+      "dimension_id": "DIM_APL"
+    },
+    {
+      "id": "IND_06",
+      "descripcion": "Presenta 3 capturas/fotografías legibles de pantalla HMI (P, PI y PID/perturbación) donde se distinguen parámetros, consigna SP y respuesta PV/MV con explicación técnica.",
+      "dimension_id": "DIM_PRO"
+    },
+    {
+      "id": "IND_07",
+      "descripcion": "Analiza causalmente las variaciones de offset, sobrepaso, amortiguamiento y ruido en MV a partir de sus propios datos experimentales registrados en la HMI.",
+      "dimension_id": "DIM_ANA"
+    },
+    {
+      "id": "IND_08",
+      "descripcion": "Diagnostica desajustes típicos de sintonía PID (exceso derivativo y exceso integral) y fundamenta criterios de selección entre control ON-OFF y PI/PID.",
+      "dimension_id": "DIM_COM"
+    }
+  ],
+  "items": [
+    {
+      "id": "P01",
+      "enunciado": "Condición previa obligatoria antes de transferir el programa demo desde ISPSoft al PLC Delta DVP-SE.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P01-C1",
+          "descripcion": "Reconoce las verificaciones previas de seguridad física, modo remoto VDF, comunicación COMMGR y secuencia STOP → Descarga → RUN.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P01 (contenedor data-gii-question=P01)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada en GIIEngine y validada por docente. 0 pts: alternativa errónea o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "enunciado": "Efecto físico de aumentar excesivamente la ganancia proporcional Kp en un control solo P (I y D desactivados).",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P02-C1",
+          "descripcion": "Identifica que un exceso de Kp provoca respuesta agresiva, sobrepaso pronunciado y oscilación sostenida o inestabilidad.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P02 (contenedor data-gii-question=P02)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "enunciado": "Beneficio principal y efecto adverso por exceso de la acción Integral (I) en control de nivel.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P03-C1",
+          "descripcion": "Reconoce que la acción integral elimina el error estacionario (offset) y que en exceso produce mayor sobrepaso y oscilación lenta.",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P03 (contenedor data-gii-question=P03)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: alternativa incorrecta o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "enunciado": "Selección múltiple de afirmaciones correctas sobre sobrepaso porcentual Mp%, efecto amortiguador de D y amplificación de ruido en MV.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P04-C1",
+          "descripcion": "Marca todas las afirmaciones válidas descartando la afirmación falsa sobre eliminación de offset mediante acción derivativa pura.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Checkboxes name=P04 (contenedor data-gii-question=P04)",
+          "orientacion_correccion": "2 pts: conjunto exacto verificado. 1 pt (ajuste docente): marca al menos dos opciones verdaderas sin incluir la falsa. 0 pts: incluye la falsa o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "enunciado": "Cálculo de error estacionario ess, sobrepaso porcentual Mp%, equivalencia en mm del BUS002C y convención de Tiempo Integral Ti.",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P05-C1",
+          "descripcion": "Calcula correctamente el error estacionario ess = SP − PV_estable para SP = 50% y PV = 43%.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05a name=P05a (contenedor data-gii-question=P05a)",
+          "orientacion_correccion": "2 pts: valor numérico correcto en % dentro de tolerancia (±0,5). 0 pts: error de cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C2",
+          "descripcion": "Calcula correctamente el sobrepaso porcentual Mp% para SP = 60% y PV_máx = 69%.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05b name=P05b (contenedor data-gii-question=P05b)",
+          "orientacion_correccion": "2 pts: valor numérico correcto en % dentro de tolerancia (±0,5). 0 pts: error de fórmula o sin respuesta."
+        },
+        {
+          "id": "P05-C3",
+          "descripcion": "Calcula correctamente la altura útil en mm equivalente a SP = 75% sobre el rango efectivo de 240 mm.",
+          "indicador_id": "IND_03",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Input id=P05c name=P05c (contenedor data-gii-question=P05c)",
+          "orientacion_correccion": "2 pts: valor correcto en mm dentro de tolerancia (±2 mm). 0 pts: error de cálculo o sin respuesta."
+        },
+        {
+          "id": "P05-C4",
+          "descripcion": "Reconoce la relación inversa del Tiempo Integral Ti (disminuir Ti sin llevarlo a 0 aumenta la intensidad integral).",
+          "indicador_id": "IND_02",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Select id=P05d name=P05d (contenedor data-gii-question=P05d)",
+          "orientacion_correccion": "2 pts: selección correcta verificada. 0 pts: confunde Ti con Ki o elige Ti = 0."
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "enunciado": "Respuesta inmediata de seguridad operacional si el nivel supera el 90% y amenaza con rebalsar durante pruebas PID.",
+      "puntaje_maximo": 2,
+      "criterios": [
+        {
+          "id": "P06-C1",
+          "descripcion": "Identifica la detención inmediata por PARO / Manual MV = 0%, alivio controlado por VM3 y aviso al docente.",
+          "indicador_id": "IND_01",
+          "puntaje_maximo": 2,
+          "modo_correccion": "automatica",
+          "evidencias_formulario": "Radio name=P06 (contenedor data-gii-question=P06)",
+          "orientacion_correccion": "2 pts: alternativa correcta verificada. 0 pts: acción insegura o sin respuesta."
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "enunciado": "Tabla 1 · Registro de carga del programa demo en COMMGR/ISPSoft, enlace HMI, convención real de parámetros y condición fija de ensayos.",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P07-C1",
+          "descripcion": "Documenta archivo demo, configuración de comunicación COMMGR/DVP-SE y validación operativa en reposo/manual de la pantalla HMI.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla 1 campos t1_arch, t1_comm, t1_ini, t1_e1..t1_e4 (contenedor data-gii-question=P07)",
+          "orientacion_correccion": "3 pts: registro completo y coherente con el equipo de taller. 2 pts: falta un dato de comunicación o verificación inicial. 1 pt: muy incompleto. 0 pts: vacío."
+        },
+        {
+          "id": "P07-C2",
+          "descripcion": "Identifica la convención exacta de parámetros en la HMI (Ti/Td o Ki/Kd), fija las condiciones reproducibles (escalón SP y apertura VM3) y registra observaciones.",
+          "indicador_id": "IND_04",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Campos t1_conv, t1_cond, t1_e3, t1_e5 y textarea id=P07_obs name=P07",
+          "orientacion_correccion": "3 pts: convención HMI clara, condiciones de ensayo fijas y observaciones pertinentes. 2 pts: falta claridad en convención o apertura VM3. 1 pt: genérico. 0 pts: vacío."
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "enunciado": "Tabla 2 · Bitácora experimental de los 6 ensayos en HMI (E1–E3 Solo P, E4 PI, E5 PID y E6 perturbación con VM3).",
+      "puntaje_maximo": 10,
+      "criterios": [
+        {
+          "id": "P08-C1",
+          "descripcion": "Completa los parámetros y mediciones cuantitativas (SP, Kp, Ti/Ki, Td/Kd, PV estable, ess, PV_máx/Mp% y ts) de los 6 ensayos manteniendo consistencia matemática y física.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 5,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Tabla 2 filas e1_*..e6_* (contenedor data-gii-question=P08)",
+          "orientacion_correccion": "5 pts: 6 ensayos completos con consistencia entre SP, PV, ess y Mp%. 3–4 pts: 4–5 ensayos completos o pequeños errores aritméticos en ess/Mp%. 1–2 pts: menos de 4 ensayos o datos incoherentes. 0 pts: vacío."
+        },
+        {
+          "id": "P08-C2",
+          "descripcion": "Registra observaciones cualitativas claras de PV y MV por ensayo y sintetiza cuál ajuste ofreció mejor desempeño general.",
+          "indicador_id": "IND_05",
+          "puntaje_maximo": 5,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Campos e1_obs..e6_obs y textarea id=P08_notas name=P08",
+          "orientacion_correccion": "5 pts: observaciones técnicas precisas en todos los ensayos + valoración fundamentada del comportamiento de PV y MV. 3–4 pts: observaciones parciales o sin mencionar MV. 1–2 pts: comentarios vagos. 0 pts: vacío."
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "enunciado": "Evidencias verificables de pantalla HMI (3 capturas: Solo P, PI y PID/perturbación) con explicación técnica.",
+      "puntaje_maximo": 8,
+      "criterios": [
+        {
+          "id": "P09-C1",
+          "descripcion": "Captura 1 (Solo P · E1/E2/E3): muestra parámetros, SP y curva real de PV en HMI, con explicación técnica del offset o la oscilación.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Imagen foto1 (foto1_box) y textarea id=foto1_desc name=P09_f1 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: captura legible de HMI real con parámetros/curva visibles + explicación técnica precisa. 2 pts: captura clara con explicación breve. 1 pt: solo imagen sin explicación o poco legible. 0 pts: sin evidencia."
+        },
+        {
+          "id": "P09-C2",
+          "descripcion": "Captura 2 (Control PI · E4): muestra parámetros Kp y Ti/Ki activos, eliminación del offset y explicación técnica comparativa.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 2,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Imagen foto2 (foto2_box) y textarea id=foto2_desc name=P09_f2 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "2 pts: captura legible de ensayo PI + explicación clara de la desaparición del offset y el transitorio. 1 pt: captura o explicación incompleta. 0 pts: sin evidencia."
+        },
+        {
+          "id": "P09-C3",
+          "descripcion": "Captura 3 (Control PID / Perturbación · E5/E6): muestra parámetros PID activos y respuesta amortiguada o rechazo de perturbación VM3 con explicación técnica.",
+          "indicador_id": "IND_06",
+          "puntaje_maximo": 3,
+          "modo_correccion": "docente",
+          "evidencias_formulario": "Imagen foto3 (foto3_box) y textarea id=foto3_desc name=P09_f3 (contenedor data-gii-question=P09)",
+          "orientacion_correccion": "3 pts: captura legible de PID/perturbación + explicación técnica del aporte derivativo y comportamiento de MV. 2 pts: captura clara con explicación parcial. 1 pt: solo imagen sin análisis. 0 pts: sin evidencia."
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "enunciado": "Análisis causal basado en la Bitácora HMI (E1→E2→E3 solo P, paso a E4 PI y paso a E5 PID).",
+      "puntaje_maximo": 6,
+      "criterios": [
+        {
+          "id": "P10-C1",
+          "descripcion": "Explica con datos propios de Tabla 2 cómo variar Kp modifica el offset y la estabilidad (E1–E3), y cómo la acción integral elimina el offset en E4.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "3 pts: cita mediciones propias de E1–E4 relacionando Kp con ess/oscilación y la acción integral con ess ≈ 0 y sobrepaso. 2 pts: explicación correcta pero sin citar datos propios. 1 pt: descripción superficial. 0 pts: ausente o erróneo."
+        },
+        {
+          "id": "P10-C2",
+          "descripcion": "Analiza el efecto real de incorporar la acción derivativa en E5 sobre el sobrepaso/estabilización de PV y la suavidad o ruido de MV.",
+          "indicador_id": "IND_07",
+          "puntaje_maximo": 3,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P10 name=P10 (contenedor data-gii-question=P10)",
+          "orientacion_correccion": "3 pts: contrasta E4 vs E5 evaluando tanto PV (sobrepaso/ts) como el esfuerzo del actuador MV (sensibilidad a ruido). 2 pts: solo evalúa PV o solo menciona teoría sin datos. 1 pt: muy general. 0 pts: ausente."
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "enunciado": "Diagnóstico de sintonía defectuosa (vibración rápida en MV y oscilación lenta integral) y criterio de selección ON-OFF vs PI/PID para Parte 3.",
+      "puntaje_maximo": 4,
+      "criterios": [
+        {
+          "id": "P11-C1",
+          "descripcion": "Identifica correctamente exceso derivativo (ruido en MV), exceso integral (oscilación lenta) con corrección acorde a convención Ti/Ki, y criterio técnico para elegir ON-OFF vs PI/PID.",
+          "indicador_id": "IND_08",
+          "puntaje_maximo": 4,
+          "modo_correccion": "asistida_ia",
+          "evidencias_formulario": "Textarea id=P11 name=P11 (contenedor data-gii-question=P11)",
+          "orientacion_correccion": "4 pts: responde correctamente a), b) y c) con acciones correctivas precisas (reducir Td/Kd en caso a; subir Ti o bajar Ki en caso b; contrastar tolerancia a oscilación/desgaste/precisión entre ON-OFF y PI/PID en caso c). 2–3 pts: un punto incompleto. 1 pt: solo un punto correcto. 0 pts: erróneo o vacío."
+        }
+      ]
+    }
+  ],
+  "politica_correccion": {
+    "validacion_docente_obligatoria": true,
+    "resultado_ia_es_propuesta": true,
+    "estados_no_puntuados": [
+      "no_entregado",
+      "no_observado",
+      "no_aplicable"
+    ],
+    "autoevaluacion_no_puntuada": {
+      "campos": [
+        "auto_1",
+        "auto_2",
+        "auto_3",
+        "auto_4",
+        "auto_5",
+        "auto_reflexion"
+      ],
+      "nota": "Registro exclusivamente formativo; no asigna ni descuenta puntaje."
+    },
+    "nota": "Instrumento GII mixto (18 puntos autocorregibles formativos en P01–P06 + 34 puntos de revisión docente/asistida en P07–P11 = 52 puntos máximos). El porcentaje de logro es 100 × puntos obtenidos / puntos máximos aplicables. No convertir automáticamente a nota escolar sin la escala definida por el docente. Verificado contra el contrato estructural de evaluacion.json del proyecto; no ensayado aún en ejecutable del Corrector GII."
+  }
+}
