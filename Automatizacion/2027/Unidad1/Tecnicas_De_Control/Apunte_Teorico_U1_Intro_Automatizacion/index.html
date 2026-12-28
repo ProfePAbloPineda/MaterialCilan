@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apunte Teórico Imprimible · Unidad 1: Introducción a la Automatización · CILAN 2027</title>
+  <style>
+    :root {
+      --navy: #0F2D52;
+      --blue: #1B4F8A;
+      --sky: #EFF6FF;
+      --gold: #D99600;
+      --gold-bg: #FFFBEB;
+      --ok: #0F766E;
+      --ok-bg: #ECFDF5;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --purple: #6D28D9;
+      --purple-bg: #F5F3FF;
+      --ink: #111827;
+      --muted: #475569;
+      --border: #94A3B8;
+      --soft-border: #CBD5E1;
+      --paper: #FFFFFF;
+      --bg: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      font-size: 15px;
+      line-height: 1.62;
+    }
+
+    /* Barra superior solo en pantalla */
+    .screen-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--navy);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--gold);
+      padding: 11px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .screen-bar-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: #F8FAFC;
+    }
+    .screen-bar-title span {
+      color: #FDE68A;
+      margin-right: 8px;
+      font-weight: 800;
+    }
+    .print-btn {
+      background: #E6A817;
+      color: #0F172A;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .print-btn:hover { background: #F5B82E; }
+
+    /* Hoja principal con aire */
+    .doc-sheet {
+      max-width: 880px;
+      margin: 26px auto 46px auto;
+      background: var(--paper);
+      padding: 36px 44px 44px 44px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      border: 1px solid #CBD5E1;
+    }
+
+    /* Portada / encabezado amplio */
+    .cover-header {
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .cover-top {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      color: #FFFFFF;
+      padding: 22px 24px;
+      border-bottom: 4px solid var(--gold);
+      display: grid;
+      grid-template-columns: 84px 1fr 92px;
+      align-items: center;
+      gap: 18px;
+    }
+    .logo-box {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-box img {
+      max-height: 66px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .cover-center { text-align: center; }
+    .cover-school {
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 800;
+    }
+    .cover-mod {
+      font-size: 13.5px;
+      color: #E0F2FE;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .cover-title {
+      font-size: 21px;
+      font-weight: 900;
+      margin: 8px 0 6px 0;
+      line-height: 1.24;
+      color: #FFFFFF;
+    }
+    .cover-sub {
+      font-size: 13px;
+      color: #DBEAFE;
+      margin: 0;
+      line-height: 1.45;
+    }
+    .student-strip {
+      background: #F8FAFC;
+      padding: 15px 20px;
+      display: grid;
+      grid-template-columns: 1.8fr 0.7fr 0.9fr;
+      gap: 14px 20px;
+      font-size: 13.5px;
+    }
+    .hand-field {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .hand-field strong { color: var(--navy); white-space: nowrap; }
+    .hand-line { flex: 1; border-bottom: 1.4px solid #475569; min-height: 19px; }
+
+    /* Índice espacioso */
+    .toc-box {
+      border: 1.5px solid var(--soft-border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      background: #F8FAFC;
+      margin-bottom: 22px;
+    }
+    .toc-box h2 {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      color: var(--navy);
+      border-bottom: 2px solid #CBD5E1;
+      padding-bottom: 6px;
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 22px;
+      font-size: 13.5px;
+    }
+    .toc-row { display: flex; gap: 9px; align-items: baseline; }
+    .toc-tag {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* Capítulos */
+    .chapter { margin-top: 26px; }
+    .chapter.page-break,
+    .page-break {
+      break-before: page;
+      page-break-before: always;
+      margin-top: 0;
+    }
+    .chap-head {
+      border-left: 6px solid var(--navy);
+      border-bottom: 2.5px solid var(--gold);
+      background: var(--sky);
+      padding: 11px 18px;
+      border-radius: 0 8px 0 0;
+      margin-bottom: 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .chap-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--blue);
+    }
+    .chap-title {
+      margin: 3px 0 0 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    h3 {
+      font-size: 15px;
+      color: var(--navy);
+      margin: 18px 0 9px 0;
+      border-bottom: 1.5px solid #E2E8F0;
+      padding-bottom: 4px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h4 {
+      font-size: 13.8px;
+      color: var(--blue);
+      margin: 12px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    p { margin: 9px 0; }
+    ul, ol { margin: 8px 0 12px 22px; padding: 0; }
+    li { margin: 6px 0; }
+    code {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Cajas pedagógicas aireadas */
+    .callout {
+      border: 1.2px solid #93C5FD;
+      border-left: 5px solid var(--blue);
+      background: var(--sky);
+      border-radius: 8px;
+      padding: 13px 17px;
+      margin: 14px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .callout.warn { border-color: #FCD34D; border-left-color: var(--gold); background: var(--gold-bg); }
+    .callout.danger { border-color: #FCA5A5; border-left-color: var(--danger); background: var(--danger-bg); }
+    .callout.ok { border-color: #6EE7B7; border-left-color: var(--ok); background: var(--ok-bg); }
+    .callout.purple { border-color: #C4B5FD; border-left-color: var(--purple); background: var(--purple-bg); }
+    .callout-title {
+      font-weight: 800;
+      font-size: 13.8px;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+    .callout.danger .callout-title { color: #991B1B; }
+    .callout.warn .callout-title { color: #92400E; }
+    .callout.ok .callout-title { color: #065F46; }
+    .callout.purple .callout-title { color: #5B21B6; }
+
+    /* Grillas y figuras GRANDES y legibles */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin: 14px 0;
+    }
+    .fig-box {
+      border: 1.3px solid var(--soft-border);
+      border-radius: 10px;
+      background: #FFFFFF;
+      padding: 15px 18px 13px 18px;
+      text-align: center;
+      margin: 16px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .fig-cap {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 9px;
+      font-style: italic;
+    }
+    svg { width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    /* Tarjetas de definición holgadas */
+    .elem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .elem-card {
+      border: 1.2px solid #94A3B8;
+      border-top: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px 15px;
+      background: #F8FAFC;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .elem-card.full { grid-column: 1 / -1; }
+    .elem-card h4 { margin: 0 0 6px 0; font-size: 13.8px; color: var(--navy); }
+    .elem-card p { margin: 0; font-size: 13.5px; line-height: 1.52; }
+
+    /* Tablas legibles con aire */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.2px;
+      margin: 14px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #64748B;
+      padding: 8px 10px;
+      vertical-align: middle;
+      line-height: 1.45;
+    }
+    th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+
+    /* Ejemplos desarrollados */
+    .example-box {
+      border: 1.6px solid #0F766E;
+      border-radius: 9px;
+      background: #FFFFFF;
+      margin: 16px 0;
+      overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .example-head {
+      background: #ECFDF5;
+      border-bottom: 1.5px solid #A7F3D0;
+      padding: 9px 15px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #065F46;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .example-body {
+      padding: 13px 16px;
+      font-size: 13.8px;
+      line-height: 1.58;
+    }
+    .ans-pill {
+      display: inline-block;
+      background: #DCFCE7;
+      border: 1px solid #16A34A;
+      color: #14532D;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 4px;
+    }
+
+    /* Ejercicios propuestos con amplio espacio pautado */
+    .ex-section-title {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 8px 15px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 800;
+      margin: 20px 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .ex-section-title.page-break {
+      margin-top: 0;
+    }
+    .ex-section-title span { font-size: 11.5px; color: #FDE68A; font-weight: 700; }
+    .exercise-card {
+      border: 1.4px solid #64748B;
+      border-radius: 8px;
+      padding: 13px 16px 15px 16px;
+      margin: 14px 0;
+      background: #FFFFFF;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ex-prompt {
+      margin: 0 0 10px 0;
+      font-size: 13.8px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .ex-num {
+      display: inline-block;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 7px;
+    }
+    .work-box {
+      border: 1.2px dashed #64748B;
+      border-radius: 6px;
+      background-color: #FFFFFF;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        #CBD5E1 27px,
+        #CBD5E1 28px
+      );
+      min-height: 150px;
+      padding: 6px 10px;
+    }
+    .work-box.short { min-height: 120px; }
+    .work-box.tall { min-height: 210px; }
+    .work-label {
+      font-size: 11px;
+      color: #64748B;
+      font-style: italic;
+      background: #FFFFFF;
+      display: inline-block;
+      padding: 0 5px;
+    }
+    .hand-table td { height: 42px; }
+
+    .doc-footer {
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1.8px solid var(--navy);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    @page {
+      size: letter portrait;
+      margin: 15mm 15mm 16mm 15mm;
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        font-size: 10.8pt;
+        line-height: 1.54;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .screen-bar { display: none !important; }
+      .doc-sheet {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      table { font-size: 9.6pt; }
+      th, td { padding: 6.5px 7.5px; }
+      .elem-card p { font-size: 9.8pt; line-height: 1.48; }
+      .example-body { font-size: 10pt; }
+      .ex-prompt { font-size: 10.2pt; }
+      .work-box {
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0mm,
+          transparent 7.6mm,
+          #CBD5E1 7.6mm,
+          #CBD5E1 7.9mm
+        );
+        min-height: 44mm;
+      }
+      .work-box.short { min-height: 34mm; }
+      .work-box.tall { min-height: 60mm; }
+      .hand-table td { height: 14mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SOLO EN PANTALLA -->
+  <div class="screen-bar">
+    <div class="screen-bar-title">
+      <span>CILAN · MÓDULO Nº 9</span>Apunte Teórico Imprimible · Unidad 1: Introducción a la Automatización Industrial · 4° D 2027
+    </div>
+    <button type="button" class="print-btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+  </div>
+
+  <main class="doc-sheet">
+
+    <!-- ==================== PORTADA / ENCABEZADO ==================== -->
+    <header class="cover-header">
+      <div class="cover-top">
+        <div class="logo-box"><img src="escudo_cilan.png" alt="Escudo CILAN"></div>
+        <div class="cover-center">
+          <div class="cover-school">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+          <div class="cover-mod">Módulo Nº 9: Automatización Industrial (OA 7 · AE 0 y AE 1)</div>
+          <h1 class="cover-title">APUNTE TEÓRICO Y CUADERNILLO DE EJERCICIOS — UNIDAD 1</h1>
+          <p class="cover-sub">Introducción a la Automatización, Lazos de Control, Sensores PNP/NPN, Actuadores, PLC y Técnicas ON-OFF / P / PI / PID</p>
+        </div>
+        <div class="logo-box"><img src="logo_electronica.png" alt="Logo Electrónica"></div>
+      </div>
+      <div class="student-strip">
+        <div class="hand-field"><strong>Nombre estudiante:</strong><span class="hand-line"></span></div>
+        <div class="hand-field"><strong>Curso:</strong><span class="hand-line" style="text-align:center; font-weight:700;">4° D</span></div>
+        <div class="hand-field"><strong>Año:</strong><span class="hand-line" style="text-align:center; font-weight:700;">2027</span></div>
+      </div>
+    </header>
+
+    <section class="toc-box">
+      <h2>Mapa de Contenidos — Unidad 1 (Base para Taller de Maquetas, PLC y Factory I/O)</h2>
+      <div class="toc-grid">
+        <div class="toc-row"><span class="toc-tag">Cap. 1</span><span>Concepto de automatización y sistemas automáticos</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 5</span><span>Actuadores (ON-OFF y VDF), Cargas y PLC</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 2</span><span>Lazo Abierto vs Lazo Cerrado: ejemplos y diferencias</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 6</span><span>Técnicas de control: ON-OFF, P, PI y PID (curvas)</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 3</span><span>Los 5 elementos del lazo cerrado e identificación física</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 7</span><span>Casos completos: Habitación y Estanque (Factory I/O)</span></div>
+        <div class="toc-row"><span class="toc-tag">Cap. 4</span><span>Sensores industriales de 3 hilos: PNP y NPN</span></div>
+        <div class="toc-row"><span class="toc-tag">Práctica</span><span><strong>18 ejercicios propuestos</strong> con espacio amplio</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 1: CONCEPTO DE AUTOMATIZACIÓN ==================== -->
+    <section class="chapter">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 1 · Fundamentos del Control Automático (AE 0)</div>
+        <h2 class="chap-title">1. Concepto de Automatización y Ejemplos de Sistemas Automáticos</h2>
+      </div>
+
+      <h3>1.1 ¿Qué es la automatización industrial?</h3>
+      <p>La <strong>automatización</strong> es la aplicación de tecnologías eléctricas, electrónicas, mecánicas, neumáticas e informáticas para que una máquina o proceso industrial <strong>ejecute tareas, tome decisiones y corrija su comportamiento de manera autónoma</strong>, con mínima intervención humana directa.</p>
+      <p>Es fundamental distinguir <strong>mecanización</strong> de <strong>automatización</strong>: una prensa o taladro operado manualmente por un trabajador está <em>mecanizado</em> (reemplaza la fuerza física), mientras que una línea donde sensores detectan la pieza, un PLC decide la acción y un actuador la clasifica o regula sin intervención manual está <em>automatizada</em> (reemplaza además la supervisión repetitiva y el control).</p>
+
+      <div class="callout ok">
+        <div class="callout-title">¿Por qué automatiza la industria moderna? (Cuatro razones clave)</div>
+        <ul>
+          <li><strong>Seguridad laboral:</strong> aleja a las personas de zonas peligrosas (altas temperaturas, químicos, prensas, alta tensión).</li>
+          <li><strong>Calidad y repetibilidad:</strong> mantiene variables físicas (temperatura, nivel, presión, velocidad) estables las 24 horas.</li>
+          <li><strong>Productividad y eficiencia energética:</strong> reduce pérdidas de material, paradas no programadas y consumo eléctrico.</li>
+          <li><strong>Trazabilidad y monitoreo:</strong> permite registrar datos, alarmas y estados en tiempo real mediante PLC y pantallas HMI/SCADA.</li>
+        </ul>
+      </div>
+
+      <h3>1.2 Ejemplos de sistemas automáticos (cotidianos e industriales)</h3>
+      <table>
+        <thead>
+          <tr><th>Ámbito</th><th>Sistema automático</th><th>Variable controlada</th><th>¿Qué hace automáticamente?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Hogar</strong></td><td>Estanque de WC / Hervidor eléctrico</td><td>Nivel de agua / Temperatura</td><td>Corta el llenado al subir el flotador o desconecta la resistencia al hervir.</td></tr>
+          <tr><td><strong>Edificios</strong></td><td>Climatización (aire acondicionado)</td><td>Temperatura ambiente (°C)</td><td>Mide la temperatura de la sala y enciende/modula frío o calor para mantener la consigna.</td></tr>
+          <tr><td><strong>Alimentos</strong></td><td>Horno industrial de panificación</td><td>Temperatura (°C) y velocidad</td><td>Mantiene temperatura constante en la cámara mientras la banda avanza a velocidad fija.</td></tr>
+          <tr><td><strong>Minería / Agua</strong></td><td>Estanque acumulador con bomba</td><td>Nivel de líquido (cm o %)</td><td>Regula el caudal de entrada mediante válvula o bomba con VDF pese a cambios en el consumo.</td></tr>
+          <tr><td><strong>Manufactura</strong></td><td>Banda transportadora clasificadora</td><td>Presencia, altura o metal</td><td>Sensores inductivos/ópticos detectan cajas y pistones neumáticos desvían piezas defectuosas.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="ex-section-title page-break">Ejercicios Propuestos · Capítulo 1 <span>Concepto de automatización</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E1.1</span>Explica con tus propias palabras la diferencia entre un proceso <strong>mecanizado</strong> y un proceso <strong>automatizado</strong>, dando un ejemplo concreto de cada uno en la industria o taller.</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E1.2</span>Menciona <strong>dos sistemas automáticos</strong> que no aparezcan en la tabla anterior (uno cotidiano y uno industrial), indicando en cada caso cuál es la variable física que controlan y qué beneficio principal aportan.</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo:</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 2: LAZO ABIERTO VS LAZO CERRADO ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 2 · Clasificación de Sistemas de Control (AE 0)</div>
+        <h2 class="chap-title">2. Sistemas de Lazo Abierto vs Lazo Cerrado</h2>
+      </div>
+
+      <p>Todo sistema de control se clasifica según una pregunta decisiva: <strong>¿el sistema mide lo que realmente está ocurriendo en la salida para corregir su propia acción?</strong> Si la respuesta es <strong>NO</strong>, es <em>lazo abierto</em>; si la respuesta es <strong>SÍ</strong> (existe realimentación), es <em>lazo cerrado</em>.</p>
+
+      <div class="fig-box">
+        <svg viewBox="0 0 760 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparación de diagramas de bloques de lazo abierto y lazo cerrado">
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+            <!-- LAZO ABIERTO -->
+            <rect x="6" y="8" width="748" height="104" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+            <text x="22" y="32" font-size="14" font-weight="800" fill="#92400E">A) SISTEMA DE LAZO ABIERTO (Sin realimentación · Opera "a ciegas")</text>
+
+            <text x="58" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">Consigna /</text>
+            <text x="58" y="85" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">Tiempo</text>
+            <line x1="98" y1="73" x2="146" y2="73" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="146,67 158,73 146,79" fill="#0F2D52"/>
+
+            <rect x="160" y="49" width="146" height="48" rx="7" fill="#FFFFFF" stroke="#1B4F8A" stroke-width="2"/>
+            <text x="233" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">Controlador / Temp.</text>
+            <line x1="306" y1="73" x2="350" y2="73" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="350,67 362,73 350,79" fill="#0F2D52"/>
+
+            <rect x="364" y="49" width="120" height="48" rx="7" fill="#FFFFFF" stroke="#1B4F8A" stroke-width="2"/>
+            <text x="424" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">Actuador</text>
+            <line x1="484" y1="73" x2="528" y2="73" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="528,67 540,73 528,79" fill="#0F2D52"/>
+
+            <rect x="542" y="49" width="124" height="48" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+            <text x="604" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#92400E">Planta / Carga</text>
+            <line x1="666" y1="73" x2="702" y2="73" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="702,67 714,73 702,79" fill="#0F2D52"/>
+            <text x="734" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">Salida</text>
+
+            <!-- LAZO CERRADO -->
+            <rect x="6" y="126" width="748" height="152" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+            <text x="22" y="150" font-size="14" font-weight="800" fill="#1E40AF">B) SISTEMA DE LAZO CERRADO (Con realimentación · Mide, compara y corrige)</text>
+
+            <text x="44" y="185" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F2D52">Setpoint</text>
+            <text x="44" y="201" text-anchor="middle" font-size="11.5" fill="#1E40AF">(SP)</text>
+            <line x1="76" y1="189" x2="103" y2="189" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="103,183 115,189 103,195" fill="#0F2D52"/>
+
+            <!-- Comparador -->
+            <circle cx="133" cy="189" r="18" fill="#FFFFFF" stroke="#0F2D52" stroke-width="2.2"/>
+            <text x="123" y="187" font-size="14" font-weight="900" fill="#0F766E">+</text>
+            <text x="132" y="203" font-size="15" font-weight="900" fill="#DC2626">−</text>
+            <text x="174" y="180" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">Error (e)</text>
+            <line x1="151" y1="189" x2="188" y2="189" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="188,183 200,189 188,195" fill="#0F2D52"/>
+
+            <rect x="202" y="165" width="128" height="48" rx="7" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
+            <text x="266" y="194" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">Controlador</text>
+            <line x1="330" y1="189" x2="365" y2="189" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="365,183 377,189 365,195" fill="#0F2D52"/>
+
+            <rect x="379" y="165" width="118" height="48" rx="7" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
+            <text x="438" y="194" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">Actuador</text>
+            <line x1="497" y1="189" x2="532" y2="189" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="532,183 544,189 532,195" fill="#0F2D52"/>
+
+            <rect x="546" y="165" width="120" height="48" rx="7" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+            <text x="606" y="194" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">Planta / Carga</text>
+            <line x1="666" y1="189" x2="702" y2="189" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="702,183 714,189 702,195" fill="#0F2D52"/>
+            <text x="734" y="186" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F2D52">Salida</text>
+            <text x="734" y="201" text-anchor="middle" font-size="11.5" fill="#1E40AF">(PV)</text>
+
+            <!-- Realimentación Sensor -->
+            <circle cx="686" cy="189" r="4.5" fill="#0F766E"/>
+            <polyline points="686,189 686,250 480,250" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+            <polygon points="480,244 468,250 480,256" fill="#0F766E"/>
+            <rect x="314" y="230" width="152" height="39" rx="7" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+            <text x="390" y="254" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">Sensor (Realiment.)</text>
+            <polyline points="314,250 133,250 133,218" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+            <polygon points="127,219 133,207 139,219" fill="#0F766E"/>
+          </g>
+        </svg>
+        <div class="fig-cap">Figura 1. Comparación estructural entre un sistema de control en lazo abierto (A) y un sistema realimentado en lazo cerrado (B).</div>
+      </div>
+
+      <h3>2.1 Ejemplos concretos y cuadro comparativo de diferencias</h3>
+      <table>
+        <thead>
+          <tr><th>Criterio de comparación</th><th>Lazo Abierto</th><th>Lazo Cerrado</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Realimentación (Sensor)</strong></td><td><strong>No posee</strong> medición de la variable de salida.</td><td><strong>Sí posee</strong> sensor que informa continuamente la salida real (PV).</td></tr>
+          <tr><td><strong>Reacción ante perturbaciones</strong></td><td><strong>No corrige:</strong> si cambia la carga o el ambiente, la salida se desvía.</td><td><strong>Sí corrige automáticamente</strong> recalculando el error <code>e = SP − PV</code>.</td></tr>
+          <tr><td><strong>Precisión y estabilidad</strong></td><td>Baja a media (depende de calibración previa); no oscila por realimentación.</td><td>Alta precisión; requiere buena sintonización para evitar oscilaciones.</td></tr>
+          <tr><td><strong>Costo y complejidad</strong></td><td>Menor costo, cableado simple y mantención básica.</td><td>Mayor costo (incluye sensor, controlador y calibración).</td></tr>
+          <tr><td><strong>Ejemplos típicos</strong></td><td>Tostador con temporizador, lavadora por tiempo fijo, semáforo por reloj, riego programado por horario sin sensor de humedad.</td><td>Termostato de habitación, control de nivel de estanque, control crucero de vehículo, horno industrial con termocupla, VDF con encoder.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="example-box page-break">
+        <div class="example-head"><span>Ejemplo Desarrollado 2.1 · ¿Lazo abierto o lazo cerrado? (Riego de jardín)</span><span>AE 0</span></div>
+        <div class="example-body">
+          <p style="margin-top:0;"><strong>Caso A:</strong> Un riego se enciende todos los días a las 07:00 durante 15 minutos usando un reloj programador. Aunque esté lloviendo a cántaros, el sistema riega igual porque <em>no mide la humedad del suelo</em> ⇒ <span class="ans-pill">Lazo Abierto</span>.</p>
+          <p style="margin-bottom:0;"><strong>Caso B:</strong> Se instala un sensor de humedad de suelo; el controlador solo abre la electroválvula si la humedad medida baja del 40%. Si llueve, el sensor detecta humedad alta y suspende el riego ⇒ <span class="ans-pill">Lazo Cerrado</span>.</p>
+        </div>
+      </div>
+
+      <div class="ex-section-title">Ejercicios Propuestos · Capítulo 2 <span>Lazo Abierto vs Lazo Cerrado</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E2.1</span>Clasifica cada sistema como <strong>Lazo Abierto (LA)</strong> o <strong>Lazo Cerrado (LC)</strong> y justifica en una línea: a) Un microondas configurado por 2 minutos; b) Un refrigerador que mantiene 4 °C internos; c) Un ventilador doméstico en velocidad 2; d) Un estanque industrial que regula su bomba según un transmisor de nivel ultrasónico.</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo y justificación (a, b, c y d):</span></div>
+      </div>
+
+      <div class="exercise-card page-break">
+        <p class="ex-prompt"><span class="ex-num">E2.2</span>Un horno de secado trabaja en <strong>lazo abierto</strong> con una resistencia calefactora a potencia fija del 60%. Explica qué ocurre con la temperatura interna si en invierno baja drásticamente la temperatura del taller (perturbación) y cómo lo resolverías pasándolo a lazo cerrado.</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E2.3</span>¿En qué situación industrial podría ser preferible elegir un sistema de <strong>lazo abierto</strong> en lugar de uno de lazo cerrado? Menciona al menos dos razones técnicas válidas.</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo:</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 3: ELEMENTOS DEL LAZO CERRADO ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 3 · Arquitectura de un Sistema Realimentado (AE 0 · AE 1)</div>
+        <h2 class="chap-title">3. Elementos del Lazo Cerrado e Identificación en Variables Físicas</h2>
+      </div>
+
+      <div class="fig-box">
+        <svg viewBox="0 0 780 228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama detallado de los 5 elementos del lazo cerrado con perturbación">
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+            <!-- Perturbación -->
+            <text x="588" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#B91C1C">Perturbación (D)</text>
+            <line x1="588" y1="24" x2="588" y2="62" stroke="#B91C1C" stroke-width="2.4" stroke-dasharray="5,3"/>
+            <polygon points="582,62 588,74 594,62" fill="#B91C1C"/>
+
+            <!-- SP -->
+            <text x="38" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">Setpoint</text>
+            <text x="38" y="112" text-anchor="middle" font-size="11.5" fill="#1E40AF">(Consigna)</text>
+            <line x1="74" y1="100" x2="100" y2="100" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="100,94 112,100 100,106" fill="#0F2D52"/>
+
+            <!-- 1. Comparador -->
+            <circle cx="132" cy="100" r="20" fill="#FEF3C7" stroke="#D97706" stroke-width="2.4"/>
+            <text x="121" y="98" font-size="14" font-weight="900" fill="#0F766E">+</text>
+            <text x="131" y="116" font-size="15" font-weight="900" fill="#DC2626">−</text>
+            <text x="132" y="68" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E">1. Comparador</text>
+
+            <text x="184" y="87" text-anchor="middle" font-size="10.8" font-weight="800" fill="#B91C1C">e = SP − PV</text>
+            <line x1="152" y1="100" x2="202" y2="100" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="202,94 214,100 202,106" fill="#0F2D52"/>
+
+            <!-- 2. Controlador -->
+            <rect x="216" y="74" width="124" height="52" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
+            <text x="278" y="97" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">2. Controlador</text>
+            <text x="278" y="114" text-anchor="middle" font-size="11.2" fill="#1E40AF">(PLC / PID / Relé)</text>
+            <text x="362" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Señal u</text>
+            <line x1="340" y1="100" x2="376" y2="100" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="376,94 388,100 376,106" fill="#0F2D52"/>
+
+            <!-- 3. Actuador -->
+            <rect x="390" y="74" width="118" height="52" rx="8" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2.2"/>
+            <text x="449" y="97" text-anchor="middle" font-size="13" font-weight="800" fill="#5B21B6">3. Actuador</text>
+            <text x="449" y="114" text-anchor="middle" font-size="11.2" fill="#6D28D9">(VDF / Válvula)</text>
+            <line x1="508" y1="100" x2="532" y2="100" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="532,94 544,100 532,106" fill="#0F2D52"/>
+
+            <!-- 4. Carga / Planta -->
+            <rect x="546" y="74" width="130" height="52" rx="8" fill="#DBEAFE" stroke="#0F2D52" stroke-width="2.2"/>
+            <text x="611" y="97" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">4. Carga / Modelo</text>
+            <text x="611" y="114" text-anchor="middle" font-size="11.2" fill="#1E3A8A">(Planta o Proceso)</text>
+            <line x1="676" y1="100" x2="708" y2="100" stroke="#0F2D52" stroke-width="2.5"/>
+            <polygon points="708,94 720,100 708,106" fill="#0F2D52"/>
+            <text x="748" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#0F2D52">Variable</text>
+            <text x="748" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">PV</text>
+
+            <!-- 5. Sensor -->
+            <circle cx="696" cy="100" r="4.5" fill="#0F766E"/>
+            <polyline points="696,100 696,188 476,188" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+            <polygon points="476,182 464,188 476,194" fill="#0F766E"/>
+            <rect x="296" y="164" width="166" height="48" rx="8" fill="#ECFDF5" stroke="#0F766E" stroke-width="2.2"/>
+            <text x="379" y="186" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">5. Sensor / Transmisor</text>
+            <text x="379" y="203" text-anchor="middle" font-size="11" fill="#0F766E">(0–10 V / 4–20 mA / 24 V)</text>
+            <polyline points="296,188 132,188 132,132" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+            <polygon points="126,133 132,121 138,133" fill="#0F766E"/>
+            <text x="212" y="179" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">Señal medida (PV)</text>
+          </g>
+        </svg>
+        <div class="fig-cap">Figura 2. Diagrama maestro del lazo cerrado con sus cinco elementos fundamentales y entrada de perturbación externa.</div>
+      </div>
+
+      <h3>3.1 Definición detallada de cada elemento del lazo cerrado</h3>
+      <div class="elem-grid">
+        <div class="elem-card">
+          <h4>1. Comparador (Detector de error)</h4>
+          <p>Calcula continuamente la diferencia entre el valor deseado (<strong>Setpoint, SP</strong>) y el valor real medido (<strong>PV</strong>): <code>e(t) = SP − PV(t)</code>. En un sistema con PLC, el comparador vive dentro del algoritmo/programa; en electrónica analógica puede ser un restador o comparador con AO.</p>
+        </div>
+        <div class="elem-card">
+          <h4>2. Controlador ("Cerebro" del lazo)</h4>
+          <p>Recibe la señal de error <code>e(t)</code> y decide <strong>qué acción correctiva (u)</strong> aplicar según su estrategia de control (ON-OFF, P, PI o PID). Ejemplos: PLC Delta/Siemens, controlador industrial dedicado, microcontrolador o circuito analógico.</p>
+        </div>
+        <div class="elem-card">
+          <h4>3. Actuador (Elemento final de control)</h4>
+          <p>Convierte la señal eléctrica de baja potencia del controlador (24 V DC, 0–10 V o 4–20 mA) en una <strong>acción física o energética</strong> sobre el proceso. Ejemplos: contactor, relé de estado sólido (SSR), electroválvula, válvula proporcional o <strong>Variador de Frecuencia (VDF)</strong>.</p>
+        </div>
+        <div class="elem-card">
+          <h4>4. Carga / Planta / Modelo del proceso</h4>
+          <p>Es el sistema físico cuya variable deseamos controlar (estanque con agua, sala a calefaccionar, motor con banda transportadora, caldera). Su comportamiento dinámico (inercia, retardo, pérdidas) se conoce como el <strong>modelo de la planta</strong>, y se ve afectado por <strong>perturbaciones</strong> externas.</p>
+        </div>
+        <div class="elem-card full">
+          <h4>5. Sensor / Transductor / Transmisor (Realimentación)</h4>
+          <p>Mide la variable física real de la planta (temperatura, nivel, presión, velocidad, presencia) y la transforma en una señal eléctrica comprensible para el controlador: <strong>digital</strong> (0 V / 24 V en sensores ON-OFF o PNP/NPN) o <strong>analógica normalizada</strong> (<code>0–10 V</code> o <code>4–20 mA</code>).</p>
+        </div>
+      </div>
+
+      <h3 class="page-break">3.2 Identificación de elementos del lazo según distintas variables físicas</h3>
+      <table>
+        <thead>
+          <tr><th>Variable física</th><th>Sistema industrial</th><th>Sensor (PV)</th><th>Comparador + Controlador</th><th>Actuador</th><th>Carga / Planta</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Temperatura</strong></td><td>Horno de curado (180 °C)</td><td>Termocupla K / PT100 + transmisor</td><td>PLC / Controlador PID</td><td>Relé SSR o tiristor</td><td>Cámara térmica y resistencias</td></tr>
+          <tr><td><strong>Nivel</strong></td><td>Estanque de proceso (70%)</td><td>Sensor ultrasónico / presión (0–10 V)</td><td>PLC (bloque PID)</td><td>Válvula proporcional o bomba con VDF</td><td>Estanque y fluido con descarga</td></tr>
+          <tr><td><strong>Presión</strong></td><td>Red de aire comprimido (6 bar)</td><td>Transmisor de presión (4–20 mA)</td><td>PLC / Presostato electrónico</td><td>VDF o válvula de alivio</td><td>Estanque pulmón y red neumática</td></tr>
+          <tr><td><strong>Velocidad</strong></td><td>Banda transportadora (1,2 m/s)</td><td>Encoder incremental / tacómetro</td><td>PLC + lazo de velocidad</td><td>Variador de frecuencia (VDF)</td><td>Motor trifásico, rodillos y carga</td></tr>
+          <tr><td><strong>Posición</strong></td><td>Brazo robótico / eje lineal</td><td>Potenciómetro lineal o encoder absoluto</td><td>Servo-controlador</td><td>Servodrive / etapa de potencia</td><td>Motor servo y mecanismo del eje</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="callout-title">Señales eléctricas normalizadas que verás en el Taller de Automatización</div>
+        <ul>
+          <li><strong>Señal Digital (<code>0 V / 24 V DC</code>):</strong> informa solo dos estados (detectado/no detectado, encendido/apagado). Se usa con pulsadores, fines de carrera y sensores PNP/NPN.</li>
+          <li><strong>Señal Analógica en Tensión (<code>0–10 V DC</code>):</strong> representa un rango continuo de 0% a 100% (frecuente en distancias cortas, maquetas de laboratorio y comandos hacia VDF).</li>
+          <li><strong>Señal Analógica en Corriente (<code>4–20 mA</code>):</strong> estándar rey en planta industrial; resiste cables largos con ruido eléctrico y permite detectar <strong>cable cortado</strong> si la corriente cae a <code>0 mA</code> (cero vivo en 4 mA).</li>
+        </ul>
+      </div>
+
+      <div class="ex-section-title page-break">Ejercicios Propuestos · Capítulo 3 <span>Elementos del lazo cerrado</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E3.1</span>Un sistema automático mantiene constante el <strong>caudal de agua</strong> en una tubería de riego agrícola en <strong>50 L/min</strong> mediante un caudalímetro de turbina (4–20 mA), un PLC Delta y una motobomba comandada por un Variador de Frecuencia (VDF). Identifica y completa en la tabla cada elemento del lazo y menciona una perturbación real posible.</p>
+        <table class="hand-table">
+          <thead><tr><th>Setpoint (SP)</th><th>Sensor</th><th>Controlador / Comp.</th><th>Actuador</th><th>Carga / Planta</th><th>Perturbación posible</th></tr></thead>
+          <tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E3.2</span>En un lazo cerrado de temperatura con <strong>SP = 80 °C</strong>, el sensor informa <strong>PV = 68 °C</strong>. Calcula el error <code>e = SP − PV</code>. Luego explica qué ocurre con el signo del error si el horno se sobrecalienta a <strong>86 °C</strong> y cómo debería reaccionar el controlador en cada caso.</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo:</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 4: SENSORES DE 3 HILOS PNP Y NPN ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 4 · Instrumentación Discreta de Taller (AE 1)</div>
+        <h2 class="chap-title">4. Sensores Industriales de 3 Hilos: PNP y NPN (24 V DC)</h2>
+      </div>
+
+      <p>En automatización industrial, los sensores de proximidad (<strong>inductivos</strong> para metales, <strong>capacitivos</strong> para sólidos/líquidos y <strong>fotoeléctricos/ópticos</strong>) trabajan estándar a <strong>24 V DC</strong> con <strong>3 hilos</strong>. Dos hilos alimentan su electrónica interna y el tercero entrega la señal de salida hacia la entrada digital del PLC.</p>
+
+      <div class="callout">
+        <div class="callout-title">Código Internacional de Colores (Norma IEC 60947-5-2) — ¡Memorizar antes del taller!</div>
+        <ul>
+          <li><strong>Café (Marrón / BN):</strong> alimentación positiva <strong>+24 V DC</strong>.</li>
+          <li><strong>Azul (BU):</strong> referencia negativa <strong>0 V (GND)</strong>.</li>
+          <li><strong>Negro (BK):</strong> salida de señal Normalmente Abierto (NA / NO). <em>(En sensores de 4 hilos, el <strong>Blanco / WH</strong> es la salida Normalmente Cerrada, NC).</em></li>
+        </ul>
+      </div>
+
+      <!-- FIGURA 3A: PNP A ANCHO COMPLETO (MUCHO MÁS GRANDE Y LEGIBLE) -->
+      <div class="fig-box">
+        <svg viewBox="0 0 740 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama interno y conexión al PLC de sensor PNP de 3 hilos">
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+            <rect x="6" y="4" width="728" height="28" rx="6" fill="#1E40AF"/>
+            <text x="370" y="23" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">A) SENSOR PNP ("Sourcing" · Al detectar entrega +24 V por el hilo Negro)</text>
+
+            <!-- Bloque Sensor -->
+            <rect x="24" y="48" width="210" height="148" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
+            <text x="129" y="70" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F2D52">Sensor 3 hilos</text>
+            <text x="129" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">(Salida Transistor PNP)</text>
+
+            <!-- Transistor simbólico entre +24 y salida -->
+            <line x1="129" y1="98" x2="129" y2="112" stroke="#92400E" stroke-width="3"/>
+            <circle cx="129" cy="127" r="18" fill="#FFFFFF" stroke="#0F2D52" stroke-width="2"/>
+            <text x="129" y="132" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1D4ED8">PNP</text>
+            <line x1="129" y1="145" x2="129" y2="156" stroke="#111827" stroke-width="3"/>
+            <line x1="129" y1="156" x2="234" y2="156" stroke="#111827" stroke-width="3.5"/>
+
+            <!-- Conductores -->
+            <line x1="129" y1="98" x2="410" y2="98" stroke="#92400E" stroke-width="3.5"/>
+            <text x="322" y="90" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E">CAFÉ (+24 V DC)</text>
+
+            <line x1="234" y1="156" x2="490" y2="156" stroke="#111827" stroke-width="3.5"/>
+            <text x="362" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#111827">NEGRO → entrega +24 V</text>
+
+            <line x1="129" y1="184" x2="490" y2="184" stroke="#2563EB" stroke-width="3.5"/>
+            <text x="322" y="177" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">AZUL (0 V / GND)</text>
+
+            <!-- Fuente 24V -->
+            <line x1="410" y1="62" x2="410" y2="98" stroke="#DC2626" stroke-width="3"/>
+            <circle cx="410" cy="62" r="5" fill="#DC2626"/>
+            <text x="410" y="52" text-anchor="middle" font-size="12.5" font-weight="800" fill="#DC2626">Fuente +24 V</text>
+
+            <line x1="410" y1="184" x2="410" y2="202" stroke="#2563EB" stroke-width="3"/>
+            <circle cx="410" cy="184" r="4.5" fill="#2563EB"/>
+            <text x="410" y="214" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">Fuente 0 V (GND)</text>
+
+            <!-- Bloque PLC -->
+            <rect x="490" y="114" width="224" height="86" rx="9" fill="#F8FAFC" stroke="#0F2D52" stroke-width="2.4"/>
+            <text x="602" y="136" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F2D52">Entrada Digital PLC</text>
+            <circle cx="490" cy="156" r="5" fill="#111827"/>
+            <text x="504" y="160" font-size="12.5" font-weight="800" fill="#0F2D52">X0 (Entrada señal)</text>
+            <circle cx="490" cy="184" r="5" fill="#2563EB"/>
+            <text x="504" y="188" font-size="12.5" font-weight="800" fill="#1D4ED8">Común S/S → a 0 V</text>
+            <text x="602" y="214" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">Carga o relé conectado entre Negro y 0 V</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- FIGURA 3B: NPN A ANCHO COMPLETO (MUCHO MÁS GRANDE Y LEGIBLE) -->
+      <div class="fig-box">
+        <svg viewBox="0 0 740 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama interno y conexión al PLC de sensor NPN de 3 hilos">
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+            <rect x="6" y="4" width="728" height="28" rx="6" fill="#0F766E"/>
+            <text x="370" y="23" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">B) SENSOR NPN ("Sinking" · Al detectar conmuta el hilo Negro hacia 0 V)</text>
+
+            <!-- Bloque Sensor -->
+            <rect x="24" y="44" width="210" height="156" rx="10" fill="#ECFDF5" stroke="#0F766E" stroke-width="2.2"/>
+            <text x="129" y="65" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F2D52">Sensor 3 hilos</text>
+            <text x="129" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">(Salida Transistor NPN)</text>
+
+            <!-- Transistor simbólico entre salida y 0V -->
+            <line x1="129" y1="134" x2="234" y2="134" stroke="#111827" stroke-width="3.5"/>
+            <line x1="129" y1="134" x2="129" y2="146" stroke="#111827" stroke-width="3"/>
+            <circle cx="129" cy="162" r="16" fill="#FFFFFF" stroke="#0F2D52" stroke-width="2"/>
+            <text x="129" y="167" text-anchor="middle" font-size="12" font-weight="900" fill="#0F766E">NPN</text>
+            <line x1="129" y1="178" x2="129" y2="190" stroke="#2563EB" stroke-width="3"/>
+
+            <!-- Conductores -->
+            <line x1="129" y1="98" x2="490" y2="98" stroke="#92400E" stroke-width="3.5"/>
+            <text x="322" y="90" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E">CAFÉ (+24 V DC)</text>
+
+            <line x1="234" y1="134" x2="490" y2="134" stroke="#111827" stroke-width="3.5"/>
+            <text x="362" y="126" text-anchor="middle" font-size="12" font-weight="800" fill="#111827">NEGRO → conmuta a 0 V</text>
+
+            <line x1="129" y1="190" x2="410" y2="190" stroke="#2563EB" stroke-width="3.5"/>
+            <text x="322" y="183" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">AZUL (0 V / GND)</text>
+
+            <!-- Fuente 24V -->
+            <line x1="410" y1="58" x2="410" y2="98" stroke="#DC2626" stroke-width="3"/>
+            <circle cx="410" cy="98" r="4.5" fill="#DC2626"/>
+            <text x="410" y="50" text-anchor="middle" font-size="12.5" font-weight="800" fill="#DC2626">Fuente +24 V</text>
+
+            <line x1="410" y1="190" x2="410" y2="206" stroke="#2563EB" stroke-width="3"/>
+            <text x="410" y="218" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">Fuente 0 V (GND)</text>
+
+            <!-- Bloque PLC -->
+            <rect x="490" y="54" width="224" height="102" rx="9" fill="#F8FAFC" stroke="#0F2D52" stroke-width="2.4"/>
+            <text x="602" y="76" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F2D52">Entrada Digital PLC</text>
+            <circle cx="490" cy="98" r="5" fill="#DC2626"/>
+            <text x="504" y="102" font-size="12.5" font-weight="800" fill="#DC2626">Común S/S → a +24 V</text>
+            <circle cx="490" cy="134" r="5" fill="#111827"/>
+            <text x="504" y="138" font-size="12.5" font-weight="800" fill="#0F2D52">X0 (Entrada señal)</text>
+            <text x="602" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">Carga o relé conectado entre +24 V y Negro</text>
+          </g>
+        </svg>
+        <div class="fig-cap">Figura 3. Comparación a escala completa de sensores industriales de 3 hilos PNP (A) y NPN (B) conectados a la entrada X0 y común S/S de un PLC.</div>
+      </div>
+
+      <h3 class="page-break">4.1 Diferencias clave entre PNP y NPN en el taller (PLC Delta DVP-SX2 / SE)</h3>
+      <table>
+        <thead>
+          <tr><th>Característica</th><th>Sensor PNP (Lógica positiva / Sourcing)</th><th>Sensor NPN (Lógica negativa / Sinking)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>¿Qué entrega el hilo negro al detectar?</strong></td><td>Conmuta el hilo negro hacia <strong>+24 V</strong> (suministra corriente).</td><td>Conmuta el hilo negro hacia <strong>0 V / GND</strong> (drena corriente).</td></tr>
+          <tr><td><strong>¿Dónde se conecta la carga o relé?</strong></td><td>Entre el hilo <strong>Negro</strong> y <strong>0 V (Azul)</strong>.</td><td>Entre <strong>+24 V (Café)</strong> y el hilo <strong>Negro</strong>.</td></tr>
+          <tr><td><strong>Borne común <code>S/S</code> del PLC Delta</strong></td><td>Conectar <code>S/S</code> a <strong>0 V (GND)</strong>.</td><td>Conectar <code>S/S</code> a <strong>+24 V</strong>.</td></tr>
+          <tr><td><strong>Medición con multímetro al activar</strong></td><td>Entre Negro y 0 V pasa de ~0 V a <strong>+24 V</strong>.</td><td>Entre +24 V y Negro pasa de ~0 V a <strong>+24 V</strong> (Negro cae a ~0 V respecto a GND).</td></tr>
+          <tr><td><strong>Uso predominante</strong></td><td>Estándar europeo y mayoría de plantas en Chile (más seguro ante cortes a masa).</td><td>Muy común en maquinaria asiática; no mezclar con PNP en un mismo común <code>S/S</code>.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="example-box">
+        <div class="example-head"><span>Ejemplo Desarrollado 4.1 · Diagnóstico de sensor en banco con PLC Delta</span><span>AE 1</span></div>
+        <div class="example-body">
+          <p style="margin-top:0;"><strong>Problema:</strong> Un estudiante conecta un sensor inductivo <strong>NPN</strong> al borne <code>X0</code> de un PLC Delta cuyo terminal común <code>S/S</code> está cableado a <code>0 V</code>. Al acercar una llave metálica, el LED interno del sensor enciende, pero el LED <code>X0</code> del PLC jamás se enciende.</p>
+          <p style="margin-bottom:0;"><strong>Diagnóstico:</strong> El sensor NPN conmuta <code>X0</code> hacia <code>0 V</code>; como <code>S/S</code> también está en <code>0 V</code>, no existe diferencia de potencial (0 V − 0 V = 0 V) y no circula corriente por el optoacoplador del PLC. <span class="ans-pill">Solución: cambiar S/S a +24 V o usar sensor PNP</span>.</p>
+        </div>
+      </div>
+
+      <div class="ex-section-title page-break">Ejercicios Propuestos · Capítulo 4 <span>Sensores de 3 hilos PNP y NPN</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E4.1</span>En tu mesón tienes un sensor óptico de 3 hilos sin etiqueta visible (cables café, azul y negro). Alimentas Café con +24 V y Azul con 0 V. Al colocar la mano frente al haz, mides con multímetro (punta negra en 0 V) y el hilo negro marca <strong>+23,8 V</strong>; al retirar la mano cae a <strong>0,0 V</strong>. ¿Es PNP o NPN? ¿A qué potencial debes conectar el borne común <code>S/S</code> del PLC?</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E4.2</span>Si deseas accionar directamente la bobina de un relé de 24 V DC usando un sensor capacitivo <strong>NPN</strong>, explica a qué dos puntos conectarías los terminales A1 y A2 de la bobina del relé (indica los colores de cable y riel de fuente).</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E4.3</span>¿Por qué <strong>no se pueden conectar al mismo tiempo</strong> un sensor PNP en <code>X0</code> y un sensor NPN en <code>X1</code> de un PLC que posee un único borne común <code>S/S</code>? ¿Qué solución técnica aplicarías si estás obligado a integrar ambos sensores en el mismo tablero?</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 5: ACTUADORES, CARGAS Y PLC ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 5 · Fuerza, Potencia y Control Programable (AE 1)</div>
+        <h2 class="chap-title">5. Actuadores (ON-OFF y Lineales/VDF), Cargas y PLC</h2>
+      </div>
+
+      <h3>5.1 Actuadores ON-OFF frente a Actuadores Lineales / Proporcionales</h3>
+      <div class="two-col">
+        <div class="callout warn" style="margin:0;">
+          <div class="callout-title">Actuadores ON-OFF (Todo o Nada / Discretos)</div>
+          <p>Solo tienen <strong>dos estados</strong>: completamente encendido (100%) o completamente apagado (0%). Reciben salidas digitales (relé o 24 V DC).</p>
+          <p><strong>Ejemplos:</strong> contactores de arranque directo, relés electromecánicos, electroválvulas 2/2 o 5/2, lámparas piloto y pistones neumáticos.</p>
+          <p style="margin-bottom:0;"><strong>Limitación:</strong> producen saltos bruscos, golpes de ariete en fluidos y desgaste mecánico si conmutan con mucha frecuencia.</p>
+        </div>
+        <div class="callout purple" style="margin:0;">
+          <div class="callout-title">Actuadores Lineales / Proporcionales (Continuos)</div>
+          <p>Pueden entregar <strong>cualquier valor intermedio entre 0% y 100%</strong> en proporción a una señal analógica (<code>0–10 V</code> o <code>4–20 mA</code>) o bus de campo.</p>
+          <p><strong>Ejemplos:</strong> <strong>Variador de Frecuencia (VDF)</strong>, válvulas proporcionales de caudal, relés de estado sólido con ángulo de fase (SCR) y servodrives.</p>
+          <p style="margin-bottom:0;"><strong>Ventaja:</strong> control fino, ahorro energético y operación suave con PI/PID.</p>
+        </div>
+      </div>
+
+      <h3>5.2 Ejemplo estrella de actuador lineal: el Variador de Frecuencia (VDF)</h3>
+      <p>Un <strong>Variador de Frecuencia (VDF)</strong> controla de manera continua la velocidad de un <strong>motor de inducción trifásico</strong> (y por lo tanto el caudal de una bomba o la velocidad de una cinta transportadora) modificando simultáneamente la frecuencia (de <code>0 Hz</code> a <code>50 Hz</code> en Chile) y el voltaje aplicado al motor. Además permite rampas suaves de aceleración/frenado y protege al motor contra sobrecarga.</p>
+
+      <table>
+        <thead>
+          <tr><th>Señal analógica del PLC (0–10 V)</th><th>Porcentaje de mando</th><th>Frecuencia de salida del VDF</th><th>Comportamiento del motor / bomba</th></tr>
+        </thead>
+        <tbody>
+          <tr><td style="text-align:center;"><strong>0,0 V</strong></td><td style="text-align:center;">0%</td><td style="text-align:center;"><code>0 Hz</code></td><td>Motor detenido (sin caudal ni giro).</td></tr>
+          <tr><td style="text-align:center;"><strong>5,0 V</strong></td><td style="text-align:center;">50%</td><td style="text-align:center;"><code>25 Hz</code></td><td>Velocidad intermedia suave (mitad de RPM nominales).</td></tr>
+          <tr><td style="text-align:center;"><strong>10,0 V</strong></td><td style="text-align:center;">100%</td><td style="text-align:center;"><code>50 Hz</code></td><td>Velocidad y caudal nominal máximo.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="page-break">5.3 Cargas y Controlador Lógico Programable (PLC)</h3>
+      <p>La <strong>carga</strong> es el elemento consumidor de energía acoplado al actuador que produce el efecto físico sobre el proceso (el motor trifásico, la bomba hidráulica, el calefactor resistivo o el cilindro neumático). Quien coordina sensores y actuadores en la industria es el <strong>PLC (Controlador Lógico Programable)</strong>, un computador industrial robusto diseñado para operar en ambientes con ruido eléctrico, polvo y vibraciones.</p>
+
+      <div class="fig-box">
+        <svg viewBox="0 0 760 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arquitectura del PLC y ciclo de barrido Scan">
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+            <!-- Entradas -->
+            <rect x="8" y="18" width="174" height="168" rx="9" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+            <text x="95" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">MÓDULO DE ENTRADAS</text>
+            <text x="20" y="70" font-size="11.5" font-weight="700" fill="#1F2937">• Digitales (X0..X7):</text>
+            <text x="26" y="88" font-size="11" fill="#334155">24 V DC · Pulsadores,</text>
+            <text x="26" y="104" font-size="11" fill="#334155">sensores PNP / NPN.</text>
+            <text x="20" y="136" font-size="11.5" font-weight="700" fill="#1F2937">• Analógicas (AD):</text>
+            <text x="26" y="154" font-size="11" fill="#334155">0–10 V / 4–20 mA</text>
+            <text x="26" y="170" font-size="11" fill="#334155">(nivel, presión, caudal).</text>
+
+            <polygon points="187,96 205,96 205,88 218,102 205,116 205,108 187,108" fill="#0F2D52"/>
+
+            <!-- CPU + Ciclo Scan -->
+            <rect x="222" y="12" width="316" height="180" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
+            <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="#0F2D52">CPU DEL PLC (Ej.: Delta DVP-SX2 / SE)</text>
+            <text x="380" y="55" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1E40AF">Ciclo de Barrido Continuo ("Scan" en ms)</text>
+
+            <rect x="236" y="72" width="84" height="54" rx="7" fill="#FFFFFF" stroke="#1B4F8A" stroke-width="1.8"/>
+            <text x="278" y="95" text-anchor="middle" font-size="11.8" font-weight="800" fill="#0F2D52">1. Leer</text>
+            <text x="278" y="113" text-anchor="middle" font-size="11" fill="#475569">Entradas</text>
+
+            <polygon points="323,95 332,95 332,90 340,99 332,108 332,103 323,103" fill="#1D4ED8"/>
+
+            <rect x="342" y="72" width="90" height="54" rx="7" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.8"/>
+            <text x="387" y="95" text-anchor="middle" font-size="11.8" font-weight="800" fill="#0F2D52">2. Ejecutar</text>
+            <text x="387" y="113" text-anchor="middle" font-size="11" fill="#1E3A8A">Ladder / PID</text>
+
+            <polygon points="435,95 444,95 444,90 452,99 444,108 444,103 435,103" fill="#1D4ED8"/>
+
+            <rect x="454" y="72" width="72" height="54" rx="7" fill="#FFFFFF" stroke="#1B4F8A" stroke-width="1.8"/>
+            <text x="490" y="95" text-anchor="middle" font-size="11.8" font-weight="800" fill="#0F2D52">3. Escribir</text>
+            <text x="490" y="113" text-anchor="middle" font-size="11" fill="#475569">Salidas</text>
+
+            <!-- Flecha retorno scan -->
+            <polyline points="490,126 490,158 278,158 278,136" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-dasharray="5,3"/>
+            <polygon points="272,138 278,126 284,138" fill="#1D4ED8"/>
+            <text x="384" y="177" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1E40AF">Se repite indefinidamente + comunicación HMI / PC</text>
+
+            <polygon points="542,96 560,96 560,88 573,102 560,116 560,108 542,108" fill="#0F2D52"/>
+
+            <!-- Salidas -->
+            <rect x="578" y="18" width="174" height="168" rx="9" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/>
+            <text x="665" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#5B21B6">MÓDULO DE SALIDAS</text>
+            <text x="590" y="70" font-size="11.5" font-weight="700" fill="#1F2937">• Digitales (Y0..Y27):</text>
+            <text x="596" y="88" font-size="11" fill="#334155">Relé o transistor 24 V</text>
+            <text x="596" y="104" font-size="11" fill="#334155">→ Contactores, válvulas.</text>
+            <text x="590" y="136" font-size="11.5" font-weight="700" fill="#1F2937">• Analógicas (DA):</text>
+            <text x="596" y="154" font-size="11" fill="#334155">0–10 V / 4–20 mA</text>
+            <text x="596" y="170" font-size="11" fill="#334155">→ VDF y válvulas prop.</text>
+          </g>
+        </svg>
+        <div class="fig-cap">Figura 4. Arquitectura general de un Controlador Lógico Programable (PLC) y ejecución continua de su ciclo Scan.</div>
+      </div>
+
+      <div class="callout ok">
+        <div class="callout-title">¿Por qué importa el ciclo Scan del PLC en planta?</div>
+        El PLC completa un ciclo completo (leer entradas → ejecutar programa → actualizar salidas) en apenas <strong>1 a 10 milisegundos</strong>. Al leer primero todas las entradas en una "imagen de memoria", garantiza decisiones consistentes en todo el programa. Sin embargo, cualquier pulso de sensor más corto que el tiempo de Scan podría perderse si no se usan entradas rápidas (contadores de alta velocidad).
+      </div>
+
+      <div class="ex-section-title page-break">Ejercicios Propuestos · Capítulo 5 <span>Actuadores, VDF, Cargas y PLC</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E5.1</span>Una bomba de llenado es gobernada por un <strong>VDF</strong> que recibe una señal analógica de <code>0–10 V</code> desde un PLC para variar entre <code>0 Hz</code> y <code>50 Hz</code> de forma lineal. a) ¿Qué voltaje debe enviar el PLC para operar la bomba al <strong>70%</strong> de su frecuencia máxima (35 Hz)? b) ¿Qué ventaja práctica tiene usar este VDF frente a arrancar y detener la bomba con un contactor ON-OFF?</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E5.2</span>Explica qué significa el <strong>ciclo de barrido (Scan)</strong> de un PLC y menciona un ejemplo concreto de dispositivo que conectarías a una entrada digital, a una entrada analógica, a una salida digital y a una salida analógica.</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E5.3</span>Para cada carga industrial, indica si elegirías un <strong>actuador ON-OFF</strong> o un <strong>actuador lineal/proporcional</strong> (mencionando cuál) y justifica brevemente: a) Un pistón neumático que expulsa botellas defectuosas de una cinta; b) Un motor trifásico de ventilador que debe regular suavemente el flujo de aire según la presión del ducto.</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 6: TÉCNICAS DE CONTROL ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 6 · Estrategias de Control Industrial (AE 0)</div>
+        <h2 class="chap-title">6. Técnicas de Control: ON-OFF, P, PI y PID (Evolución, Virtudes y Defectos)</h2>
+      </div>
+
+      <p>La forma en que el controlador calcula su salida <code>u(t)</code> a partir del error <code>e(t) = SP − PV(t)</code> define la <strong>técnica de control</strong>. A continuación se muestran en gran formato las cuatro técnicas fundamentales y la evolución temporal típica de la variable controlada <code>PV(t)</code> ante un escalón de consigna (Setpoint <code>SP</code>):</p>
+
+      <!-- PANEL AMPLIADO DE 4 GRÁFICOS SVG DE EVOLUCIÓN -->
+      <div class="fig-box" style="padding:14px 14px 12px 14px;">
+        <svg viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cuatro gráficos ampliados de evolución temporal para control ON-OFF, P, PI y PID">
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+            <!-- 1. ON-OFF -->
+            <rect x="6" y="6" width="366" height="222" rx="9" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+            <text x="189" y="29" text-anchor="middle" font-size="13.2" font-weight="800" fill="#92400E">1) Control ON-OFF (con histéresis)</text>
+            <line x1="46" y1="192" x2="354" y2="192" stroke="#0F172A" stroke-width="1.8"/>
+            <line x1="46" y1="44" x2="46" y2="192" stroke="#0F172A" stroke-width="1.8"/>
+            <text x="36" y="54" text-anchor="end" font-size="10" font-weight="700" fill="#475569">PV</text>
+            <text x="352" y="206" text-anchor="end" font-size="10" font-weight="700" fill="#475569">t</text>
+            <!-- Banda histéresis -->
+            <rect x="47" y="82" width="306" height="42" fill="#FEF3C7"/>
+            <line x1="46" y1="103" x2="354" y2="103" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6,4"/>
+            <text x="52" y="98" text-anchor="start" font-size="11" font-weight="800" fill="#DC2626">SP</text>
+            <text x="350" y="78" text-anchor="end" font-size="10" font-weight="700" fill="#92400E">Límite sup. (OFF)</text>
+            <text x="350" y="137" text-anchor="end" font-size="10" font-weight="700" fill="#92400E">Límite inf. (ON)</text>
+            <!-- Curva diente de sierra suave -->
+            <path d="M 46,188 C 78,178 98,116 122,78 C 146,64 166,112 188,128 C 210,134 230,86 250,74 C 270,66 290,114 310,128 C 330,132 342,90 353,78" fill="none" stroke="#1D4ED8" stroke-width="3"/>
+            <text x="196" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="#78350F">Oscilación permanente alrededor del SP</text>
+
+            <!-- 2. PROPORCIONAL (P) -->
+            <rect x="388" y="6" width="366" height="222" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+            <text x="571" y="29" text-anchor="middle" font-size="13.2" font-weight="800" fill="#1E40AF">2) Control Proporcional (P) · u = Kp · e</text>
+            <line x1="428" y1="192" x2="736" y2="192" stroke="#0F172A" stroke-width="1.8"/>
+            <line x1="428" y1="44" x2="428" y2="192" stroke="#0F172A" stroke-width="1.8"/>
+            <text x="418" y="54" text-anchor="end" font-size="10" font-weight="700" fill="#475569">PV</text>
+            <text x="734" y="206" text-anchor="end" font-size="10" font-weight="700" fill="#475569">t</text>
+            <line x1="428" y1="88" x2="736" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6,4"/>
+            <text x="730" y="82" text-anchor="end" font-size="11" font-weight="800" fill="#DC2626">SP</text>
+            <!-- Curva P -->
+            <path d="M 428,188 C 460,180 484,120 512,108 C 538,98 560,122 586,118 C 614,114 650,118 734,116" fill="none" stroke="#1D4ED8" stroke-width="3"/>
+            <!-- Flecha offset -->
+            <line x1="692" y1="89" x2="692" y2="115" stroke="#B91C1C" stroke-width="2.2"/>
+            <text x="684" y="106" text-anchor="end" font-size="10.8" font-weight="800" fill="#B91C1C">Error estacionario (Offset)</text>
+            <text x="580" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">Estabiliza sin llegar exactamente al SP</text>
+
+            <!-- 3. PROPORCIONAL-INTEGRAL (PI) -->
+            <rect x="6" y="242" width="366" height="222" rx="9" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>
+            <text x="189" y="265" text-anchor="middle" font-size="13.2" font-weight="800" fill="#5B21B6">3) Control Proporcional-Integral (PI)</text>
+            <line x1="46" y1="428" x2="354" y2="428" stroke="#0F172A" stroke-width="1.8"/>
+            <line x1="46" y1="280" x2="46" y2="428" stroke="#0F172A" stroke-width="1.8"/>
+            <text x="36" y="290" text-anchor="end" font-size="10" font-weight="700" fill="#475569">PV</text>
+            <text x="352" y="442" text-anchor="end" font-size="10" font-weight="700" fill="#475569">t</text>
+            <line x1="46" y1="338" x2="354" y2="338" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6,4"/>
+            <text x="348" y="332" text-anchor="end" font-size="11" font-weight="800" fill="#DC2626">SP</text>
+            <!-- Curva PI -->
+            <path d="M 46,424 C 78,412 102,308 136,302 C 170,296 188,358 218,350 C 248,342 268,336 352,338" fill="none" stroke="#6D28D9" stroke-width="3"/>
+            <text x="158" y="297" font-size="10.5" font-weight="800" fill="#5B21B6">Sobrepaso</text>
+            <text x="288" y="358" text-anchor="middle" font-size="11" font-weight="800" fill="#065F46">Error = 0 (Sin offset)</text>
+            <text x="196" y="452" text-anchor="middle" font-size="11" font-weight="700" fill="#5B21B6">Elimina el offset, pero sobrepasa un poco más</text>
+
+            <!-- 4. PID -->
+            <rect x="388" y="242" width="366" height="222" rx="9" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.8"/>
+            <text x="571" y="265" text-anchor="middle" font-size="13.2" font-weight="800" fill="#065F46">4) Control Proporcional-Integral-Derivativo (PID)</text>
+            <line x1="428" y1="428" x2="736" y2="428" stroke="#0F172A" stroke-width="1.8"/>
+            <line x1="428" y1="280" x2="428" y2="428" stroke="#0F172A" stroke-width="1.8"/>
+            <text x="418" y="290" text-anchor="end" font-size="10" font-weight="700" fill="#475569">PV</text>
+            <text x="734" y="442" text-anchor="end" font-size="10" font-weight="700" fill="#475569">t</text>
+            <line x1="428" y1="338" x2="736" y2="338" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6,4"/>
+            <text x="730" y="332" text-anchor="end" font-size="11" font-weight="800" fill="#DC2626">SP</text>
+            <!-- Curva PID -->
+            <path d="M 428,424 C 458,410 478,328 508,330 C 534,332 554,340 582,338 L 734,338" fill="none" stroke="#0F766E" stroke-width="3.2"/>
+            <text x="526" y="318" font-size="10.5" font-weight="800" fill="#065F46">Frenado anticipado (D)</text>
+            <text x="656" y="358" text-anchor="middle" font-size="11" font-weight="800" fill="#065F46">Rápido, estable y Error = 0</text>
+            <text x="580" y="452" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">Mejor dinámica, pero exige buena sintonización</text>
+          </g>
+        </svg>
+        <div class="fig-cap">Figura 5. Evolución temporal típica de la variable controlada PV(t) frente a un escalón de consigna SP en las cuatro técnicas de control.</div>
+      </div>
+
+      <h3 class="page-break">6.1 Virtudes y defectos de cada técnica de control</h3>
+      <table>
+        <thead>
+          <tr><th>Técnica</th><th>¿Cómo decide el controlador?</th><th>Virtudes principales</th><th>Defectos / Limitaciones</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ON-OFF</strong><br>(con histéresis)</td>
+            <td>Enciende al 100% bajo el límite inferior y apaga al 0% sobre el límite superior.</td>
+            <td>Muy simple, económico, no requiere actuador analógico ni sintonización compleja.</td>
+            <td>Oscila permanentemente en torno al SP; genera desgaste en relés/válvulas si la histéresis es muy estrecha.</td>
+          </tr>
+          <tr>
+            <td><strong>Proporcional (P)</strong></td>
+            <td>Salida proporcional al error actual: <code>u = K<sub>p</sub> · e(t)</code>.</td>
+            <td>Acción suave y continua; reduce oscilaciones respecto al ON-OFF; fácil de ajustar (solo 1 parámetro <code>K<sub>p</sub></code>).</td>
+            <td>Deja <strong>error permanente en estado estacionario (offset)</strong>; si se sube mucho <code>K<sub>p</sub></code> el sistema se vuelve inestable.</td>
+          </tr>
+          <tr>
+            <td><strong>PI</strong><br>(Prop. + Integral)</td>
+            <td>Suma acción P + acumulación del error en el tiempo (I) hasta anularlo por completo.</td>
+            <td><strong>Elimina totalmente el error estacionario (offset = 0)</strong>; es el controlador más usado en nivel, caudal y velocidad.</td>
+            <td>Puede producir mayor sobrepaso inicial y tiempo de estabilización más largo; riesgo de saturación integral (<em>windup</em>).</td>
+          </tr>
+          <tr>
+            <td><strong>PID</strong><br>(P + I + Deriv.)</td>
+            <td>Agrega acción Derivativa (D) que "frena" anticipadamente según la velocidad de cambio del error.</td>
+            <td>Combina rapidez, mínimo sobrepaso, estabilidad y error cero; ideal para procesos térmicos con alta inercia.</td>
+            <td>Es el más difícil de sintonizar (<code>K<sub>p</sub>, T<sub>i</sub>, T<sub>d</sub></code>); la acción <strong>D amplifica ruido</strong> del sensor (no recomendada en señales ruidosas).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="example-box">
+        <div class="example-head"><span>Ejemplo Desarrollado 6.1 · ¿Qué pasa con un control P en estado estacionario?</span><span>AE 0</span></div>
+        <div class="example-body">
+          Un controlador puramente proporcional (<code>K<sub>p</sub> = 5 %/°C</code>) regula un horno con <code>SP = 100 °C</code>. Para compensar las pérdidas de calor al ambiente, el calefactor necesita mantenerse encendido al <strong>40%</strong> de potencia. Como <code>u = K<sub>p</sub> · e</code>, para sostener <code>u = 40%</code> requiere forzosamente <code>e = 40 / 5 = 8 °C</code>, por lo que el horno se estanca en <code>100 − 8 =</code> <span class="ans-pill">92 °C (offset de 8 °C)</span>. Al agregar la acción <strong>Integral (PI)</strong>, el error acumulado mantiene el 40% de potencia incluso cuando <code>e = 0 °C</code>, llevando el horno exactamente a <strong>100 °C</strong>.
+        </div>
+      </div>
+
+      <div class="ex-section-title page-break">Ejercicios Propuestos · Capítulo 6 <span>Técnicas ON-OFF, P, PI y PID</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E6.1</span>En un control <strong>ON-OFF</strong> de temperatura con <code>SP = 22 °C</code>, explica para qué sirve agregar una <strong>banda de histéresis de ±1 °C</strong> (encender a 21 °C y apagar a 23 °C) y qué problema mecánico/eléctrico ocurriría con un contactor si la histéresis fuera de 0 °C.</p>
+        <div class="work-box short"><span class="work-label">Desarrollo:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E6.2</span>Un proceso de nivel controlado solo con acción <strong>Proporcional (P)</strong> se estabiliza siempre 4 cm por debajo del Setpoint. a) ¿Cómo se llama este defecto? b) ¿Qué acción de control agregarías para eliminarlo sin usar acción derivativa y por qué la acción D suele evitarse cuando el sensor de nivel tiene ruido por oleaje?</p>
+        <div class="work-box"><span class="work-label">Desarrollo:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E6.3</span>Completa un bosquejo a mano alzada comparando en el mismo eje la curva de un control <strong>P</strong> (con offset) y la curva de un control <strong>PID</strong> bien sintonizado frente a un Setpoint dibujado con línea punteada, indicando qué representa cada rasgo.</p>
+        <div class="work-box tall"><span class="work-label">Espacio para gráfico y rotulación (ejes PV vs tiempo, línea SP, offset y estabilización):</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== CAPÍTULO 7: DOS CASOS COMPLETOS + INTEGRACIÓN ==================== -->
+    <section class="chapter page-break">
+      <div class="chap-head">
+        <div class="chap-kicker">Capítulo 7 · Casos Completos de Aplicación e Integración al Taller</div>
+        <h2 class="chap-title">7. Estudio Completo: Temperatura de una Habitación y Llenado de un Estanque</h2>
+      </div>
+
+      <h3>7.1 Caso Completo 1: Control de Temperatura de una Habitación (21 °C)</h3>
+      <p>Supongamos una sala climatizada en invierno cuyo usuario fija <strong>Setpoint = 21 °C</strong>. El sistema es un <strong>lazo cerrado</strong> porque mide constantemente la temperatura ambiente real (PV) para corregir la potencia de calefacción ante perturbaciones (abrir una ventana, entrada de personas o descenso del frío exterior).</p>
+
+      <table>
+        <thead>
+          <tr><th>Elemento del lazo</th><th>Componente físico real en la habitación</th><th>Función específica</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Sensor (PV)</strong></td><td>Sensor de temperatura NTC / PT100 / DHT22 / LM35</td><td>Mide la temperatura actual de la habitación y entrega una señal eléctrica proporcional.</td></tr>
+          <tr><td><strong>Comparador</strong></td><td>Resta lógica en el termostato o PLC (<code>e = 21 °C − PV</code>)</td><td>Determina cuántos grados faltan (error positivo) o sobran (error negativo).</td></tr>
+          <tr><td><strong>Controlador</strong></td><td>Termostato electrónico (ON-OFF) o PLC/PID</td><td>Decide si enciende/apaga el calefactor o regula su potencia entre 0% y 100%.</td></tr>
+          <tr><td><strong>Actuador</strong></td><td>Relé electromecánico (ON-OFF) o SSR / válvula motorizada (PI/PID)</td><td>Conecta/desconecta la red de 220 V AC o dosifica la energía térmica hacia la carga.</td></tr>
+          <tr><td><strong>Carga / Planta</strong></td><td>Calefactor eléctrico (o radiador) + aire y muros de la habitación</td><td>Transforma la energía eléctrica en calor, elevando la temperatura con inercia térmica.</td></tr>
+          <tr><td><strong>Perturbaciones</strong></td><td>Ventana abierta, puerta abierta, temperatura exterior, radiación solar</td><td>Introducen o extraen calor inesperadamente obligando al lazo a reaccionar.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="callout-title">Comparación de técnicas en esta habitación</div>
+        Con <strong>ON-OFF (histéresis 20–22 °C)</strong> el equipo enciende a 20 °C y apaga a 22 °C; es barato y suficiente para confort doméstico, aunque la temperatura oscila ±1 °C. Si la sala fuera un laboratorio de metrología que exige <code>21,0 ± 0,1 °C</code>, se usa <strong>PID con actuador proporcional (SSR/PWM)</strong> para sostener exactamente 21,0 °C sin saltos bruscos.
+      </div>
+
+      <h3 class="page-break">7.2 Caso Completo 2: Control de Llenado de un Estanque (Puente a Factory I/O y Maqueta de Nivel)</h3>
+      <p>Este caso es la base teórica directa de tu <strong>primera práctica en el simulador Factory I/O (escena <em>Tank Level</em>) y del trabajo en la Maqueta Física de Proceso de Nivel</strong> del Taller de Automatización:</p>
+
+      <div class="fig-box">
+        <svg viewBox="0 -8 760 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema ampliado de control de nivel de estanque vinculado a Factory IO y maqueta de proceso">
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+            <!-- PLC -->
+            <rect x="12" y="40" width="182" height="136" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
+            <text x="103" y="64" text-anchor="middle" font-size="13.2" font-weight="800" fill="#0F2D52">CONTROLADOR (PLC)</text>
+            <text x="103" y="83" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1E40AF">Comparador + ON-OFF / PID</text>
+            <rect x="26" y="96" width="154" height="30" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4"/>
+            <text x="103" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F2D52">Setpoint (SP): ej. 60%</text>
+            <rect x="26" y="134" width="154" height="30" rx="5" fill="#DCFCE7" stroke="#10B981" stroke-width="1.4"/>
+            <text x="103" y="154" text-anchor="middle" font-size="11" font-weight="800" fill="#065F46">Salida u: 0–10 V / 4–20 mA</text>
+
+            <!-- Señal hacia actuador -->
+            <polyline points="194,148 238,148 238,66 272,66" fill="none" stroke="#6D28D9" stroke-width="2.8"/>
+            <polygon points="272,60 284,66 272,72" fill="#6D28D9"/>
+            <text x="236" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#5B21B6">Señal control</text>
+
+            <!-- Actuador (Válvula / Bomba VDF) -->
+            <rect x="286" y="38" width="144" height="56" rx="8" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2.2"/>
+            <text x="358" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#5B21B6">ACTUADOR LLENADO</text>
+            <text x="358" y="80" text-anchor="middle" font-size="10.5" fill="#6D28D9">Válvula prop. o Bomba+VDF</text>
+
+            <!-- Cañería llenado -->
+            <polyline points="430,66 508,66 508,90" fill="none" stroke="#0284C7" stroke-width="6"/>
+            <polygon points="501,88 508,100 515,88" fill="#0284C7"/>
+            <text x="484" y="54" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0369A1">Caudal entrada</text>
+
+            <!-- Estanque (Planta/Carga) -->
+            <rect x="462" y="100" width="154" height="142" rx="7" fill="#FFFFFF" stroke="#0F2D52" stroke-width="2.6"/>
+            <rect x="464" y="156" width="150" height="84" rx="4" fill="#BAE6FD"/>
+            <line x1="464" y1="156" x2="614" y2="156" stroke="#0284C7" stroke-width="2.2"/>
+            <text x="539" y="196" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0F2D52">ESTANQUE</text>
+            <text x="539" y="216" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0369A1">(Planta / Modelo)</text>
+            <line x1="464" y1="142" x2="614" y2="142" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6,3"/>
+            <text x="608" y="135" text-anchor="end" font-size="10.5" font-weight="800" fill="#DC2626">SP (60%)</text>
+
+            <!-- Sensor de nivel -->
+            <rect x="522" y="80" width="84" height="24" rx="5" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.8"/>
+            <text x="564" y="96" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065F46">Sensor Nivel</text>
+            <!-- Realimentación arriba -->
+            <polyline points="564,80 564,18 103,18 103,30" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-dasharray="6,3"/>
+            <polygon points="97,29 103,40 109,29" fill="#0F766E"/>
+            <text x="334" y="10" text-anchor="middle" font-size="11.2" font-weight="800" fill="#065F46">Realimentación PV: Sensor ultrasónico / presión (0–10 V / 4–20 mA) o boyas PNP</text>
+
+            <!-- Perturbación: Válvula de descarga -->
+            <line x1="616" y1="212" x2="658" y2="212" stroke="#0284C7" stroke-width="6"/>
+            <rect x="656" y="186" width="96" height="52" rx="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+            <text x="704" y="208" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">Válvula Descarga</text>
+            <text x="704" y="226" text-anchor="middle" font-size="10.2" fill="#7F1D1D">(Perturbación)</text>
+
+            <!-- Recuadro puente Factory I/O -->
+            <rect x="12" y="190" width="432" height="68" rx="7" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+            <text x="24" y="211" font-size="11" font-weight="800" fill="#92400E">Conexión directa con Taller 2027 (Factory I/O y Maqueta Física de Nivel):</text>
+            <text x="24" y="230" font-size="10.5" fill="#78350F">Primero probarás llenado discreto ON-OFF y luego control continuo P / PI / PID</text>
+            <text x="24" y="246" font-size="10.5" fill="#78350F">compensando automáticamente las perturbaciones de la válvula de descarga.</text>
+          </g>
+        </svg>
+        <div class="fig-cap">Figura 6. Lazo cerrado completo de control de llenado de un estanque, puente directo a Factory I/O y al Banco Físico de Nivel.</div>
+      </div>
+
+      <ul>
+        <li><strong>Modo 1 — Control Discreto (ON-OFF con sensores de nivel):</strong> dos sensores discretos (Nivel Bajo <code>X0</code> y Nivel Alto <code>X1</code>) informan al PLC; la bomba/válvula enciende al 100% cuando el agua cae bajo el mínimo y se detiene al tocar el máximo (banda de histéresis natural).</li>
+        <li><strong>Modo 2 — Control Continuo (PI / PID en Factory I/O y Maqueta de Nivel):</strong> un transmisor continuo entrega <code>0–10 V</code> o <code>4–20 mA</code> proporcional al nivel (<code>PV</code>). El PLC calcula <code>e = SP − PV</code> y comanda la <strong>válvula proporcional de llenado</strong> o el <strong>VDF de la bomba</strong>. Si se abre la <strong>válvula de descarga</strong> (perturbación), el controlador aumenta automáticamente el caudal de entrada para mantener el nivel clavado en el Setpoint sin <em>offset</em>.</li>
+      </ul>
+
+      <div class="ex-section-title page-break">Ejercicios Integradores Finales · Unidad 1 <span>Preparación para Factory I/O y Maqueta de Nivel</span></div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E7.1</span>Observa el esquema del estanque de la sección 7.2 operando en modo continuo con <code>SP = 60%</code>. Si alguien abre bruscamente la <strong>válvula de descarga</strong> al 50% (perturbación): a) ¿Qué pasa inicialmente con el nivel PV y con el signo del error <code>e = SP − PV</code>? b) Explica qué diferencia observarías en el nivel final del agua si el PLC usa control <strong>solo Proporcional (P)</strong> frente a un control <strong>PI</strong>.</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo y análisis técnico:</span></div>
+      </div>
+
+      <div class="exercise-card">
+        <p class="ex-prompt"><span class="ex-num">E7.2</span><strong>Diseño rápido de lazo cerrado:</strong> Una sala de fermentación requiere mantener su temperatura en <strong>30,0 °C</strong> exactos. Diseña su lazo cerrado proponiendo: 1) un sensor adecuado, 2) controlador y técnica de control más conveniente (justificando por qué), 3) actuador, 4) carga/planta, 5) una perturbación externa, y dibuja su diagrama de bloques rotulado.</p>
+        <div class="work-box tall"><span class="work-label">Desarrollo y diagrama de bloques:</span></div>
+      </div>
+
+      <footer class="doc-footer">
+        <span><strong>Colegio Industrial Las Nieves (CILAN)</strong> · Especialidad de Electrónica · Módulo Nº 9: Automatización Industrial</span>
+        <span>Apunte Teórico Unidad 1 · Versión 1.1 (Edición Espaciosa) · Año 2027</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>
