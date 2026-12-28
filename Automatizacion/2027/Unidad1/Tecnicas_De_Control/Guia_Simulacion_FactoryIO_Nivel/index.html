@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía Práctica de Simulación · Control P, PI y PID de Nivel (Factory I/O) · CILAN 2027</title>
+  <style>
+    :root {
+      --navy: #0F2D52;
+      --blue: #1B4F8A;
+      --teal: #0F766E;
+      --teal-bg: #ECFDF5;
+      --purple: #6D28D9;
+      --purple-bg: #F5F3FF;
+      --sky: #EFF6FF;
+      --gold: #D99600;
+      --gold-bg: #FFFBEB;
+      --ink: #111827;
+      --muted: #475569;
+      --line: #CBD5E1;
+      --paper: #FFFFFF;
+      --bg: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15.5px/1.64 "Segoe UI", Calibri, Arial, sans-serif;
+    }
+
+    /* Barra de navegación rápida entre hitos (solo pantalla) */
+    .nav-hitos {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--navy);
+      border-bottom: 3px solid var(--gold);
+      padding: 10px 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+    }
+    .nav-hitos a {
+      color: #F8FAFC;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.10);
+      transition: background 0.15s ease;
+    }
+    .nav-hitos a:hover { background: rgba(255, 255, 255, 0.22); }
+    .nav-hitos a.pill-h1 { background: #1D4ED8; }
+    .nav-hitos a.pill-h2 { background: #6D28D9; }
+    .nav-hitos a.pill-h3 { background: #0F766E; }
+    .nav-hitos a.pill-rep { background: var(--gold); color: #0F172A; }
+
+    .sheet {
+      max-width: 1020px;
+      margin: 24px auto 46px auto;
+      background: var(--paper);
+      box-shadow: 0 10px 32px rgba(15, 23, 42, 0.14);
+      border-radius: 10px;
+      padding: 36px 48px 46px 48px;
+    }
+
+    /* Encabezado institucional CILAN */
+    header.cilan-header {
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .header-top {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      color: #FFFFFF;
+      padding: 20px 24px;
+      border-bottom: 4px solid var(--gold);
+      display: grid;
+      grid-template-columns: 82px 1fr 88px;
+      align-items: center;
+      gap: 18px;
+    }
+    .logo-box {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-box img {
+      max-height: 64px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .header-center { text-align: center; }
+    .school-kicker {
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #FDE68A;
+      font-weight: 800;
+    }
+    .mod-kicker {
+      font-size: 13.5px;
+      color: #E0F2FE;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    .header-center h1 {
+      font-size: 24px;
+      line-height: 1.22;
+      color: #FFFFFF;
+      margin: 8px 0 6px 0;
+      font-weight: 900;
+    }
+    .header-center .lead {
+      font-size: 14px;
+      color: #DBEAFE;
+      margin: 0;
+    }
+    .meta-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--line);
+    }
+    .meta-bar > div {
+      background: #F8FAFC;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .meta-bar b {
+      display: block;
+      color: var(--navy);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Jerarquía tipográfica */
+    h2 {
+      font-size: 21px;
+      color: var(--navy);
+      border-left: 6px solid var(--blue);
+      border-bottom: 2px solid #E2E8F0;
+      padding: 4px 0 6px 14px;
+      margin: 34px 0 14px 0;
+      line-height: 1.28;
+    }
+    h3 {
+      font-size: 17px;
+      color: var(--blue);
+      margin: 22px 0 10px 0;
+    }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 24px; margin: 10px 0 14px 0; }
+    li { margin: 6px 0; }
+    code {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Cajas pedagógicas */
+    .note {
+      border: 1.2px solid #FCD34D;
+      border-left: 5px solid var(--gold);
+      background: var(--gold-bg);
+      border-radius: 8px;
+      padding: 13px 17px;
+      margin: 16px 0;
+    }
+    .note.good {
+      border-color: #6EE7B7;
+      border-left-color: var(--teal);
+      background: var(--teal-bg);
+    }
+    .note.info {
+      border-color: #93C5FD;
+      border-left-color: var(--blue);
+      background: var(--sky);
+    }
+    .small { font-size: 13px; color: var(--muted); }
+
+    /* Mapa de 3 sesiones */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .road-card {
+      border: 1.5px solid var(--line);
+      border-top: 5px solid var(--blue);
+      border-radius: 9px;
+      padding: 14px 16px;
+      background: #F8FAFC;
+    }
+    .road-card.h2 { border-top-color: var(--purple); }
+    .road-card.h3 { border-top-color: var(--teal); }
+    .road-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #FFFFFF;
+      background: var(--blue);
+      margin-bottom: 7px;
+    }
+    .road-card.h2 .road-badge { background: var(--purple); }
+    .road-card.h3 .road-badge { background: var(--teal); }
+    .road-card h3 { margin: 0 0 6px 0; font-size: 15.5px; color: var(--navy); }
+    .road-card p { margin: 5px 0; font-size: 13.5px; line-height: 1.5; }
+
+    /* Banners de cada Hito */
+    .hito-section {
+      margin-top: 38px;
+      padding-top: 4px;
+    }
+    .hito-banner {
+      border-radius: 10px;
+      padding: 16px 20px;
+      color: #FFFFFF;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hito-banner.h1 { background: linear-gradient(135deg, #0F2D52 0%, #1D4ED8 100%); border-left: 7px solid var(--gold); }
+    .hito-banner.h2 { background: linear-gradient(135deg, #3B0764 0%, #6D28D9 100%); border-left: 7px solid var(--gold); }
+    .hito-banner.h3 { background: linear-gradient(135deg, #064E3B 0%, #0F766E 100%); border-left: 7px solid var(--gold); }
+    .hito-banner h2 {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      color: #FFFFFF;
+      font-size: 20px;
+    }
+    .hito-banner .hito-sub {
+      font-size: 13.5px;
+      color: #E2E8F0;
+      margin-top: 3px;
+    }
+    .hito-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Tarjetas de descarga */
+    .downloads {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .downloads.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .download-card {
+      border: 1.4px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .download-card.accent-h1 { border-top: 4px solid #1D4ED8; background: #EFF6FF; }
+    .download-card.accent-h2 { border-top: 4px solid #6D28D9; background: #F5F3FF; }
+    .download-card.accent-h3 { border-top: 4px solid #0F766E; background: #ECFDF5; }
+    .download-card h3 { margin: 0 0 6px 0; font-size: 16px; color: var(--navy); }
+    .download-card p { font-size: 13.8px; margin: 4px 0 13px 0; color: #334155; }
+    .download-link {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--blue);
+      color: #FFFFFF !important;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 13.8px;
+      transition: filter 0.15s ease;
+    }
+    .download-link.h2 { background: var(--purple); }
+    .download-link.h3 { background: var(--teal); }
+    .download-link:hover { filter: brightness(0.9); }
+
+    /* Espacio reservado para video explicativo */
+    .video-frame {
+      width: 100%;
+      max-width: 920px;
+      margin: 16px auto;
+      border: 2px dashed #64748B;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0F2D52 0%, #1E3A5F 60%, #0F766E 100%);
+    }
+    .video-placeholder {
+      aspect-ratio: 16 / 9;
+      max-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      color: #FFFFFF;
+      text-align: center;
+      padding: 26px;
+    }
+    .video-play {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      padding-left: 5px;
+    }
+    .video-placeholder strong { font-size: 20px; letter-spacing: 0.2px; }
+    .video-placeholder p { margin: 0; max-width: 660px; font-size: 14px; color: #E2E8F0; }
+    .video-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .video-chips span {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FDE68A;
+    }
+
+    /* Figuras, tablas y pasos */
+    .figure {
+      background: #F8FAFC;
+      border: 1.3px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 18px 0;
+    }
+    svg { width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .caption { font-size: 13px; color: var(--muted); margin-top: 8px; font-style: italic; text-align: center; }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+      margin: 15px 0;
+    }
+    th {
+      background: var(--navy);
+      color: #FFFFFF;
+      text-align: left;
+      font-weight: 700;
+    }
+    td, th {
+      padding: 9px 12px;
+      border: 1px solid #94A3B8;
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) td { background: #F8FAFC; }
+
+    .step {
+      padding: 13px 16px;
+      border: 1.2px solid var(--line);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      margin: 11px 0;
+      background: #FFFFFF;
+    }
+    .step strong { color: var(--navy); }
+    .step p { margin: 5px 0 0 0; }
+
+    .checklist { padding-left: 22px; }
+    .checklist li { list-style: "□  "; padding-left: 4px; margin: 6px 0; }
+
+    /* Simulador interactivo */
+    .control {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .control label { font-size: 13px; font-weight: 700; color: var(--navy); }
+    .control input {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border: 1.3px solid #94A3B8;
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    button.sim-btn {
+      cursor: pointer;
+      background: var(--navy);
+      color: #FFFFFF;
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin: 6px 6px 10px 0;
+      font-family: inherit;
+    }
+    button.sim-btn.secondary { background: var(--teal); }
+    button.sim-btn:hover { filter: brightness(1.08); }
+    canvas#plot {
+      width: 100%;
+      height: 310px;
+      display: block;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      border-radius: 6px;
+    }
+    .readouts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .readouts span {
+      background: #E0F2FE;
+      color: var(--navy);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    .refs { font-size: 13.5px; overflow-wrap: anywhere; }
+    .footer {
+      margin-top: 40px;
+      border-top: 2px solid var(--navy);
+      padding-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media screen and (max-width: 780px) {
+      .sheet { padding: 22px 18px; margin: 0; border-radius: 0; }
+      .header-top { grid-template-columns: 1fr; text-align: center; }
+      .logo-box { max-width: 90px; margin: 0 auto; }
+      .meta-bar, .roadmap, .downloads, .downloads.three { grid-template-columns: 1fr; }
+      .control { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @page { size: letter portrait; margin: 14mm; }
+    @media print {
+      body { background: #FFFFFF; font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .nav-hitos, .no-print, button.sim-btn { display: none !important; }
+      .sheet { box-shadow: none; margin: 0; max-width: none; padding: 0; border-radius: 0; }
+      .hito-section { break-before: page; page-break-before: always; margin-top: 0; }
+      h2, h3 { break-after: avoid; page-break-after: avoid; }
+      .step, .figure, .note, table, .download-card, .road-card, .video-frame { break-inside: avoid; page-break-inside: avoid; }
+      .download-link { background: #FFFFFF !important; color: var(--navy) !important; border: 1.2px solid var(--navy); }
+      .footer { margin-top: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACIÓN RÁPIDA ENTRE HITOS (SOLO PANTALLA) -->
+  <nav class="nav-hitos no-print" aria-label="Navegación rápida de la guía">
+    <a href="#descargas">Archivos</a>
+    <a href="#video-tutorial">Video Explicativo</a>
+    <a href="#arquitectura">Arquitectura y K10</a>
+    <a href="#simulador">Simulador</a>
+    <a class="pill-h1" href="#hito-1">Hito 1 · Control P</a>
+    <a class="pill-h2" href="#hito-2">Hito 2 · Control PI</a>
+    <a class="pill-h3" href="#hito-3">Hito 3 · Control PID</a>
+    <a class="pill-rep" href="#informes-gii">3 Informes GII</a>
+  </nav>
+
+  <main class="sheet">
+
+    <!-- ==================== ENCABEZADO INSTITUCIONAL ==================== -->
+    <header class="cilan-header">
+      <div class="header-top">
+        <div class="logo-box"><img src="escudo_cilan.png" alt="Escudo Colegio Industrial Las Nieves"></div>
+        <div class="header-center">
+          <div class="school-kicker">Colegio Industrial Las Nieves · Especialidad de Electrónica</div>
+          <div class="mod-kicker">Módulo Nº 9: Automatización Industrial (OA 7 · Pista Nivel · Simulación)</div>
+          <h1>Guía Práctica de Análisis de Técnicas de Control en Factory I/O</h1>
+          <p class="lead">Control P, PI y PID de nivel de un estanque · Trabajo estructurado en 3 hitos de 160 minutos con entregas independientes</p>
+        </div>
+        <div class="logo-box"><img src="logo_electronica.png" alt="Logo Especialidad de Electrónica"></div>
+      </div>
+      <div class="meta-bar">
+        <div><b>Curso / Año</b>4° Medio D · 2027</div>
+        <div><b>Estación</b>Simulador (Pista Nivel G1–G4)</div>
+        <div><b>Duración total</b>3 sesiones de 160 min</div>
+        <div><b>Producto</b>11 curvas + 3 informes cortos GII</div>
+      </div>
+    </header>
+
+    <!-- ==================== SECCIÓN 1: PROPÓSITO Y MAPA DE 3 HITOS ==================== -->
+    <section id="proposito">
+      <h2>1. Propósito de aprendizaje y mapa de 3 sesiones</h2>
+      <p>El objetivo de esta guía es comprobar experimentalmente cómo un controlador <strong>PID en PLC Delta DVP-SX2</strong> regula el nivel de líquido de un estanque virtual, analizando el efecto de las acciones <strong>Proporcional (P)</strong>, <strong>Integral (PI)</strong> y <strong>Derivativa (PID)</strong> mediante curvas reales registradas con <strong>KEPLogger</strong>.</p>
+      <p>La instalación virtual reproduce el mismo principio del Banco Físico de Nivel: <strong>Factory I/O</strong> simula el estanque analógico, <strong>ISPSoft + CommGR</strong> ejecutan el PLC Delta SX2 simulado, <strong>KEPServerEX</strong> enlaza las variables por OPC UA y <strong>KEPLogger</strong> captura la evolución temporal en imágenes PNG y datos CSV.</p>
+
+      <div class="note info">
+        <strong>Apoyo teórico previo:</strong> los fundamentos de lazo cerrado, señales normalizadas (0–10 V / 4–20 mA) y definiciones de control ON-OFF, P, PI y PID se encuentran detallados en tu <strong>Apunte Teórico Imprimible · Unidad 1</strong>. Esta guía concentra el procedimiento operativo y experimental de taller.
+      </div>
+
+      <div class="roadmap">
+        <article class="road-card">
+          <span class="road-badge">Hito 1 · Etapa 2 (S4/S5)</span>
+          <h3>Montaje y Control P (5 curvas)</h3>
+          <p>Puesta en marcha de los 5 softwares, verificación del modo <code>K10</code> y 6 Tags, y ensayos <strong>P1 a P5</strong> variando <code>Kp</code>.</p>
+          <p class="small"><strong>Entrega:</strong> Informe GII Parte 1 (PDF).</p>
+        </article>
+        <article class="road-card h2">
+          <span class="road-badge">Hito 2 · Etapa 3 (S6/S7)</span>
+          <h3>Control PI (3 curvas)</h3>
+          <p>Reconexión rápida y ensayos <strong>PI1 a PI3</strong> variando <code>Ti</code> con <code>Kp</code> fijo, verificando la eliminación del <em>offset</em>.</p>
+          <p class="small"><strong>Entrega:</strong> Informe GII Parte 2 (PDF).</p>
+        </article>
+        <article class="road-card h3">
+          <span class="road-badge">Hito 3 · Etapa 4 (S8/S9)</span>
+          <h3>Control PID y Síntesis (3 curvas)</h3>
+          <p>Ensayos <strong>PID1 a PID3</strong> variando <code>Td</code>, prueba de perturbación en descarga y elección justificada de la mejor sintonía.</p>
+          <p class="small"><strong>Entrega:</strong> Informe GII Parte 3 (PDF).</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 2: DESCARGA DE ARCHIVOS ==================== -->
+    <section id="descargas">
+      <h2>2. Descarga de archivos base del laboratorio</h2>
+      <p>Antes de iniciar el <strong>Hito 1</strong>, descarga los cuatro archivos del montaje y guárdalos ordenados en una carpeta de trabajo local (por ejemplo <code>C:\Taller_Nivel_Sim\</code>) conservando sus nombres originales:</p>
+
+      <div class="downloads">
+        <article class="download-card">
+          <div>
+            <h3>1. Proyecto KEPServerEX</h3>
+            <p>Configuración del servidor OPC UA, canal <code>Delta_PLC</code> y los 6 Tags del PLC Delta SX2.</p>
+          </div>
+          <a class="download-link" href="archivos/Control_nivel_kepserver.opf" download>Descargar proyecto KEPServer (.opf)</a>
+        </article>
+
+        <article class="download-card">
+          <div>
+            <h3>2. Programa ISPSoft</h3>
+            <p>Proyecto del PLC Delta SX2 con la instrucción PID en modo <code>K10</code> y sus registros.</p>
+          </div>
+          <a class="download-link" href="archivos/Control_Nivel_Proporcional.isp" download>Descargar programa ISPSoft (.isp)</a>
+        </article>
+
+        <article class="download-card">
+          <div>
+            <h3>3. Escena Factory I/O</h3>
+            <p>Simulación del estanque en modo analógico, con transmisor de nivel, válvula de llenado y descarga.</p>
+          </div>
+          <a class="download-link" href="archivos/Control_de_nivelV0.factoryio" download>Descargar escena Factory I/O (.factoryio)</a>
+        </article>
+
+        <article class="download-card">
+          <div>
+            <h3>4. KEPLogger v1.5 (Google Drive)</h3>
+            <p>Paquete comprimido para Windows con el ejecutable y sus DLL. Permite graficar en vivo y exportar curvas PNG y CSV.</p>
+          </div>
+          <a class="download-link" href="https://drive.google.com/file/d/1Ga-KiZKSbqqsH9kwx7ElKZnaAiyzLefW/view?usp=sharing" target="_blank" rel="noopener noreferrer">Descargar KEPLogger v1.5</a>
+        </article>
+      </div>
+
+      <div class="note">
+        <strong>Importante antes de ejecutar:</strong> verifica que el PC tenga instalados <strong>Factory I/O, ISPSoft, CommGR y KEPServerEX</strong>. Descomprime completamente el paquete de <strong>KEPLogger</strong> y ejecuta <code>KEPLogger.exe</code> manteniendo junto a él toda su carpeta de bibliotecas y DLL (no saques el ejecutable solo). En la primera conexión, autoriza el certificado OPC UA del cliente dentro de KEPServerEX y reinicializa su <em>runtime</em> si corresponde.
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 3: ESPACIO PARA VIDEO EXPLICATIVO ==================== -->
+    <section id="video-tutorial">
+      <h2>3. Video tutorial · Operación de archivos y softwares</h2>
+      <p>Antes de abrir los proyectos en el computador del laboratorio, revisa el video explicativo del docente sobre el orden correcto para abrir los archivos, enlazar las comunicaciones y registrar curvas sin errores.</p>
+
+      <!-- =========================================================================
+           ESPACIO RESERVADO PARA COLGAR EL VIDEO EXPLICATIVO DEL DOCENTE
+           Cuando tengas tu video en YouTube o Google Drive:
+           1) Borra o comenta el bloque <div class="video-placeholder">...</div>
+           2) Descomenta el <iframe> de abajo y reemplaza TU_ID_DE_VIDEO
+      ========================================================================= -->
+      <div class="video-frame">
+        <div class="video-placeholder">
+          <div class="video-play" aria-hidden="true">&#9654;</div>
+          <strong>Espacio reservado · Video explicativo de operación de softwares</strong>
+          <p>Aquí se incrustará el video demostrativo con el paso a paso completo para abrir los archivos del repositorio y conectar todo el ecosistema de simulación.</p>
+          <div class="video-chips">
+            <span>1. Descarga y carpetas</span>
+            <span>2. CommGR + ISPSoft (K10)</span>
+            <span>3. KEPServerEX (OPC UA)</span>
+            <span>4. Factory I/O (Analógico)</span>
+            <span>5. KEPLogger (PNG / CSV)</span>
+          </div>
+        </div>
+        <!--
+        <div style="width:100%;aspect-ratio:16/9;background:#0F2D52;">
+          <iframe
+            src="https://www.youtube.com/embed/TU_ID_DE_VIDEO"
+            title="Video tutorial · Operación de softwares Factory I/O, ISPSoft, KEPServerEX y KEPLogger"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+            style="display:block;width:100%;height:100%;border:0;">
+          </iframe>
+        </div>
+        -->
+      </div>
+      <p class="small"><strong>Nota para el docente:</strong> en el código de <code>index.html</code> (sección <code>#video-tutorial</code>) el bloque <code>&lt;iframe&gt;</code> ya viene listo para pegar tu enlace de YouTube o Google Drive.</p>
+    </section>
+
+    <!-- ==================== SECCIÓN 4: ARQUITECTURA, K10 Y SIMULADOR ==================== -->
+    <section id="arquitectura">
+      <h2>4. Arquitectura del montaje, parámetros Delta SX2 y simulador</h2>
+
+      <h3>4.1 Cadena de comunicaciones y Tags obligatorios</h3>
+      <div class="figure">
+        <svg viewBox="0 0 820 218" role="img" aria-label="Flujo entre ISPSoft, CommGR, KEPServerEX, Factory IO y KEPLogger">
+          <defs>
+            <marker id="ar2" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto">
+              <path d="M0 0L10 5L0 10" fill="#1B4F8A"/>
+            </marker>
+          </defs>
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif" font-size="15.5" font-weight="700" text-anchor="middle" fill="#0F2D52">
+            <rect x="18" y="20" width="176" height="72" rx="9" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="2"/>
+            <text x="106" y="49">ISPSoft</text>
+            <text x="106" y="71" font-size="12.5" font-weight="600" fill="#475569">Programa PID SX2</text>
+
+            <rect x="242" y="20" width="152" height="72" rx="9" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="2"/>
+            <text x="318" y="49">CommGR</text>
+            <text x="318" y="71" font-size="12.5" font-weight="600" fill="#475569">PLC simulado</text>
+
+            <rect x="444" y="20" width="172" height="72" rx="9" fill="#EFF6FF" stroke="#1B4F8A" stroke-width="2"/>
+            <text x="530" y="49">KEPServerEX</text>
+            <text x="530" y="71" font-size="12.5" font-weight="600" fill="#475569">Servidor OPC UA</text>
+
+            <rect x="444" y="142" width="172" height="62" rx="9" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+            <text x="530" y="169" fill="#065F46">KEPLogger</text>
+            <text x="530" y="190" font-size="12.5" font-weight="600" fill="#0F766E">Curvas PNG / CSV</text>
+
+            <rect x="664" y="20" width="142" height="72" rx="9" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+            <text x="735" y="49" fill="#065F46">Factory I/O</text>
+            <text x="735" y="71" font-size="12.5" font-weight="600" fill="#0F766E">Estanque analógico</text>
+          </g>
+          <g stroke="#1B4F8A" stroke-width="2.6" fill="none" marker-end="url(#ar2)">
+            <path d="M194 56H240"/>
+            <path d="M394 56H442"/>
+            <path d="M616 56H662"/>
+            <path d="M530 92V140"/>
+          </g>
+          <text x="556" y="122" font-family="Segoe UI, Calibri, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0F766E">OPC UA</text>
+        </svg>
+        <div class="caption">Figura 1. Integración lógica de los cinco programas de la simulación industrial.</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Tag en KEPServerEX</th><th>Rol en el lazo</th><th>Qué observas en KEPLogger</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Sensor_nivel</code></td><td>Variable de proceso (PV)</td><td>Curva principal del nivel medido en el estanque.</td></tr>
+          <tr><td><code>SET</code></td><td>Consigna / Setpoint (SP)</td><td>Línea de referencia objetivo.</td></tr>
+          <tr><td><code>Valvula_llenado</code></td><td>Variable manipulada (MV)</td><td>Orden de apertura hacia la válvula analógica de llenado.</td></tr>
+          <tr><td><code>Kp</code>, <code>Ti</code>, <code>Td</code></td><td>Parámetros del controlador</td><td>Identificación automática del ensayo en el encabezado del gráfico.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>4.2 Parámetros del PID Delta SX2 (Modo <code>K10</code>)</h3>
+      <p>En la instrucción <strong>PID de 16 bits</strong> de la serie Delta DVP-SX2, el significado de los registros depende del modo configurado. Esta experiencia usa el <strong>modo <code>K10</code></strong>, donde <code>Ti</code> y <code>Td</code> están en <strong>milisegundos</strong> (no en porcentajes).</p>
+      <table>
+        <thead>
+          <tr><th>Parámetro</th><th>Significado en modo K10</th><th>Unidad / Ejemplo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong><code>Kp</code></strong></td><td>Ganancia proporcional (respuesta al error presente).</td><td><code>%</code> (ej.: registro <code>600</code> = 600% = factor 6,00)</td></tr>
+          <tr><td><strong><code>Ti</code></strong></td><td>Tiempo integral (menor <code>Ti</code> ⇒ acción integral más intensa).</td><td><code>ms</code> (rango manual: 0 a 30 000 ms)</td></tr>
+          <tr><td><strong><code>Td</code></strong></td><td>Tiempo derivativo (mayor <code>Td</code> ⇒ mayor frenado anticipatorio).</td><td><code>ms</code> (rango manual: −30 000 a 30 000 ms)</td></tr>
+          <tr><td><strong><code>Ts</code></strong></td><td>Tiempo de muestreo entre cálculos PID (mantener constante).</td><td>Unidades de <code>10 ms</code> (ej.: <code>100</code> = 1000 ms = 1 s)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <strong>Verificación obligatoria antes de medir:</strong> comprueba en ISPSoft que el bloque PID opera en modo <code>K10</code>, que las escalas de <code>SET</code> y <code>Sensor_nivel</code> coinciden y que <code>Ts</code> se mantiene <strong>constante en todos los ensayos</strong>.
+      </div>
+
+      <h3>4.3 Cómo leer rápidamente tus curvas de KEPLogger</h3>
+      <div class="figure">
+        <svg viewBox="0 0 820 310" role="img" aria-label="Anatomía de una curva de respuesta al escalón">
+          <g font-family="Segoe UI, Calibri, Arial, sans-serif">
+            <path d="M65 24V262H790" stroke="#334155" stroke-width="2.2" fill="none"/>
+            <path d="M65 98H790" stroke="#D97706" stroke-width="2.4" stroke-dasharray="9 6"/>
+            <text x="74" y="88" font-size="14.5" font-weight="800" fill="#B45309">SP (Consigna)</text>
+            <path d="M65 242 C115 240 142 234 168 200 S255 92 304 64 S380 76 420 110 S493 108 528 96 S601 97 633 98 L790 98" fill="none" stroke="#1B4F8A" stroke-width="4"/>
+            <line x1="305" y1="64" x2="305" y2="44" stroke="#DC2626" stroke-width="2"/>
+            <text x="315" y="48" font-size="14" font-weight="800" fill="#B91C1C">Sobrepaso máximo</text>
+            <line x1="168" y1="268" x2="168" y2="282" stroke="#64748B" stroke-width="1.6"/>
+            <line x1="305" y1="268" x2="305" y2="282" stroke="#64748B" stroke-width="1.6"/>
+            <line x1="632" y1="268" x2="632" y2="282" stroke="#64748B" stroke-width="1.6"/>
+            <text x="168" y="298" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Tiempo de subida</text>
+            <text x="415" y="298" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Zona de oscilación</text>
+            <text x="632" y="298" text-anchor="middle" font-size="13" font-weight="700" fill="#0F766E">Estabilización / Error final</text>
+            <text x="18" y="32" font-size="14" font-weight="700" fill="#334155">PV</text>
+            <text x="788" y="282" text-anchor="end" font-size="14" font-weight="700" fill="#334155">Tiempo</text>
+          </g>
+        </svg>
+        <div class="caption">Figura 2. Rasgos que debes describir en cada ensayo: subida, sobrepaso, oscilación, error estacionario y saturación de válvula (MV).</div>
+      </div>
+
+      <h3 id="simulador" class="no-print">4.4 Simulador conceptual interactivo (exploración previa)</h3>
+      <p class="no-print">Prueba distintas combinaciones de ganancias antes de pasar a Factory I/O para anticipar tendencias. <strong>Es un modelo didáctico simplificado: no reemplaza las capturas reales de KEPLogger.</strong></p>
+      <div class="figure no-print">
+        <div class="control">
+          <label>Kp (factor)<input id="kp" type="number" min="0" max="10" step="0.1" value="1.3"></label>
+          <label>Ti (s · 0 = sin I)<input id="ti" type="number" min="0" max="60" step="0.5" value="0"></label>
+          <label>Td (s)<input id="td" type="number" min="0" max="10" step="0.1" value="0"></label>
+          <label>Consigna SP (%)<input id="sp" type="number" min="10" max="90" step="5" value="60"></label>
+        </div>
+        <div>
+          <button type="button" class="sim-btn" onclick="runSim()">Simular respuesta</button>
+          <button type="button" class="sim-btn secondary" onclick="preset('P')">Ejemplo P</button>
+          <button type="button" class="sim-btn secondary" onclick="preset('PI')">Ejemplo PI</button>
+          <button type="button" class="sim-btn secondary" onclick="preset('PID')">Ejemplo PID</button>
+        </div>
+        <canvas id="plot" width="900" height="360" aria-label="Curva simulada de nivel y consigna"></canvas>
+        <div class="readouts">
+          <span id="metric1">Nivel final: —</span>
+          <span id="metric2">Sobrepaso: —</span>
+          <span id="metric3">Apertura final: —</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HITO 1: SESIÓN 1 (CONTROL P) ==================== -->
+    <section id="hito-1" class="hito-section">
+      <div class="hito-banner h1">
+        <div>
+          <h2>5. Hito 1 · Puesta en marcha y Control Proporcional (P)</h2>
+          <div class="hito-sub">Etapa 2 de la Carta Gantt (Clases 4–5) · Levantamiento de comunicaciones + 5 curvas P1–P5</div>
+        </div>
+        <span class="hito-tag">SESIÓN 1 · 160 MIN</span>
+      </div>
+
+      <h3>5.1 Puesta en marcha del laboratorio virtual (5 pasos)</h3>
+      <div class="step"><strong>Paso 1 · Factory I/O:</strong><p>Abre <code>Control_de_nivelV0.factoryio</code> y verifica operación en modo <strong>analógico</strong> (sensor continuo de nivel, válvula proporcional de llenado y descarga identificable).</p></div>
+      <div class="step"><strong>Paso 2 · ISPSoft y CommGR:</strong><p>Inicia el simulador SX2 en CommGR, abre <code>Control_Nivel_Proporcional.isp</code>, compila/descarga y confirma que la instrucción PID corre en modo <code>K10</code> con <code>Ts</code> constante.</p></div>
+      <div class="step"><strong>Paso 3 · KEPServerEX:</strong><p>Abre <code>Control_nivel_kepserver.opf</code>, verifica enlace con <code>Delta_PLC / SX2</code> y comprueba calidad <em>Good</em> en los 6 Tags (<code>Sensor_nivel</code>, <code>SET</code>, <code>Valvula_llenado</code>, <code>Kp</code>, <code>Ti</code>, <code>Td</code>).</p></div>
+      <div class="step"><strong>Paso 4 · KEPLogger:</strong><p>Inicia <code>KEPLogger.exe</code>, conéctalo vía OPC UA (autorizando certificado en KEPServerEX la primera vez) y comprueba actualización en vivo de PV, SP, MV y ganancias.</p></div>
+      <div class="step"><strong>Paso 5 · Condiciones iniciales reproducibles:</strong><p>Fija una consigna única para toda la serie (ej. <strong>SP = 50%</strong>), restablece el nivel inicial en un rango comparable (<strong>10–20%</strong>) antes de cada prueba y mantén fija la descarga y <code>Ts</code>.</p></div>
+
+      <h3>5.2 Protocolo estándar de captura en KEPLogger (aplica a los 3 hitos)</h3>
+      <ol>
+        <li>Restablece el estanque al nivel inicial y confirma que PV, SP y MV responden en vivo.</li>
+        <li>Escribe las ganancias del ensayo en ISPSoft/PLC y verifica que KEPLogger refleje esos valores.</li>
+        <li>Asigna un nombre claro al ensayo (ej.: <code>P2_Kp600</code>, <code>PI2_Kp600_Ti3000</code>, <code>PID2_Td500</code>).</li>
+        <li>Inicia el registro <strong>antes</strong> de aplicar el escalón de consigna o abrir la simulación.</li>
+        <li>Espera hasta observar estabilización u oscilación sostenida; no cortes la curva apenas cruce el SP.</li>
+        <li>Detén y exporta <strong>PNG</strong> (con encabezado de parámetros) y <strong>CSV</strong> en carpetas <code>PID_Estanque/P/</code>, <code>PI/</code> y <code>PID/</code>.</li>
+      </ol>
+
+      <h3>5.3 Plan experimental Hito 1 · Control Proporcional (5 ensayos)</h3>
+      <p>Mantén las acciones integral y derivativa deshabilitadas según lo validado en tu programa (<code>Ti = 0</code> y <code>Td = 0</code>) y aumenta progresivamente <code>Kp</code>:</p>
+      <table>
+        <thead>
+          <tr><th>Ensayo</th><th>Kp en PLC (%)</th><th>Factor eq.</th><th>Ti / Td</th><th>Qué investigar en la curva (PV y MV)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>P1</strong></td><td>400</td><td>4,00</td><td>0 / 0</td><td>Respuesta lenta y error estacionario (<em>offset</em>) visible; línea base.</td></tr>
+          <tr><td><strong>P2</strong></td><td>600</td><td>6,00</td><td>0 / 0</td><td>Menor <em>offset</em>, ascenso limpio y referencia de estabilidad.</td></tr>
+          <tr><td><strong>P3</strong></td><td>1000</td><td>10,00</td><td>0 / 0</td><td>Mayor rapidez y aproximación cercana al SP con corrección menor.</td></tr>
+          <tr><td><strong>P4</strong></td><td>1400</td><td>14,00</td><td>0 / 0</td><td>Punto intermedio: posible aparición de sobrepaso o repunte en MV.</td></tr>
+          <tr><td><strong>P5</strong></td><td>1800</td><td>18,00</td><td>0 / 0</td><td>Sobrepaso y oscilaciones pronunciadas, sobre todo en la válvula MV.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>5.4 Cierre y entrega de la Sesión 1</h3>
+      <ul class="checklist">
+        <li>Los 5 softwares comunican sin errores y se verificó el modo PID <code>K10</code> + <code>Ts</code> constante.</li>
+        <li>Se tomaron capturas de pantalla del montaje y de los 6 Tags en estado <em>Good</em>.</li>
+        <li>Se exportaron las <strong>5 curvas PNG (P1 a P5)</strong> bajo condiciones iniciales comparables.</li>
+        <li>Se registró cuál valor de <code>Kp</code> será el punto de partida estable para el Hito 2.</li>
+      </ul>
+
+      <div class="download-card accent-h1" style="margin-top:16px;">
+        <div>
+          <h3>Entrega Sesión 1 · Informe GII Parte 1 (Montaje + Control P)</h3>
+          <p>Formulario HTML corto y autocontenido: identificación, capturas de conexión, 5 curvas P1–P5 y análisis del efecto de <code>Kp</code>.</p>
+        </div>
+        <a class="download-link" href="archivos/Informe_GII_Parte1_P_Nivel_FactoryIO.html" download>Descargar Informe GII · Parte 1 (Control P)</a>
+      </div>
+    </section>
+
+    <!-- ==================== HITO 2: SESIÓN 2 (CONTROL PI) ==================== -->
+    <section id="hito-2" class="hito-section">
+      <div class="hito-banner h2">
+        <div>
+          <h2>6. Hito 2 · Control Proporcional-Integral (PI)</h2>
+          <div class="hito-sub">Etapa 3 de la Carta Gantt (Clases 6–7) · Eliminación del error estacionario + 3 curvas PI1–PI3</div>
+        </div>
+        <span class="hito-tag">SESIÓN 2 · 160 MIN</span>
+      </div>
+
+      <p>Al retomar la estación de simulación, levanta nuevamente los proyectos (<code>CommGR → ISPSoft → KEPServerEX → Factory I/O → KEPLogger</code>) usando <strong>las mismas condiciones iniciales, consigna SP y tiempo de muestreo <code>Ts</code> del Hito 1</strong> para que tus curvas sean comparables.</p>
+
+      <div class="note info">
+        <strong>Recuerda antes de ensayar PI:</strong> en modo <code>K10</code>, el parámetro <code>Ti</code> se expresa en milisegundos y actúa de forma <strong>inversa</strong>: un <code>Ti</code> más pequeño implica una acción integral <strong>más intensa</strong> (corrige más rápido el <em>offset</em>, pero puede generar mayor sobrepaso, oscilación o saturación integral <em>windup</em>).
+      </div>
+
+      <h3>6.1 Plan experimental Hito 2 · Control PI (3 ensayos)</h3>
+      <p>Fija <code>Kp = 600</code> (o el mejor <code>Kp</code> estable de tu Hito 1), mantén <code>Td = 0</code> y compara tres intensidades de acción integral:</p>
+      <table>
+        <thead>
+          <tr><th>Ensayo</th><th>Kp (%)</th><th>Ti (ms)</th><th>Td</th><th>Qué investigar en la curva (PV y MV)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>PI1</strong></td><td>600</td><td>10 000</td><td>Deshabilitado (0)</td><td>Integral suave: corrección lenta del error estacionario residual.</td></tr>
+          <tr><td><strong>PI2</strong></td><td>600</td><td>3 000</td><td>Deshabilitado (0)</td><td>Corrección más activa; compromiso entre rapidez y sobrepaso.</td></tr>
+          <tr><td><strong>PI3</strong></td><td>600</td><td>500</td><td>Deshabilitado (0)</td><td>Integral intensa: aumento de sobrepaso, oscilaciones y exigencia sobre MV.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note good">
+        <strong>Qué observar al comparar con Hito 1:</strong> contrasta tu curva <code>P2</code> (solo P) contra <code>PI1–PI3</code>. ¿El nivel logra llegar exactamente al SP? ¿Cuánto tarda más en estabilizarse? ¿La válvula alcanza saturación (100% o 0%) durante el transitorio?
+      </div>
+
+      <h3>6.2 Cierre y entrega de la Sesión 2</h3>
+      <ul class="checklist">
+        <li>Se conservaron la misma consigna SP, nivel inicial y <code>Ts</code> utilizados en el Hito 1.</li>
+        <li>Se exportaron las <strong>3 curvas PNG (PI1, PI2 y PI3)</strong> en la carpeta <code>PID_Estanque/PI/</code>.</li>
+        <li>Se seleccionó el par <code>(Kp, Ti)</code> más equilibrado para continuar al Hito 3.</li>
+      </ul>
+
+      <div class="download-card accent-h2" style="margin-top:16px;">
+        <div>
+          <h3>Entrega Sesión 2 · Informe GII Parte 2 (Control PI)</h3>
+          <p>Formulario HTML corto y autocontenido: parámetros heredados del Hito 1, 3 curvas PI1–PI3 y análisis comparativo P vs PI.</p>
+        </div>
+        <a class="download-link h2" href="archivos/Informe_GII_Parte2_PI_Nivel_FactoryIO.html" download>Descargar Informe GII · Parte 2 (Control PI)</a>
+      </div>
+    </section>
+
+    <!-- ==================== HITO 3: SESIÓN 3 (CONTROL PID Y SÍNTESIS) ==================== -->
+    <section id="hito-3" class="hito-section">
+      <div class="hito-banner h3">
+        <div>
+          <h2>7. Hito 3 · Control PID, Perturbación y Síntesis Comparativa</h2>
+          <div class="hito-sub">Etapa 4 de la Carta Gantt (Clases 8–9) · Acción derivativa (PID1–PID3) + prueba de descarga + cierre</div>
+        </div>
+        <span class="hito-tag">SESIÓN 3 · 160 MIN</span>
+      </div>
+
+      <p>En esta sesión incorporas la <strong>acción derivativa (<code>Td</code>)</strong> sobre la mejor combinación <code>(Kp, Ti)</code> del Hito 2 para evaluar si logra amortiguar el sobrepaso sin desestabilizar la válvula ante pequeñas variaciones de la medición.</p>
+
+      <h3>7.1 Plan experimental Hito 3 · Control PID (3 ensayos + prueba de perturbación)</h3>
+      <p>Parte desde <code>Kp = 600%</code> y <code>Ti = 3000 ms</code> (siempre que <code>PI2</code> haya resultado estable) y modifica únicamente <code>Td</code>:</p>
+      <table>
+        <thead>
+          <tr><th>Ensayo</th><th>Kp (%)</th><th>Ti (ms)</th><th>Td (ms)</th><th>Qué investigar en la curva (PV y MV)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>PID1</strong></td><td>600</td><td>3 000</td><td>100</td><td>Acción derivativa leve: evaluar cambio sutil en el pico inicial.</td></tr>
+          <tr><td><strong>PID2</strong></td><td>600</td><td>3 000</td><td>500</td><td>Frenado anticipatorio moderado: posible reducción de sobrepaso y tiempo de establecimiento.</td></tr>
+          <tr><td><strong>PID3</strong></td><td>600</td><td>3 000</td><td>1 500</td><td>Derivada alta: vigilar saltos bruscos o nerviosismo en la señal de válvula <code>MV</code>.</td></tr>
+          <tr><td><strong>Perturbación</strong></td><td colspan="3"><em>Usar tu mejor sintonía (PI o PID)</em></td><td>Con el nivel estable en SP, abre brevemente la descarga y observa cómo la válvula compensa la caída hasta recuperar el SP.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <strong>Precaución técnica:</strong> recuerda que <code>Ti</code> y <code>Td</code> son parámetros temporales del algoritmo discreto, no el tiempo exacto que demorará el estanque en llenarse. Documenta siempre lo que realmente mostró tu curva (incluso si la acción derivativa no mejora el proceso).
+      </div>
+
+      <h3>7.2 Cierre y entrega de la Sesión 3</h3>
+      <ul class="checklist">
+        <li>Se exportaron las <strong>3 curvas PNG (PID1, PID2 y PID3)</strong> en la carpeta <code>PID_Estanque/PID/</code>.</li>
+        <li>Se ejecutó la prueba de perturbación con la mejor sintonía elegida por la dupla.</li>
+        <li>Se completó la comparación global <strong>P vs PI vs PID</strong> justificando la configuración óptima para el banco de nivel.</li>
+      </ul>
+
+      <div class="download-card accent-h3" style="margin-top:16px;">
+        <div>
+          <h3>Entrega Sesión 3 · Informe GII Parte 3 (Control PID y Síntesis Final)</h3>
+          <p>Formulario HTML corto y autocontenido: 3 curvas PID1–PID3, ensayo de perturbación, cuadro comparativo P/PI/PID y conclusiones.</p>
+        </div>
+        <a class="download-link h3" href="archivos/Informe_GII_Parte3_PID_Nivel_FactoryIO.html" download>Descargar Informe GII · Parte 3 (Control PID)</a>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 8: CENTRO DE DESCARGA DE LOS 3 INFORMES ==================== -->
+    <section id="informes-gii">
+      <h2>8. Centro de descarga · Los 3 informes cortos GII</h2>
+      <p>En lugar de arrastrar un único informe durante todo el mes, cada sesión de 160 minutos cierra con su propia entrega corta. Los tres formularios funcionan <strong>sin internet en Google Chrome</strong>, guardan progreso por separado y exportan directamente a PDF:</p>
+
+      <div class="downloads three">
+        <article class="download-card accent-h1">
+          <div>
+            <h3>Informe Parte 1 · Control P</h3>
+            <p>Montaje, comunicaciones, 5 curvas <code>P1–P5</code> y análisis de <code>Kp</code>.</p>
+          </div>
+          <a class="download-link" href="archivos/Informe_GII_Parte1_P_Nivel_FactoryIO.html" download>Descargar Parte 1</a>
+        </article>
+        <article class="download-card accent-h2">
+          <div>
+            <h3>Informe Parte 2 · Control PI</h3>
+            <p>3 curvas <code>PI1–PI3</code>, efecto inverso de <code>Ti</code> y comparación P vs PI.</p>
+          </div>
+          <a class="download-link h2" href="archivos/Informe_GII_Parte2_PI_Nivel_FactoryIO.html" download>Descargar Parte 2</a>
+        </article>
+        <article class="download-card accent-h3">
+          <div>
+            <h3>Informe Parte 3 · Control PID</h3>
+            <p>3 curvas <code>PID1–PID3</code>, perturbación y síntesis final P / PI / PID.</p>
+          </div>
+          <a class="download-link h3" href="archivos/Informe_GII_Parte3_PID_Nivel_FactoryIO.html" download>Descargar Parte 3</a>
+        </article>
+      </div>
+
+      <div class="note good">
+        <strong>Cómo entregar cada informe:</strong> (1) Descarga el archivo HTML de la sesión actual y ábrelo en <strong>Google Chrome</strong> (no uses modo incógnito). (2) Completa las respuestas y adjunta tus curvas PNG de KEPLogger. (3) Descarga un <strong>respaldo JSON</strong> si necesitas continuar en otro PC. (4) Al terminar la clase, presiona <strong>Imprimir / Guardar PDF</strong> en formato Carta y entrega el PDF al docente.
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 9: FUENTES TÉCNICAS ==================== -->
+    <section id="fuentes">
+      <h2>9. Fuentes técnicas y material de consulta</h2>
+      <div class="refs">
+        <p>Delta Electronics. <em>DVP-ES2/EX2/SS2/SA2/SX2/SE Operation Manual — Programming</em>. Instrucción PID de 16 bits, parámetros S3, modo <code>K10</code> y unidades de Kp/Ti/Td. <a href="https://homeappliance.manualsonline.com/manuals/mfg/delta/dvpes2ex2ss2sa2sx2se.html?p=357" target="_blank" rel="noopener noreferrer">Consultar tabla</a>.</p>
+        <p>Delta Electronics. <em>DVP-PLC Application Examples</em>. Implementación práctica de lazos PID y selección de tiempo de muestreo. <a href="https://deltronics.ru/images/manual/DVP-PLC-101_A_EN_20120417.pdf" target="_blank" rel="noopener noreferrer">Consultar documento</a>.</p>
+        <p>Materiales CILAN 2027: Apunte Teórico Imprimible Unidad 1, proyecto Factory I/O, programa ISPSoft, configuración KEPServerEX y KEPLogger v1.5.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><strong>Colegio Industrial Las Nieves (CILAN)</strong> · Especialidad de Electrónica · Módulo Nº 9: Automatización Industrial</span>
+      <span>Guía Simulación Factory I/O · Versión 2.0 (3 Hitos) · 4° D 2027</span>
+    </footer>
+
+  </main>
+
+  <script>
+    function preset(t) {
+      const vals = t === 'P' ? [1.3, 0, 0] : t === 'PI' ? [1.3, 9, 0] : [1.3, 9, 1.1];
+      ['kp', 'ti', 'td'].forEach((id, i) => { document.getElementById(id).value = vals[i]; });
+      runSim();
+    }
+
+    function runSim() {
+      const k = Math.max(0, Math.min(10, Number(document.getElementById('kp').value) || 0));
+      const ti = Math.max(0, Number(document.getElementById('ti').value) || 0);
+      const td = Math.max(0, Number(document.getElementById('td').value) || 0);
+      const sp = Math.max(10, Math.min(90, Number(document.getElementById('sp').value) || 60));
+
+      const c = document.getElementById('plot');
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      const left = 56, top = 24, right = 18, bottom = 36;
+      const px = W - left - right, py = H - top - bottom;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      ctx.font = '13px Segoe UI';
+      ctx.fillStyle = '#475569';
+      for (let n = 0; n <= 5; n++) {
+        const yPos = top + (py * n) / 5;
+        ctx.beginPath();
+        ctx.moveTo(left, yPos);
+        ctx.lineTo(W - right, yPos);
+        ctx.stroke();
+        ctx.fillText(String(100 - 20 * n) + '%', 9, yPos + 4);
+      }
+
+      const dt = 0.1;
+      let level = 12, integral = 0, lastError = sp - level, act = 0, maxLvl = level;
+      const series = [];
+      for (let i = 0; i <= 900; i++) {
+        const t = i * dt;
+        const e = sp - level;
+        const der = (e - lastError) / dt;
+        if (ti > 0) {
+          integral = Math.max(-200, Math.min(200, integral + (e * dt) / ti));
+        } else {
+          integral = 0;
+        }
+        const demand = k * (e + integral + td * der);
+        const target = Math.max(0, Math.min(100, demand));
+        act += 0.12 * (target - act);
+        const drain = 12 + 0.10 * level;
+        const fill = 0.60 * act;
+        level = Math.max(0, Math.min(100, level + (fill - drain) * dt * 0.4));
+        maxLvl = Math.max(maxLvl, level);
+        series.push({ t, level });
+        lastError = e;
+      }
+
+      const x = (t) => left + (px * t) / 90;
+      const y = (v) => top + py * (1 - v / 100);
+
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(left, y(sp));
+      ctx.lineTo(W - right, y(sp));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = '#1B4F8A';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      series.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(x(p.t), y(p.level));
+        else ctx.lineTo(x(p.t), y(p.level));
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#0F2D52';
+      ctx.fillText('0 s', left, H - 11);
+      ctx.fillText('90 s', W - 62, H - 11);
+      ctx.fillStyle = '#1B4F8A';
+      ctx.fillText('Nivel PV', W - 130, top + 18);
+      ctx.fillStyle = '#B45309';
+      ctx.fillText('Consigna SP', W - 130, top + 37);
+
+      document.getElementById('metric1').textContent = 'Nivel final: ' + level.toFixed(1) + ' %';
+      document.getElementById('metric2').textContent = 'Sobrepaso máximo: ' + Math.max(0, maxLvl - sp).toFixed(1) + ' puntos';
+      document.getElementById('metric3').textContent = 'Apertura final MV: ' + act.toFixed(1) + ' %';
+    }
+
+    runSim();
+  </script>
+</body>
+</html>
